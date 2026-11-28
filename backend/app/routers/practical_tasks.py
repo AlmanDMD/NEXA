@@ -23,7 +23,7 @@ from app.services.practical_task_service import PracticalTaskServiceDep
 
 router = APIRouter(
     prefix="/api/v1",
-    tags=["Practical Tasks"],
+    tags=["PracticalTasks"],
 )
 
 

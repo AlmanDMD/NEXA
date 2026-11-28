@@ -27,7 +27,7 @@ from app.services.self_assessment_service import SelfAssessmentServiceDep
 
 router = APIRouter(
     prefix="/api/v1",
-    tags=["Self Assessments"],
+    tags=["Diagnostics"],
 )
 
 

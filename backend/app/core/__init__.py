@@ -23,6 +23,14 @@ from app.core.exceptions import (
     UnprocessableEntityException,
 )
 from app.core.logging import logger, setup_logging
+from app.core.openapi import (
+    OPENAPI_DESCRIPTION,
+    OPENAPI_SUMMARY,
+    OPENAPI_TAGS_METADATA,
+    OPENAPI_TITLE,
+    configure_openapi,
+    export_openapi_schema,
+)
 from app.core.security import (
     ACCESS_TOKEN_EXPIRE_MINUTES,
     CurrentUserDep,
@@ -71,6 +79,10 @@ __all__ = [
     "MIN_BCRYPT_ROUNDS",
     "MUTATION_HTTP_METHODS",
     "NotFoundException",
+    "OPENAPI_DESCRIPTION",
+    "OPENAPI_SUMMARY",
+    "OPENAPI_TAGS_METADATA",
+    "OPENAPI_TITLE",
     "PasswordHasher",
     "PasswordHasherDep",
     "REFRESH_TOKEN_EXPIRE_DAYS",
@@ -80,10 +92,12 @@ __all__ = [
     "UnprocessableEntityException",
     "bearer_scheme",
     "check_class_is_active",
+    "configure_openapi",
     "create_access_token",
     "create_refresh_token",
     "decode_access_token",
     "decode_refresh_token",
+    "export_openapi_schema",
     "get_current_user",
     "get_db",
     "get_engine",

@@ -16,7 +16,7 @@ from app.services.subject_service import SubjectServiceDep
 
 router = APIRouter(
     prefix="/api/v1/subjects",
-    tags=["Subjects"],
+    tags=["Academic"],
 )
 
 

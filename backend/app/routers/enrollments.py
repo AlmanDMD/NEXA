@@ -17,7 +17,7 @@ from app.services.enrollment_service import EnrollmentServiceDep
 
 router = APIRouter(
     prefix="/api/v1/enrollments",
-    tags=["Enrollments"],
+    tags=["Academic"],
 )
 
 
