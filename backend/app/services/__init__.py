@@ -232,6 +232,11 @@ from app.services.practical_task_service import (
     TASK_EVALUATION_STUDENT_NOT_ENROLLED_MESSAGE,
     get_practical_task_service,
 )
+from app.services.report_service import (
+    ReportService,
+    ReportServiceDep,
+    get_report_service,
+)
 from app.services.risk_engine_service import (
     ATTENDANCE_CRITICAL_LIMIT,
     ATTENDANCE_PREVENTIVE_LIMIT,
@@ -466,6 +471,8 @@ __all__ = [
     "RISK_ENGINE_CLASS_NOT_FOUND_MESSAGE",
     "RISK_ENGINE_MODULE_NOT_FOUND_MESSAGE",
     "RISK_ENGINE_TEACHER_FORBIDDEN_MESSAGE",
+    "ReportService",
+    "ReportServiceDep",
     "RiskEngineService",
     "RiskEngineServiceDep",
     "SELF_ASSESSMENT_CLASS_NOT_FOUND_MESSAGE",
@@ -544,6 +551,7 @@ __all__ = [
     "get_learning_module_service",
     "get_pedagogical_note_service",
     "get_practical_task_service",
+    "get_report_service",
     "get_risk_engine_service",
     "get_self_assessment_service",
     "get_subject_service",

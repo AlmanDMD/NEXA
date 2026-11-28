@@ -288,6 +288,13 @@ from app.schemas.pedagogical_note import (
     validate_optional_note_visibility_scope_pt,
     validate_pedagogical_note_content_pt,
 )
+from app.schemas.report import (
+    PerformanceReportFiltersSchema,
+    PerformanceReportJsonResponseSchema,
+    PerformanceReportParamsDep,
+    PerformanceReportQueryParams,
+    ReportExportFormat,
+)
 from app.schemas.practical_task import (
     CriterionEvaluationInputSchema,
     OptionalBlueprintUrlStr,
@@ -639,8 +646,13 @@ __all__ = [
     "PracticalTaskPaginatedResponseSchema",
     "PracticalTaskResponseSchema",
     "PracticalTaskTitleStr",
+    "PerformanceReportFiltersSchema",
+    "PerformanceReportJsonResponseSchema",
+    "PerformanceReportParamsDep",
+    "PerformanceReportQueryParams",
     "RefreshTokenResponseSchema",
     "RegistrationNumberStr",
+    "ReportExportFormat",
     "RequiredLevelInt",
     "RiskLevel",
     "RiskRuleEvaluationItemSchema",
