@@ -2,24 +2,28 @@
 
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Annotated, Final
-from uuid import UUID
+from typing import Annotated, Any, Final
+from uuid import UUID, uuid4
 
 from fastapi import Depends
 
 from app.models.gamification import GamificationBadge, StudentAchievement
+from app.models.practical_task import PracticalTask, TaskSubmission
+from app.models.student_milestone_history import StudentMilestoneHistory
 from app.models.user import User
 from app.repositories.gamification_repository import (
     GamificationRepository,
     GamificationRepositoryDep,
 )
-from app.schemas.enums import SkillLevel
+from app.schemas.enums import CompetencyCategory, MilestoneType, SkillLevel
 from app.schemas.gamification import (
     GAMIFICATION_ETHICAL_PRIVACY_NOTE,
     GAMIFICATION_SCORING_RULE_EXPLANATION,
     GamificationBadgesQueryParams,
     GamificationCompetencySummarySchema,
+    GamificationEvaluationResultSchema,
     GamificationSkillLevelTierSchema,
+    GamificationUnlockedBadgeInfo,
     StudentBadgeProgressItemSchema,
     StudentGamificationOverviewResponseSchema,
 )
@@ -326,6 +330,424 @@ class GamificationService:
             unlocked_badges=unlocked_items,
             upcoming_badges=upcoming_items,
         )
+
+    def evaluate_student_gamification(
+        self,
+        student_id: UUID,
+        enrollment_id: UUID | None = None,
+        *,
+        task: PracticalTask | None = None,
+        submission: TaskSubmission | None = None,
+        module_id: UUID | None = None,
+        module_name: str | None = None,
+        final_grade: Decimal | None = None,
+    ) -> GamificationEvaluationResultSchema:
+        """Executa a avaliação determinística de critérios objetivos de gamification_badges, concede XP, calcula evolução de nível e grava marcos na linha do tempo (BE-047)."""
+        self._repository.ensure_default_catalog_if_empty()
+
+        effective_enrollment_id = enrollment_id
+        if effective_enrollment_id is None:
+            active_enr = self._repository.get_active_enrollment_by_student(
+                student_id
+            )
+            if active_enr is not None:
+                effective_enrollment_id = active_enr.id
+
+        existing_achievements = self._repository.list_student_achievements(
+            student_id
+        )
+        unlocked_badge_ids = {ach.badge_id for ach in existing_achievements}
+
+        previous_xp = sum(
+            ach.badge.xp_reward
+            for ach in existing_achievements
+            if ach.badge is not None and ach.badge.is_active
+        )
+        previous_tier, _, _, _ = compute_skill_level_from_xp(previous_xp)
+
+        # 1. Coleta métricas consolidadas do estudante
+        comp_averages = self._repository.get_student_competency_verified_averages(
+            student_id
+        )
+        max_score, max_rubric_lvl = (
+            self._repository.get_student_submissions_stats(student_id)
+        )
+        safety_avg, safety_count = (
+            self._repository.get_student_safety_verified_stats(student_id)
+        )
+        metrology_max = self._repository.get_student_metrology_max_verified_level(
+            student_id
+        )
+        lathe_max = self._repository.get_student_lathe_max_achieved_level(
+            student_id
+        )
+        best_attendance = self._repository.get_student_best_attendance_rate(
+            student_id
+        )
+        _, aligned_count = (
+            self._repository.get_student_self_assessment_progress_stats(
+                student_id
+            )
+        )
+
+        # Atualiza métricas pontuais caso a entrega prática atual tenha acabado de ser avaliada
+        if submission is not None:
+            if submission.final_task_score is not None:
+                max_score = (
+                    max(max_score, submission.final_task_score)
+                    if max_score is not None
+                    else submission.final_task_score
+                )
+            for ev in getattr(submission, "evaluations", []):
+                max_rubric_lvl = (
+                    max(max_rubric_lvl, ev.achieved_level)
+                    if max_rubric_lvl is not None
+                    else ev.achieved_level
+                )
+                c_name = (
+                    ev.criterion.criterion_name or ""
+                    if ev.criterion
+                    else ""
+                ).lower()
+                c_title = (
+                    ev.criterion.competency.title or ""
+                    if ev.criterion and ev.criterion.competency
+                    else ""
+                ).lower()
+                if (
+                    "torno" in c_name
+                    or "tornearia" in c_name
+                    or "torno" in c_title
+                    or "usinagem" in c_title
+                ):
+                    lathe_max = max(lathe_max, ev.achieved_level)
+
+            for se in getattr(submission, "skill_evidences", []):
+                c = se.competency
+                if c is not None:
+                    comp_averages[c.id] = max(
+                        comp_averages.get(c.id, Decimal("0.00")),
+                        se.verified_level,
+                    )
+                    c_title_low = c.title.lower()
+                    if (
+                        any(
+                            k in c_title_low
+                            for k in [
+                                "metrologia",
+                                "micrômetro",
+                                "micrometro",
+                                "medição",
+                                "medicao",
+                            ]
+                        )
+                        or "MET" in c.code
+                    ):
+                        metrology_max = max(metrology_max, se.verified_level)
+                    if c.category == CompetencyCategory.SAFETY:
+                        safety_avg = max(safety_avg, se.verified_level)
+                        safety_count = max(safety_count, 1)
+
+        all_active_badges = self._repository.list_active_badges()
+        newly_unlocked_infos: list[GamificationUnlockedBadgeInfo] = []
+        milestones_created_count = 0
+        now = datetime.now(timezone.utc)
+        effective_module_id = module_id or (task.module_id if task else None)
+
+        # 2. Avaliação determinística e idempotente de cada conquista
+        for badge in all_active_badges:
+            if badge.id in unlocked_badge_ids:
+                continue  # Idempotência estrita: nunca concede duas vezes a mesma badge ao mesmo aluno
+
+            meets_criteria = False
+            origin_ref = ""
+            code_upper = badge.code.upper()
+
+            if "METROLOGIA" in code_upper or "MICROMETRO" in code_upper:
+                # Regra: nível verificado >= 4.50 nas atividades de Metrologia Dimensional
+                if (
+                    badge.competency_id is not None
+                    and comp_averages.get(badge.competency_id, Decimal("0.00"))
+                    >= Decimal("4.50")
+                ) or metrology_max >= Decimal("4.50"):
+                    meets_criteria = True
+                    task_label = (
+                        task.title
+                        if task is not None
+                        else "Metrologia Dimensional"
+                    )
+                    origin_ref = f"Oficina de Metrologia: {task_label} (nível verificado >= 4.50)"
+
+            elif "PAQUIMETRO" in code_upper or "PRECISAO" in code_upper:
+                # Regra: ao menos 1 entrega prática com nota >= 9.00 ou nível de rubrica >= 4
+                if (max_score is not None and max_score >= Decimal("9.00")) or (
+                    max_rubric_lvl is not None and max_rubric_lvl >= 4
+                ):
+                    meets_criteria = True
+                    task_label = (
+                        task.title
+                        if task is not None
+                        else "Controle Dimensional H7"
+                    )
+                    score_info = (
+                        f"nota {max_score}"
+                        if max_score is not None
+                        else f"nível de rubrica {max_rubric_lvl}"
+                    )
+                    origin_ref = f"Controle dimensional aprovado em {task_label} ({score_info})"
+
+            elif "TORNEARIA" in code_upper or "TORNO" in code_upper:
+                # Regra: avaliação docente nível 5 nos critérios de acabamento/tolerância em tornearia
+                if lathe_max >= 5:
+                    meets_criteria = True
+                    task_label = (
+                        task.title
+                        if task is not None
+                        else "Tornearia Cilíndrica"
+                    )
+                    origin_ref = f"Usinagem em {task_label} com nível 5 (Excelente) em acabamento"
+
+            elif "SEGURANCA" in code_upper or "NR12" in code_upper:
+                # Regra: nível verificado >= 4.00 em competências da categoria SAFETY sem ocorrências críticas
+                if safety_avg >= Decimal("4.00") and safety_count >= 1:
+                    meets_criteria = True
+                    origin_ref = f"Segurança Operacional NR-12 & 5S: nível médio verificado {safety_avg}/5.00"
+
+            elif "ASSIDUIDADE" in code_upper or "ATTENDANCE" in code_upper:
+                # Regra: 100% de presença efetiva
+                if best_attendance >= Decimal("100.00"):
+                    meets_criteria = True
+                    origin_ref = "Assiduidade de Aço: 100% de presença efetiva registrada nas aulas"
+
+            elif "AUTOCONHECIMENTO" in code_upper or "SELF" in code_upper:
+                # Regra: diagnóstico ALIGNED confirmado frente à avaliação docente
+                if aligned_count >= 1:
+                    meets_criteria = True
+                    origin_ref = "Calibração Metacognitiva: diagnóstico discente-docente ALIGNED confirmado"
+
+            elif badge.competency_id is not None:
+                # Badge customizada vinculada a uma competência específica
+                if (
+                    comp_averages.get(badge.competency_id, Decimal("0.00"))
+                    >= Decimal("4.50")
+                ):
+                    meets_criteria = True
+                    comp_title = (
+                        badge.competency.title
+                        if badge.competency is not None
+                        else "Competência Técnica"
+                    )
+                    origin_ref = f"Domínio prático comprovado na competência {comp_title} (nível >= 4.50)"
+
+            if meets_criteria and effective_enrollment_id is not None:
+                normalized_origin = origin_ref.strip()[:150]
+                achievement = StudentAchievement(
+                    id=uuid4(),
+                    student_id=student_id,
+                    enrollment_id=effective_enrollment_id,
+                    badge_id=badge.id,
+                    unlocked_at=now,
+                    origin_reference=normalized_origin,
+                )
+                self._repository.save_achievement(achievement)
+                unlocked_badge_ids.add(badge.id)
+                newly_unlocked_infos.append(
+                    GamificationUnlockedBadgeInfo(
+                        badge_id=badge.id,
+                        code=badge.code,
+                        title=badge.title,
+                        xp_reward=badge.xp_reward,
+                        origin_reference=normalized_origin,
+                    )
+                )
+
+                # Registra marco na linha do tempo do estudante (DB-039)
+                milestone_type = (
+                    MilestoneType.PERFECT_ATTENDANCE
+                    if "ASSIDUIDADE" in code_upper
+                    else MilestoneType.SKILL_LEVEL_UP
+                )
+                if not self._repository.has_milestone(
+                    student_id=student_id,
+                    milestone_type=milestone_type,
+                    badge_code=badge.code,
+                ):
+                    milestone = StudentMilestoneHistory(
+                        id=uuid4(),
+                        student_id=student_id,
+                        enrollment_id=effective_enrollment_id,
+                        module_id=effective_module_id,
+                        milestone_type=milestone_type,
+                        title=f"Conquista Desbloqueada: {badge.title}"[:150],
+                        description=f"Ganhou +{badge.xp_reward} XP. {badge.criteria_explanation}",
+                        milestone_metadata={
+                            "badge_id": str(badge.id),
+                            "badge_code": badge.code,
+                            "xp_reward": badge.xp_reward,
+                            "origin_reference": normalized_origin,
+                        },
+                        achieved_at=now,
+                    )
+                    self._repository.save_milestone(milestone)
+                    milestones_created_count += 1
+
+        # 3. Cálculo de XP acumulado e checagem de evolução de nível (Level Up)
+        xp_awarded = sum(b.xp_reward for b in newly_unlocked_infos)
+        total_xp = previous_xp + xp_awarded
+        new_tier, _, _, _ = compute_skill_level_from_xp(total_xp)
+        leveled_up = new_tier.level_number > previous_tier.level_number
+
+        if leveled_up and effective_enrollment_id is not None:
+            if not self._repository.has_milestone(
+                student_id=student_id,
+                milestone_type=MilestoneType.SKILL_LEVEL_UP,
+                new_level=new_tier.level_key.value,
+            ):
+                level_milestone = StudentMilestoneHistory(
+                    id=uuid4(),
+                    student_id=student_id,
+                    enrollment_id=effective_enrollment_id,
+                    module_id=effective_module_id,
+                    milestone_type=MilestoneType.SKILL_LEVEL_UP,
+                    title=f"Evolução de Nível: {new_tier.level_title}"[:150],
+                    description=(
+                        f"Parabéns! O estudante acumulou {total_xp} XP e evoluiu para o "
+                        f"{new_tier.level_title}. {new_tier.description}"
+                    ),
+                    milestone_metadata={
+                        "previous_level": previous_tier.level_key.value,
+                        "new_level": new_tier.level_key.value,
+                        "level_number": new_tier.level_number,
+                        "total_xp": total_xp,
+                    },
+                    achieved_at=now,
+                )
+                self._repository.save_milestone(level_milestone)
+                milestones_created_count += 1
+
+        # 4. Registro de marco de conclusão de módulo acadêmico (BE-028 / DB-039)
+        if (
+            module_id is not None
+            and final_grade is not None
+            and final_grade >= Decimal("6.00")
+            and effective_enrollment_id is not None
+        ):
+            if not self._repository.has_milestone(
+                student_id=student_id,
+                milestone_type=MilestoneType.MODULE_COMPLETED,
+                module_id=module_id,
+            ):
+                module_milestone = StudentMilestoneHistory(
+                    id=uuid4(),
+                    student_id=student_id,
+                    enrollment_id=effective_enrollment_id,
+                    module_id=module_id,
+                    milestone_type=MilestoneType.MODULE_COMPLETED,
+                    title=f"Módulo Concluído: {module_name or 'Módulo Técnico'}"[:150],
+                    description=(
+                        f"Conclusão com aproveitamento no módulo {module_name or 'técnico'} "
+                        f"com média final {final_grade:.2f}."
+                    ),
+                    milestone_metadata={
+                        "module_id": str(module_id),
+                        "module_name": module_name,
+                        "final_grade": float(final_grade),
+                    },
+                    achieved_at=now,
+                )
+                self._repository.save_milestone(module_milestone)
+                milestones_created_count += 1
+
+        if newly_unlocked_infos or milestones_created_count > 0:
+            self._repository.commit()
+
+        return GamificationEvaluationResultSchema(
+            student_id=student_id,
+            enrollment_id=effective_enrollment_id or uuid4(),
+            unlocked_badges=newly_unlocked_infos,
+            xp_awarded=xp_awarded,
+            previous_xp=previous_xp,
+            total_xp=total_xp,
+            previous_level=previous_tier.level_key,
+            current_level=new_tier.level_key,
+            leveled_up=leveled_up,
+            new_level_title=new_tier.level_title if leveled_up else None,
+            milestones_created=milestones_created_count,
+            evaluated_at=now,
+        )
+
+    def evaluate_after_practical_evaluation(
+        self,
+        *,
+        student_id: UUID,
+        enrollment_id: UUID,
+        task: PracticalTask,
+        submission: TaskSubmission,
+    ) -> GamificationEvaluationResultSchema:
+        """Acionado após avaliação de tarefa prática por rubricas docentes (BE-025 / BE-047)."""
+        return self.evaluate_student_gamification(
+            student_id=student_id,
+            enrollment_id=enrollment_id,
+            task=task,
+            submission=submission,
+            module_id=task.module_id,
+        )
+
+    def evaluate_after_module_closing(
+        self,
+        *,
+        student_id: UUID,
+        enrollment_id: UUID,
+        module_id: UUID,
+        module_name: str | None = None,
+        final_grade: Decimal | None = None,
+    ) -> GamificationEvaluationResultSchema:
+        """Acionado após fechamento de módulo e cálculo de médias (BE-028 / BE-047)."""
+        return self.evaluate_student_gamification(
+            student_id=student_id,
+            enrollment_id=enrollment_id,
+            module_id=module_id,
+            module_name=module_name,
+            final_grade=final_grade,
+        )
+
+    def evaluate_after_class_module_closing(
+        self,
+        *,
+        class_id: UUID,
+        student_reports: list[Any],
+    ) -> list[GamificationEvaluationResultSchema]:
+        """Avalia em lote todos os estudantes da turma após o fechamento de médias (BE-028 / BE-047)."""
+        results: list[GamificationEvaluationResultSchema] = []
+        for report in student_reports:
+            student_id = report.student_id
+            enrollment_id = getattr(report, "enrollment_id", None)
+            if enrollment_id is None:
+                enr = self._repository.get_active_enrollment_by_student(
+                    student_id,
+                    class_id=class_id,
+                )
+                enrollment_id = enr.id if enr is not None else None
+
+            if enrollment_id is None:
+                continue
+
+            for mod in getattr(report, "modules", []):
+                mod_title = getattr(
+                    mod, "module_title", getattr(mod, "module_name", None)
+                )
+                mod_score = getattr(
+                    mod, "module_average", getattr(mod, "final_score", None)
+                )
+                res = self.evaluate_after_module_closing(
+                    student_id=student_id,
+                    enrollment_id=enrollment_id,
+                    module_id=mod.module_id,
+                    module_name=mod_title,
+                    final_grade=mod_score,
+                )
+                results.append(res)
+        return results
 
 
 def get_gamification_service(

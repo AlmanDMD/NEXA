@@ -220,13 +220,71 @@ type GamificationBadgesParamsDep = Annotated[
     Query(),
 ]
 
+
+class GamificationUnlockedBadgeInfo(BaseResponseSchema):
+    """Resumo de uma conquista desbloqueada durante o ciclo de avaliação prática ou fechamento de módulo (BE-047)."""
+
+    badge_id: UUID = Field(description="Identificador UUID da conquista desbloqueada")
+    code: str = Field(description="Código único da conquista técnica")
+    title: str = Field(description="Título da conquista técnica")
+    xp_reward: int = Field(gt=0, description="XP concedido pela conquista")
+    origin_reference: str = Field(
+        description="Referência de origem pedagógica que justificou o desbloqueio"
+    )
+
+
+class GamificationEvaluationResultSchema(BaseResponseSchema):
+    """Resultado determinístico do cálculo de níveis de habilidade e desbloqueio de badges (BE-047)."""
+
+    student_id: UUID = Field(description="Identificador UUID do estudante avaliado")
+    enrollment_id: UUID = Field(description="Identificador UUID da matrícula correspondente")
+    unlocked_badges: list[GamificationUnlockedBadgeInfo] = Field(
+        default_factory=list,
+        description="Lista de insígnias desbloqueadas nesta avaliação",
+    )
+    xp_awarded: int = Field(
+        ge=0,
+        description="XP total concedido nesta avaliação pelas novas insígnias",
+    )
+    previous_xp: int = Field(
+        ge=0,
+        description="XP total acumulado antes da avaliação atual",
+    )
+    total_xp: int = Field(
+        ge=0,
+        description="Novo total de XP acumulado pelo estudante",
+    )
+    previous_level: SkillLevel = Field(
+        description="Nível de habilidade anterior do estudante",
+    )
+    current_level: SkillLevel = Field(
+        description="Nível de habilidade atual do estudante após a avaliação",
+    )
+    leveled_up: bool = Field(
+        description="Indica se o estudante evoluiu de nível nesta avaliação",
+    )
+    new_level_title: str | None = Field(
+        default=None,
+        description="Título do novo nível caso tenha ocorrido evolução de nível",
+    )
+    milestones_created: int = Field(
+        ge=0,
+        description="Total de marcos gravados na linha do tempo do estudante (DB-039)",
+    )
+    evaluated_at: datetime = Field(
+        description="Data/hora UTC em que o cálculo foi executado",
+    )
+
+
 __all__ = [
     "GAMIFICATION_ETHICAL_PRIVACY_NOTE",
     "GAMIFICATION_SCORING_RULE_EXPLANATION",
     "GamificationBadgesParamsDep",
     "GamificationBadgesQueryParams",
     "GamificationCompetencySummarySchema",
+    "GamificationEvaluationResultSchema",
     "GamificationSkillLevelTierSchema",
+    "GamificationUnlockedBadgeInfo",
     "StudentBadgeProgressItemSchema",
     "StudentGamificationOverviewResponseSchema",
 ]

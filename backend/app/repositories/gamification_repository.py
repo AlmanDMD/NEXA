@@ -1,19 +1,32 @@
 """Repositório SQLAlchemy 2.0 para Catálogo de Conquistas (gamification_badges - DB-045) e Conquistas de Estudantes (student_achievements - DB-046)."""
 
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import Depends
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.database import DbSessionDep
+from app.models.competency import Competency
 from app.models.enrollment import Enrollment
 from app.models.gamification import GamificationBadge, StudentAchievement
-from app.models.practical_task import SkillEvidence
+from app.models.practical_task import (
+    SkillEvidence,
+    SubmissionEvaluation,
+    TaskCriterion,
+    TaskSubmission,
+)
 from app.models.self_assessment import ExplainableDiagnostic, StudentSelfAssessment
-from app.schemas.enums import DiagnosticType, EnrollmentStatus
+from app.models.student_milestone_history import StudentMilestoneHistory
+from app.schemas.enums import (
+    CompetencyCategory,
+    DiagnosticType,
+    EnrollmentStatus,
+    MilestoneType,
+    SubmissionStatus,
+)
 
 DEFAULT_SENAI_BADGES_CATALOG: tuple[dict[str, object], ...] = (
     {
@@ -214,6 +227,175 @@ class GamificationRepository:
             or 0
         )
         return answers_count, aligned_count
+
+    def get_unlocked_badge_ids(self, student_id: UUID) -> set[UUID]:
+        """Retorna o conjunto de UUIDs das insígnias já desbloqueadas pelo estudante (idempotência - BE-047)."""
+        stmt = select(StudentAchievement.badge_id).where(
+            StudentAchievement.student_id == student_id
+        )
+        return set(self._session.scalars(stmt).all())
+
+    def get_student_submissions_stats(
+        self,
+        student_id: UUID,
+    ) -> tuple[Decimal | None, int | None]:
+        """Retorna (maior nota final de tarefa prática, maior nível de rubrica alcançado) do estudante."""
+        max_score_stmt = select(func.max(TaskSubmission.final_task_score)).where(
+            TaskSubmission.student_id == student_id,
+            TaskSubmission.status == SubmissionStatus.EVALUATED,
+        )
+        max_score = self._session.scalar(max_score_stmt)
+
+        max_level_stmt = (
+            select(func.max(SubmissionEvaluation.achieved_level))
+            .join(TaskSubmission, TaskSubmission.id == SubmissionEvaluation.submission_id)
+            .where(TaskSubmission.student_id == student_id)
+        )
+        max_level = self._session.scalar(max_level_stmt)
+
+        parsed_score = (
+            Decimal(str(max_score)).quantize(Decimal("0.01"))
+            if max_score is not None
+            else None
+        )
+        parsed_level = int(max_level) if max_level is not None else None
+        return parsed_score, parsed_level
+
+    def get_student_safety_verified_stats(
+        self,
+        student_id: UUID,
+    ) -> tuple[Decimal, int]:
+        """Retorna a média e a quantidade de evidências práticas em competências da categoria SAFETY."""
+        stmt = (
+            select(
+                func.avg(SkillEvidence.verified_level),
+                func.count(SkillEvidence.id),
+            )
+            .join(Competency, Competency.id == SkillEvidence.competency_id)
+            .where(
+                SkillEvidence.student_id == student_id,
+                Competency.category == CompetencyCategory.SAFETY,
+            )
+        )
+        row = self._session.execute(stmt).one()
+        avg_val = (
+            Decimal(str(row[0])).quantize(Decimal("0.01"))
+            if row[0] is not None
+            else Decimal("0.00")
+        )
+        total_count = int(row[1] or 0)
+        return avg_val, total_count
+
+    def get_student_metrology_max_verified_level(self, student_id: UUID) -> Decimal:
+        """Retorna o maior nível verificado do estudante em competências vinculadas à metrologia e medição centesimal."""
+        stmt = (
+            select(func.max(SkillEvidence.verified_level))
+            .join(Competency, Competency.id == SkillEvidence.competency_id)
+            .where(
+                SkillEvidence.student_id == student_id,
+                or_(
+                    Competency.title.ilike("%metrologia%"),
+                    Competency.title.ilike("%micrômetro%"),
+                    Competency.title.ilike("%micrometro%"),
+                    Competency.title.ilike("%medição%"),
+                    Competency.title.ilike("%medicao%"),
+                    Competency.code.ilike("%MET%"),
+                ),
+            )
+        )
+        val = self._session.scalar(stmt)
+        if val is None:
+            return Decimal("0.00")
+        return Decimal(str(val)).quantize(Decimal("0.01"))
+
+    def get_student_lathe_max_achieved_level(self, student_id: UUID) -> int:
+        """Retorna o maior nível alcançado em critérios técnicos de tornearia ou usinagem em torno mecânico."""
+        stmt = (
+            select(func.max(SubmissionEvaluation.achieved_level))
+            .join(TaskSubmission, TaskSubmission.id == SubmissionEvaluation.submission_id)
+            .join(TaskCriterion, TaskCriterion.id == SubmissionEvaluation.criterion_id)
+            .join(Competency, Competency.id == TaskCriterion.competency_id)
+            .where(
+                TaskSubmission.student_id == student_id,
+                or_(
+                    Competency.title.ilike("%torno%"),
+                    Competency.title.ilike("%tornearia%"),
+                    Competency.title.ilike("%usinagem%"),
+                    Competency.code.ilike("%TOR%"),
+                    TaskCriterion.criterion_name.ilike("%torno%"),
+                    TaskCriterion.criterion_name.ilike("%tornearia%"),
+                ),
+            )
+        )
+        val = self._session.scalar(stmt)
+        return int(val) if val is not None else 0
+
+    def save_achievement(self, achievement: StudentAchievement) -> StudentAchievement:
+        """Persiste uma nova conquista desbloqueada pelo estudante (student_achievements - DB-046)."""
+        self._session.add(achievement)
+        self._session.flush()
+        return achievement
+
+    def save_milestone(
+        self,
+        milestone: StudentMilestoneHistory,
+    ) -> StudentMilestoneHistory:
+        """Persiste um marco na linha do tempo acadêmica do estudante (student_milestone_history - DB-039)."""
+        self._session.add(milestone)
+        self._session.flush()
+        return milestone
+
+    def has_milestone(
+        self,
+        student_id: UUID,
+        milestone_type: MilestoneType,
+        *,
+        module_id: UUID | None = None,
+        badge_code: str | None = None,
+        new_level: str | None = None,
+    ) -> bool:
+        """Verifica se um marco específico já foi registrado na linha do tempo para evitar duplicações."""
+        stmt = select(StudentMilestoneHistory).where(
+            StudentMilestoneHistory.student_id == student_id,
+            StudentMilestoneHistory.milestone_type == milestone_type,
+        )
+        if module_id is not None:
+            stmt = stmt.where(StudentMilestoneHistory.module_id == module_id)
+
+        records = self._session.scalars(stmt).all()
+        for rec in records:
+            meta = rec.milestone_metadata or {}
+            if badge_code and meta.get("badge_code") == badge_code:
+                return True
+            if new_level and meta.get("new_level") == new_level:
+                return True
+            if module_id is not None and not badge_code and not new_level:
+                return True
+        return False
+
+    def get_enrollment_by_id(self, enrollment_id: UUID) -> Enrollment | None:
+        """Busca uma matrícula pelo identificador UUID."""
+        return self._session.get(Enrollment, enrollment_id)
+
+    def get_active_enrollment_by_student(
+        self,
+        student_id: UUID,
+        class_id: UUID | None = None,
+    ) -> Enrollment | None:
+        """Busca a matrícula ativa ou concluída de um estudante, opcionalmente isolada por turma."""
+        stmt = select(Enrollment).where(
+            Enrollment.student_id == student_id,
+            Enrollment.status.in_(
+                [EnrollmentStatus.ACTIVE, EnrollmentStatus.COMPLETED]
+            ),
+        )
+        if class_id is not None:
+            stmt = stmt.where(Enrollment.class_id == class_id)
+        return self._session.scalars(stmt).first()
+
+    def commit(self) -> None:
+        """Efetiva as transações pendentes no banco de dados."""
+        self._session.commit()
 
 
 def get_gamification_repository(
