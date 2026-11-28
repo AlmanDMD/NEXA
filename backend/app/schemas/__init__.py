@@ -72,6 +72,12 @@ from app.schemas.base import (
     UUIDPathParam,
     UUIDResponseMixin,
 )
+from app.schemas.audit_log import (
+    AuditLogListParamsDep,
+    AuditLogListQueryParams,
+    AuditLogPaginatedResponseSchema,
+    AuditLogResponseSchema,
+)
 from app.schemas.class_announcement import (
     AnnouncementAuthorSummarySchema,
     AnnouncementContentStr,
@@ -437,6 +443,10 @@ __all__ = [
     "AcademicPeriodStr",
     "AcademicStandingStatus",
     "AlertCategory",
+    "AuditLogListParamsDep",
+    "AuditLogListQueryParams",
+    "AuditLogPaginatedResponseSchema",
+    "AuditLogResponseSchema",
     "AlertInterventionAuditItemSchema",
     "AlertResolverSummarySchema",
     "AlertStatus",
