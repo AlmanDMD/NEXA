@@ -22,7 +22,9 @@ from app.repositories.academic_assessment_repository import (
     AcademicAssessmentRepositoryDep,
 )
 from app.repositories.audit_repository import AuditRepository
+from app.repositories.gamification_repository import GamificationRepository
 from app.repositories.risk_engine_repository import RiskEngineRepository
+from app.services.gamification_service import GamificationService
 from app.services.risk_engine_service import RiskEngineService
 from app.schemas.academic_assessment import (
     AcademicAssessmentCreateSchema,
@@ -882,6 +884,12 @@ class AcademicAssessmentService:
             RiskEngineService(
                 repository=RiskEngineRepository(session=self._repository.session)
             ).evaluate_class_students_risk(class_id=academic_class.id)
+            GamificationService(
+                repository=GamificationRepository(session=self._repository.session)
+            ).evaluate_after_class_module_closing(
+                class_id=academic_class.id,
+                student_reports=all_student_reports,
+            )
 
         approved_count = sum(
             1

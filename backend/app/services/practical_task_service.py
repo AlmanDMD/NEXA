@@ -22,8 +22,10 @@ from app.repositories.practical_task_repository import (
     PracticalTaskRepositoryDep,
 )
 from app.repositories.diagnostic_repository import DiagnosticRepository
+from app.repositories.gamification_repository import GamificationRepository
 from app.repositories.risk_engine_repository import RiskEngineRepository
 from app.services.diagnostic_service import DiagnosticService
+from app.services.gamification_service import GamificationService
 from app.services.risk_engine_service import RiskEngineService
 from app.schemas.class_lesson import (
     LessonModuleSummarySchema,
@@ -391,6 +393,14 @@ class PracticalTaskService:
             module_id=task.module_id,
             student_id=enrollment.student_id,
             competency_ids=[comp_id for comp_id, _ in competency_verified_levels],
+        )
+        GamificationService(
+            repository=GamificationRepository(session=self._repository.session)
+        ).evaluate_after_practical_evaluation(
+            student_id=enrollment.student_id,
+            enrollment_id=enrollment.id,
+            task=task,
+            submission=submission,
         )
 
         evaluations_response = [
