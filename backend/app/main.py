@@ -10,6 +10,7 @@ from app.core.exception_handlers import register_exception_handlers
 from app.core.logging import logger, setup_logging
 from app.middlewares.cors import setup_cors_middleware
 from app.routers.announcements import router as announcements_router
+from app.routers.audit_logs import router as audit_logs_router
 from app.routers.assessments import router as assessments_router
 from app.routers.auth import router as auth_router
 from app.routers.classes import router as classes_router
@@ -78,6 +79,7 @@ def create_app() -> FastAPI:
     application.include_router(help_requests_router)
     application.include_router(pedagogical_notes_router)
     application.include_router(gamification_router)
+    application.include_router(audit_logs_router)
 
     return application
 

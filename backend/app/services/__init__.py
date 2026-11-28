@@ -37,6 +37,7 @@ from app.services.audit_service import (
     AuditService,
     AuditServiceDep,
     get_audit_service,
+    sanitize_payload,
 )
 from app.services.auth_service import (
     AuthService,
@@ -330,6 +331,7 @@ __all__ = [
     "AcademicClassServiceDep",
     "AuditService",
     "AuditServiceDep",
+    "sanitize_payload",
     "AuthService",
     "AuthServiceDep",
     "CLASS_ACTIVATION_INACTIVE_COURSE_MESSAGE",
