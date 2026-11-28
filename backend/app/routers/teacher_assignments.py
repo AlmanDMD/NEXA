@@ -12,7 +12,7 @@ from app.services.teacher_assignment_service import TeacherAssignmentServiceDep
 
 router = APIRouter(
     prefix="/api/v1/teacher-assignments",
-    tags=["Teacher Assignments"],
+    tags=["Academic"],
 )
 
 

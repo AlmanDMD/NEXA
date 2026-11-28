@@ -21,7 +21,7 @@ from app.services.academic_class_service import AcademicClassServiceDep
 
 router = APIRouter(
     prefix="/api/v1/classes",
-    tags=["Classes"],
+    tags=["Academic"],
 )
 
 

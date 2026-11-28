@@ -21,7 +21,7 @@ from app.services.competency_service import CompetencyServiceDep
 
 router = APIRouter(
     prefix="/api/v1",
-    tags=["Competencies"],
+    tags=["Academic"],
 )
 
 

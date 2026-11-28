@@ -16,7 +16,7 @@ from app.services.course_service import CourseServiceDep
 
 router = APIRouter(
     prefix="/api/v1/courses",
-    tags=["Courses"],
+    tags=["Academic"],
     dependencies=[Depends(require_role(UserRole.ADMIN, UserRole.COORDINATOR))],
 )
 

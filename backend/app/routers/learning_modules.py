@@ -18,7 +18,7 @@ from app.services.learning_module_service import LearningModuleServiceDep
 
 router = APIRouter(
     prefix="/api/v1",
-    tags=["Learning Modules"],
+    tags=["Academic"],
 )
 
 

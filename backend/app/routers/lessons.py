@@ -23,7 +23,7 @@ from app.services.class_lesson_service import ClassLessonServiceDep
 
 router = APIRouter(
     prefix="/api/v1",
-    tags=["Lessons"],
+    tags=["Diary"],
 )
 
 

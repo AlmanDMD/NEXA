@@ -8,6 +8,13 @@ import uvicorn
 from app.core.config import get_settings
 from app.core.exception_handlers import register_exception_handlers
 from app.core.logging import logger, setup_logging
+from app.core.openapi import (
+    OPENAPI_DESCRIPTION,
+    OPENAPI_SUMMARY,
+    OPENAPI_TAGS_METADATA,
+    OPENAPI_TITLE,
+    configure_openapi,
+)
 from app.middlewares.cors import setup_cors_middleware
 from app.routers.announcements import router as announcements_router
 from app.routers.audit_logs import router as audit_logs_router
@@ -53,9 +60,17 @@ def create_app() -> FastAPI:
     setup_logging(settings)
 
     application = FastAPI(
-        title=settings.APP_NAME,
+        title=OPENAPI_TITLE if settings.APP_NAME == "NEXA Backend API" else settings.APP_NAME,
+        summary=OPENAPI_SUMMARY,
+        description=OPENAPI_DESCRIPTION,
         version=settings.APP_VERSION,
         debug=settings.DEBUG,
+        openapi_tags=OPENAPI_TAGS_METADATA,
+        docs_url="/docs",
+        redoc_url="/redoc",
+        openapi_url="/openapi.json",
+        contact={"name": "Equipe NEXA — Engenharia de Software SENAI"},
+        license_info={"name": "Uso Acadêmico e Institucional SENAI"},
         default_response_class=ORJSONResponse,
         lifespan=lifespan,
     )
@@ -82,6 +97,8 @@ def create_app() -> FastAPI:
     application.include_router(gamification_router)
     application.include_router(audit_logs_router)
     application.include_router(reports_router)
+
+    configure_openapi(application)
 
     return application
 

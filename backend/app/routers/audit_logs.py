@@ -16,7 +16,7 @@ from app.services.audit_service import AuditServiceDep
 
 router = APIRouter(
     prefix="/api/v1/admin",
-    tags=["Audit Logs"],
+    tags=["Reports"],
 )
 
 

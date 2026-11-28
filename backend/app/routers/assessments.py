@@ -23,7 +23,7 @@ from app.services.academic_assessment_service import AcademicAssessmentServiceDe
 
 router = APIRouter(
     prefix="/api/v1",
-    tags=["Assessments"],
+    tags=["Diary"],
 )
 
 
