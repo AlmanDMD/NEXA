@@ -1,12 +1,15 @@
-"""Router de Autenticação, Registro e Renovação de Sessão (EPIC-01 / BE-005 / BE-006)."""
+"""Router de Autenticação, Registro, Renovação e Encerramento de Sessão (EPIC-01 / BE-005 / BE-006 / BE-007 / BE-010)."""
 
 from fastapi import APIRouter, Request, Response, status
 
 from app.core.config import SettingsDep
+from app.core.security import CurrentUserDep
 from app.schemas.auth import (
     LoginRequestSchema,
+    LogoutResponseSchema,
     RefreshTokenResponseSchema,
     TokenResponseSchema,
+    UserMeResponse,
 )
 from app.schemas.user import UserCreateSchema, UserResponseSchema
 from app.services.auth_service import AuthServiceDep
@@ -110,6 +113,62 @@ async def refresh(
     )
 
     return refresh_response
+
+
+@router.post(
+    "/logout",
+    response_model=LogoutResponseSchema,
+    status_code=status.HTTP_200_OK,
+    summary="Encerrar sessão do usuário e invalidar refresh token",
+)
+async def logout(
+    request: Request,
+    response: Response,
+    auth_service: AuthServiceDep,
+    settings: SettingsDep,
+) -> LogoutResponseSchema:
+    """Invalida a sessão no banco de dados (is_revoked=True) e limpa o cookie HttpOnly refresh_token."""
+    raw_refresh_token = request.cookies.get(settings.REFRESH_COOKIE_NAME)
+    if not raw_refresh_token:
+        content_type = request.headers.get("content-type", "")
+        if "application/json" in content_type:
+            try:
+                body = await request.json()
+                if isinstance(body, dict):
+                    raw_refresh_token = body.get("refresh_token")
+            except Exception:
+                pass
+
+    ip_address = _extract_client_ip(request)
+    logout_response = auth_service.logout(
+        raw_refresh_token,
+        ip_address=ip_address,
+    )
+
+    response.delete_cookie(
+        key=settings.REFRESH_COOKIE_NAME,
+        path=settings.REFRESH_COOKIE_PATH,
+        httponly=True,
+        secure=True,
+        samesite="lax",
+    )
+
+    return logout_response
+
+
+@router.get(
+    "/me",
+    response_model=UserMeResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Consultar dados do usuário autenticado atual",
+)
+async def get_me(
+    response: Response,
+    current_user: CurrentUserDep,
+) -> UserMeResponse:
+    """Retorna os dados cadastrais e perfil completo do usuário autenticado sem expor senha ou tokens."""
+    response.headers["Cache-Control"] = "no-store"
+    return UserMeResponse.model_validate(current_user)
 
 
 __all__ = ["router"]

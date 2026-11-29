@@ -1,5 +1,14 @@
 """Módulo core com configurações globais, banco de dados, logging, exceções e segurança."""
 
+from app.core.class_period_guard import (
+    CLASS_PERIOD_CLOSED_ERROR_CODE,
+    CLASS_PERIOD_CLOSED_MESSAGE,
+    CLOSED_CLASS_STATUSES,
+    ClassResolutionSource,
+    MUTATION_HTTP_METHODS,
+    check_class_is_active,
+    raise_if_class_period_closed,
+)
 from app.core.config import Settings, SettingsDep, get_settings
 from app.core.database import DbSessionDep, get_db, get_engine, get_session_factory
 from app.core.exception_handlers import register_exception_handlers
@@ -14,8 +23,17 @@ from app.core.exceptions import (
     UnprocessableEntityException,
 )
 from app.core.logging import logger, setup_logging
+from app.core.openapi import (
+    OPENAPI_DESCRIPTION,
+    OPENAPI_SUMMARY,
+    OPENAPI_TAGS_METADATA,
+    OPENAPI_TITLE,
+    configure_openapi,
+    export_openapi_schema,
+)
 from app.core.security import (
     ACCESS_TOKEN_EXPIRE_MINUTES,
+    CurrentUserDep,
     DEFAULT_BCRYPT_ROUNDS,
     DEFAULT_JWT_ALGORITHM,
     MAX_BCRYPT_PASSWORD_BYTES,
@@ -29,12 +47,15 @@ from app.core.security import (
     create_refresh_token,
     decode_access_token,
     decode_refresh_token,
+    get_current_user,
     get_password_hash,
     get_password_hasher,
     hash_password,
     hash_refresh_token,
     needs_rehash,
+    oauth2_scheme,
     password_hasher,
+    require_role,
     verify_password,
 )
 
@@ -42,7 +63,12 @@ __all__ = [
     "ACCESS_TOKEN_EXPIRE_MINUTES",
     "AppException",
     "BadRequestException",
+    "CLASS_PERIOD_CLOSED_ERROR_CODE",
+    "CLASS_PERIOD_CLOSED_MESSAGE",
+    "CLOSED_CLASS_STATUSES",
+    "ClassResolutionSource",
     "ConflictException",
+    "CurrentUserDep",
     "DEFAULT_BCRYPT_ROUNDS",
     "DEFAULT_JWT_ALGORITHM",
     "DbSessionDep",
@@ -51,7 +77,12 @@ __all__ = [
     "MAX_BCRYPT_PASSWORD_BYTES",
     "MAX_BCRYPT_ROUNDS",
     "MIN_BCRYPT_ROUNDS",
+    "MUTATION_HTTP_METHODS",
     "NotFoundException",
+    "OPENAPI_DESCRIPTION",
+    "OPENAPI_SUMMARY",
+    "OPENAPI_TAGS_METADATA",
+    "OPENAPI_TITLE",
     "PasswordHasher",
     "PasswordHasherDep",
     "REFRESH_TOKEN_EXPIRE_DAYS",
@@ -60,10 +91,14 @@ __all__ = [
     "UnauthorizedException",
     "UnprocessableEntityException",
     "bearer_scheme",
+    "check_class_is_active",
+    "configure_openapi",
     "create_access_token",
     "create_refresh_token",
     "decode_access_token",
     "decode_refresh_token",
+    "export_openapi_schema",
+    "get_current_user",
     "get_db",
     "get_engine",
     "get_password_hash",
@@ -74,8 +109,11 @@ __all__ = [
     "hash_refresh_token",
     "logger",
     "needs_rehash",
+    "oauth2_scheme",
     "password_hasher",
+    "raise_if_class_period_closed",
     "register_exception_handlers",
+    "require_role",
     "setup_logging",
     "verify_password",
 ]
