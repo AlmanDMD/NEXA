@@ -35,6 +35,7 @@ import { Link, useLocation, useParams } from '../lib/router';
 import { useAcademicQueries } from '../context/AcademicContext';
 import { INITIAL_PLATFORM_USERS, UsersManagementPanel } from '../components/domain/UsersManagementPanel';
 import { UserFormModal } from '../components/domain/UserFormModal';
+import { ClassSkillsEvolutionChart } from '../components/domain/ClassSkillsEvolutionChart';
 import {
   cx,
   EmptyState,
@@ -310,6 +311,7 @@ export function Dashboard() {
           </div>
         </section>
       </div>
+      <ClassSkillsEvolutionChart />
       <div className="mt-5 rounded-2xl border border-sky-100 bg-[linear-gradient(100deg,#eaf7f8,#f7fbfc)] p-5">
         <div className="flex items-start gap-3">
           <span className="rounded-xl bg-sky-700 p-2 text-white">
