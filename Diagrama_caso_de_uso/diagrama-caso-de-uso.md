@@ -216,30 +216,83 @@ flowchart LR
 
 ## 5. Matriz de Rastreabilidade Ator × Caso de Uso
 
-| Caso de Uso | `STUDENT` (Aluno) | `TEACHER` (Professor) | `COORDINATOR` (Coordenação) | `ADMIN` (TI / Governança) |
-|---|:---:|:---:|:---:|:---:|
-| `UC-01` — Autenticar com JWT e HttpOnly Cookie | ✅ | ✅ | ✅ | ✅ |
-| `UC-02` — Renovar ou Encerrar Sessão | ✅ | ✅ | ✅ | ✅ |
-| `UC-03` — Gerenciar Usuários e Perfis RBAC | ❌ | ❌ | ✅ *(Consulta/apoio)* | ✅ |
-| `UC-04` — Gerenciar Cursos, Turmas e Disciplinas | ❌ | 🔍 *(Leitura)* | ✅ | ✅ |
-| `UC-05` — Estruturar Módulos Práticos e Competências | ❌ | ✅ | ✅ | ✅ |
-| `UC-06` — Matricular Estudantes e Alocar Docentes | ❌ | 🔍 *(Lista turma)* | ✅ | ✅ |
-| `UC-07` — Registrar Aula Ministrada em Oficina | ❌ | ✅ | ✅ | ✅ |
-| `UC-08` — Realizar Chamada Rápida em 1 Clique | ❌ | ✅ | ✅ | ✅ |
-| `UC-09` — Cadastrar Tarefas e Rubricas Industriais | ❌ | ✅ | ✅ | ✅ |
-| `UC-10` — Avaliar Entrega Prática e Gerar Evidências | ❌ | ✅ | ✅ | ✅ |
-| `UC-11` — Lançar Notas Formativas e Consolidar Médias | ❌ | ✅ | ✅ | ✅ |
-| `UC-12` — Monitorar Dashboard 360° e Ficha do Aluno | ❌ | ✅ | ✅ | ✅ |
-| `UC-13` — Executar Motor Explicável de Risco e Alertas | ❌ | ✅ | ✅ | ✅ |
-| `UC-14` — Gerir Formulários e Cruzar Autoavaliação × Evidência | 🔍 *(Próprio)* | ✅ | ✅ | ✅ |
-| `UC-15` — Consultar Desempenho, Pendências e Boletim | ✅ | 🔍 *(Via 360°)* | 🔍 *(Via 360°)* | ❌ |
-| `UC-16` — Submeter Autoavaliação Reflexiva (1 a 5) | ✅ | ❌ | ❌ | ❌ |
-| `UC-17` — Acompanhar Insígnias e Nível de Habilidade | ✅ | ❌ | ❌ | ❌ |
-| `UC-18` — Solicitar Ajuda Confidencial e Responder Chamados | ✅ *(Abrir/ler próprio)* | ✅ *(Responder turma)* | ✅ *(Responder)* | ✅ *(Suporte)* |
-| `UC-19` — Publicar Avisos no Mural e Registrar Nota AES-256 | 🔍 *(Só mural)* | ✅ | ✅ | ✅ |
-| `UC-20` — Exportar Relatórios, Auditar Logs e Anonimizar LGPD | ❌ | ✅ *(Relatórios)* | ✅ *(Relatórios + Logs)* | ✅ *(Total)* |
+| Caso de Uso | Professor (Gestor Docente) | Aluno SENAI |
+| :--- | :---: | :---: |
+| `UC-01` — Efetuar Login Institucional | ✅ | ✅ |
+| `UC-02` — Gerenciar Configurações, Usuários e Parâmetros LGPD | ✅ | ❌ |
+| `UC-03` — Gerenciar Turmas e Disciplinas | ✅ | ❌ |
+| `UC-04` — Cadastrar, Filtrar e Matricular Alunos | ✅ | ❌ |
+| `UC-05` — Realizar Chamada Rápida em 1 Clique (`P / F / J`) | ✅ | ❌ |
+| `UC-06` — Cadastrar e Validar Atividades Práticas de Oficina | ✅ | ❌ |
+| `UC-07` — Monitorar Dashboard Docente e Gráficos Analíticos | ✅ | ❌ |
+| `UC-08` — Gerenciar Central de Alertas Acadêmicos | ✅ | ❌ |
+| `UC-09` — Registrar Acompanhamento no Histórico do Aluno | ✅ | ❌ *(Apenas leitura dos próprios feedbacks)* |
+| `UC-10` — Gerar e Exportar Relatórios Gerenciais da Turma | ✅ | ❌ |
+| `UC-11` — Consultar Painel Individual, Notas, Faltas e Boletim PDF | ✅ *(Visão por aluno)* | ✅ *(Próprio boletim)* |
+| `UC-12` — Preencher Autoavaliação Reflexiva de Competências | ✅ *(Avaliação docente)* | ✅ *(Autoavaliação)* |
+| `UC-13` — Visualizar Galeria de Insígnias e Conquistas | ✅ | ✅ |
+| `UC-14` — Enviar Solicitação de Ajuda Técnica na Bancada | ❌ | ✅ |
+| `UC-15` — Responder Pedidos de Ajuda e Publicar Avisos no Mural | ✅ | ❌ *(Leitura do mural e respostas)* |
 
----
 
-*Documento elaborado pela Squad de Documentação — Projeto Integrador SENAI.*  
-*Referência: DOC-005 | Epic: EPIC-01 | Sprint S1 | Issue #66*
+## 7. Diagrama consolidado de casos de uso (DOC-005)
+
+A representação abaixo explicita a fronteira do sistema e os quatro papéis principais. As permissões concretas permanecem sujeitas às regras de autorização implementadas na API.
+
+~~~mermaid
+flowchart LR
+    subgraph NEXA["Sistema NEXA"]
+      UC1([Autenticar e encerrar sessão])
+      UC2([Consultar cursos e turmas])
+      UC3([Gerenciar cursos, turmas e matrículas])
+      UC4([Registrar aula e chamada])
+      UC5([Lançar notas e avaliar atividades práticas])
+      UC6([Consultar dashboard e alertas])
+      UC7([Consultar próprio desempenho])
+      UC8([Realizar autoavaliação])
+      UC9([Solicitar apoio pedagógico])
+      UC10([Publicar avisos])
+      UC11([Consultar auditoria e relatórios])
+    end
+    Admin[ADMIN] --> UC1
+    Admin --> UC3
+    Admin --> UC11
+    Coord[COORDINATOR] --> UC1
+    Coord --> UC2
+    Coord --> UC3
+    Coord --> UC6
+    Coord --> UC10
+    Teacher[TEACHER] --> UC1
+    Teacher --> UC2
+    Teacher --> UC4
+    Teacher --> UC5
+    Teacher --> UC6
+    Teacher --> UC10
+    Student[STUDENT] --> UC1
+    Student --> UC7
+    Student --> UC8
+    Student --> UC9
+~~~
+
+## 8. Matriz de rastreabilidade — ator x caso de uso
+
+| Caso de uso | ADMIN | COORDINATOR | TEACHER | STUDENT |
+|---|---:|---:|---:|---:|
+| Autenticar / encerrar sessão | ✓ | ✓ | ✓ | ✓ |
+| Consultar cursos e turmas | ✓ | ✓ | ✓ (atribuídas) | Conforme portal |
+| Gerenciar cursos, turmas e matrículas | ✓ | ✓ | — | — |
+| Registrar aula e chamada | — | Consulta | ✓ (atribuídas) | — |
+| Lançar notas / avaliar prática | — | Consulta | ✓ (atribuídas) | — |
+| Consultar dashboard e alertas | Gestão | ✓ | ✓ (turmas atribuídas) | — |
+| Consultar próprio desempenho | Suporte | Suporte | — | ✓ |
+| Realizar autoavaliação | — | — | — | ✓ |
+| Solicitar apoio pedagógico | — | Atendimento autorizado | Atendimento autorizado | ✓ |
+| Publicar avisos | Gestão | ✓ | Conforme turma | — |
+| Consultar auditoria e relatórios | ✓ | Conforme autorização | — | — |
+
+## 9. Regras de modelagem e validação
+
+- O limite do sistema é a plataforma NEXA; autenticação e autorização são verificadas no back-end.
+- Os papéis não herdam automaticamente privilégios uns dos outros. A tabela é uma matriz funcional resumida, não uma implementação de herança UML.
+- O escopo de professor depende de turma/disciplina atribuída; o estudante consulta apenas seus próprios dados.
+- Os casos de uso devem ser revisados sempre que rotas, papéis ou módulos forem alterados.

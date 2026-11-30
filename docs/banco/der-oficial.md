@@ -1,421 +1,470 @@
-# 🗄️ Diagrama Entidade-Relacionamento (DER) Oficial — Sistema NEXA
+# Diagrama Entidade-Relacionamento — NEXA
 
-> **ID do Card**: `DOC-008` | **Epic**: `EPIC-01: Autenticação, Perfis (RBAC) & Segurança`  
-> **Sprint / Lote**: `Lote 2 (S2)` | **Prioridade**: `P0` | **Estimativa**: `3 SP`  
-> **Rastreabilidade**: ⬅️ Anterior: [`DOC-007` — Arquitetura C4](../diagramas/arquitetura-c4.md) | ➡️ Próximo: [`DOC-009` — Dicionário de Dados](./dicionario-dados.md)  
-> **Desbloqueia**: `DOC-009`, `DOC-020`  
-> **Última Revisão**: Novembro/2026
+> DOC-008 · Modelo extraído de prisma/schema.prisma. São representados os 33 modelos persistentes identificados no schema. As relações e cardinalidades devem ser revistas após qualquer migration.
 
----
-
-## 📌 Sumário
-
-1. [Visão Geral do Modelo Relacional 3FN (33 Tabelas)](#1-visão-geral-do-modelo-relacional-3fn-33-tabelas)
-2. [DER Domínio 1 — Identidade, RBAC, Sessões e Auditoria](#2-der-domínio-1--identidade-rbac-sessões-e-auditoria)
-3. [DER Domínio 2 — Estrutura Curricular SENAI e Matrículas](#3-der-domínio-2--estrutura-curricular-senai-e-matrículas)
-4. [DER Domínio 3 — Diário de Classe, Frequência, Oficina Prática e Notas](#4-der-domínio-3--diário-de-classe-frequência-oficina-prática-e-notas)
-5. [DER Domínio 4 — Autoavaliação, Diagnósticos, Comunicação, Gamificação e Views](#5-der-domínio-4--autoavaliação-diagnósticos-comunicação-gamificação-e-views)
-6. [Matriz Completa de Relacionamentos e Chaves Estrangeiras (`FKs`)](#6-matriz-completa-de-relacionamentos-e-chaves-estrangeiras-fks)
-
----
-
-## 1. Visão Geral do Modelo Relacional 3FN (33 Tabelas)
-
-O banco de dados do NEXA roda em **PostgreSQL 16** (orquestrado por Docker e sincronizado 1:1 com `prisma/schema.prisma`), utilizando chaves primárias **`UUID v4`**, **18 tipos enumerados nativos**, **3 views analíticas** e **Row-Level Security (RLS)** nas 4 tabelas sensíveis (`student_self_assessments`, `help_requests`, `pedagogical_notes`, `chat_messages`).
-
-> Para detalhamento completo de colunas, tipos SQL, CHECK constraints e índices de todas as 33 tabelas, consulte [`DOC-009` — Dicionário de Dados Completo](./dicionario-dados.md).
-
----
-
-## 2. DER Domínio 1 — Identidade, RBAC, Sessões e Auditoria
-
-```mermaid
+~~~mermaid
 erDiagram
-    users ||--|| user_profiles : "1:1 isola PII (LGPD)"
-    users ||--o{ auth_sessions : "1:N mantém sessões JWT"
-    users ||--o{ audit_logs : "1:N gera trilha"
+  SchemaMigration {
+    Uuid id PK
+    VarChar version UK
+    VarChar migrationName
+    VarChar checksumSha256
+    INTEGER executionTimeMs
+    VarChar appliedBy
+    Timestamptz appliedAt
+  }
+  User {
+    Uuid id PK
+    VarChar email UK
+    VarChar passwordHash
+    ROLE role
+    BOOLEAN isActive
+    Timestamptz createdAt
+    Timestamptz updatedAt
+  }
+  UserProfile {
+    Uuid id PK
+    Uuid userId FK
+    VarChar fullName
+    VarChar registrationNumber UK
+    VarChar phone
+    VarChar avatarUrl
+    Text bio
+    Timestamptz createdAt
+    Timestamptz updatedAt
+  }
+  AuthSession {
+    Uuid id PK
+    Uuid userId FK
+    VarChar refreshTokenHash UK
+    VarChar userAgent
+    VarChar ipAddress
+    Timestamptz expiresAt
+    BOOLEAN isRevoked
+    Timestamptz createdAt
+  }
+  AuditLog {
+    Uuid id PK
+    Uuid userId FK
+    VarChar action
+    VarChar entity
+    VarChar entityId
+    JsonB oldValues
+    JsonB newValues
+    VarChar ipAddress
+    Timestamptz createdAt
+  }
+  Course {
+    Uuid id PK
+    VarChar code UK
+    VarChar name
+    Text description
+    INTEGER totalHours
+    BOOLEAN isActive
+    Timestamptz createdAt
+    Timestamptz updatedAt
+  }
+  Class {
+    Uuid id PK
+    Uuid courseId FK
+    VarChar code
+    VarChar period
+    SHIFT shift
+    INTEGER maxStudents
+    CLASSSTATUS status
+    Date startDate
+    Date endDate
+    Timestamptz createdAt
+    Timestamptz updatedAt
+  }
+  Subject {
+    Uuid id PK
+    Uuid courseId FK
+    VarChar code
+    VarChar name
+    INTEGER workloadHours
+    Text syllabus
+    BOOLEAN isActive
+    Timestamptz createdAt
+    Timestamptz updatedAt
+  }
+  LearningModule {
+    Uuid id PK
+    Uuid subjectId FK
+    VarChar title
+    INTEGER orderIndex
+    Text description
+    INTEGER practicalHours
+    Decimal moduleWeight
+    Decimal passingScore
+    Timestamptz createdAt
+    Timestamptz updatedAt
+  }
+  Competency {
+    Uuid id PK
+    VarChar code UK
+    VarChar title
+    COMPETENCYCATEGORY category
+    Text description
+    Timestamptz createdAt
+    Timestamptz updatedAt
+  }
+  ModuleCompetency {
+    Uuid moduleId FK
+    Uuid competencyId FK
+    Decimal weight
+    INTEGER requiredLevel
+    Timestamptz createdAt
+    Timestamptz updatedAt
+  }
+  Enrollment {
+    Uuid id PK
+    Uuid studentId FK
+    Uuid classId FK
+    Date enrollmentDate
+    ENROLLMENTSTATUS status
+    Decimal finalGrade
+    Decimal attendanceRate
+    Timestamptz createdAt
+    Timestamptz updatedAt
+  }
+  TeacherAssignment {
+    Uuid id PK
+    Uuid teacherId FK
+    Uuid classId FK
+    Uuid subjectId FK
+    Timestamptz assignedAt
+    BOOLEAN isMainTeacher
+  }
+  ClassLesson {
+    Uuid id PK
+    Uuid classId FK
+    Uuid subjectId FK
+    Uuid moduleId FK
+    Uuid teacherId FK
+    Date lessonDate
+    INTEGER workloadHours
+    Text topicSummary
+    VarChar labEnvironment
+    Timestamptz createdAt
+  }
+  AttendanceRecord {
+    Uuid id PK
+    Uuid lessonId FK
+    Uuid enrollmentId FK
+    Uuid studentId FK
+    ATTENDANCESTATUS status
+    INTEGER absentHours
+    Text justificationNote
+    Timestamptz recordedAt
+  }
+  PracticalTask {
+    Uuid id PK
+    Uuid moduleId FK
+    Uuid classId FK
+    VarChar title
+    Text description
+    VarChar blueprintUrl
+    Timestamptz dueDate
+    Decimal maxScore
+    BOOLEAN isMandatory
+    Timestamptz createdAt
+    Timestamptz updatedAt
+  }
+  TaskCriterion {
+    Uuid id PK
+    Uuid taskId FK
+    Uuid competencyId FK
+    VarChar criterionName
+    Decimal weight
+    INTEGER minAcceptableLevel
+  }
+  TaskSubmission {
+    Uuid id PK
+    Uuid taskId FK
+    Uuid studentId FK
+    Uuid enrollmentId FK
+    SUBMISSIONSTATUS status
+    Timestamptz completedAt
+    VarChar evidenceUrl
+    Text studentNotes
+    Decimal finalTaskScore
+    Timestamptz createdAt
+    Timestamptz updatedAt
+  }
+  SubmissionEvaluation {
+    Uuid id PK
+    Uuid submissionId FK
+    Uuid criterionId FK
+    Uuid evaluatorId FK
+    INTEGER achievedLevel
+    Decimal scoreAwarded
+    Text technicalFeedback
+    Timestamptz evaluatedAt
+  }
+  AcademicAssessment {
+    Uuid id PK
+    Uuid classId FK
+    Uuid subjectId FK
+    Uuid moduleId FK
+    VarChar title
+    ASSESSMENTTYPE assessmentType
+    Decimal weight
+    Date applicationDate
+    Decimal maxGrade
+    Timestamptz createdAt
+  }
+  StudentGrade {
+    Uuid id PK
+    Uuid assessmentId FK
+    Uuid enrollmentId FK
+    Uuid studentId FK
+    Uuid recordedBy FK
+    Decimal gradeValue
+    Decimal recoveryGrade
+    Text comments
+    Timestamptz createdAt
+    Timestamptz updatedAt
+  }
+  SelfAssessmentForm {
+    Uuid id PK
+    Uuid moduleId FK
+    Uuid classId FK
+    VarChar title
+    Text instructions
+    Timestamptz opensAt
+    Timestamptz closesAt
+    BOOLEAN isActive
+    Uuid createdBy FK
+    Timestamptz createdAt
+  }
+  StudentSelfAssessment {
+    Uuid id PK
+    Uuid formId FK
+    Uuid studentId FK
+    Uuid competencyId FK
+    INTEGER perceivedLevel
+    INTEGER confidenceScore
+    Text difficultyNotes
+    Timestamptz submittedAt
+  }
+  SkillEvidence {
+    Uuid id PK
+    Uuid studentId FK
+    Uuid competencyId FK
+    Uuid sourceSubmissionId FK
+    Uuid sourceAssessmentId FK
+    Decimal verifiedLevel
+    Uuid verifiedBy FK
+    Timestamptz recordedAt
+  }
+  AcademicAlert {
+    Uuid id PK
+    Uuid studentId FK
+    Uuid enrollmentId FK
+    Uuid classId FK
+    Uuid moduleId FK
+    RISKLEVEL riskLevel
+    ALERTCATEGORY alertCategory
+    Text explainableReason
+    JsonB metricSnapshot
+    ALERTSTATUS status
+    Uuid resolvedBy FK
+    Text resolutionNotes
+    Timestamptz createdAt
+  }
+  ExplainableDiagnostic {
+    Uuid id PK
+    Uuid studentId FK
+    Uuid classId FK
+    Uuid moduleId FK
+    Uuid competencyId FK
+    Decimal selfPerceivedLevel
+    Decimal teacherVerifiedLevel
+    Decimal discrepancyGap
+    DIAGNOSTICTYPE diagnosticType
+    Text explanationText
+    Text limitationsNote
+    Text recommendedAction
+    Timestamptz generatedAt
+  }
+  StudentMilestoneHistory {
+    Uuid id PK
+    Uuid studentId FK
+    Uuid enrollmentId FK
+    Uuid moduleId FK
+    MILESTONETYPE milestoneType
+    VarChar title
+    Text description
+    JsonB metadata
+    Timestamptz achievedAt
+  }
+  ClassAnnouncement {
+    Uuid id PK
+    Uuid classId FK
+    Uuid subjectId FK
+    Uuid authorId FK
+    VarChar title
+    Text content
+    ANNOUNCEMENTPRIORITY priority
+    BOOLEAN isPinned
+    Timestamptz publishedAt
+    Timestamptz expiresAt
+  }
+  HelpRequest {
+    Uuid id PK
+    Uuid studentId FK
+    Uuid enrollmentId FK
+    Uuid subjectId FK
+    Uuid moduleId FK
+    Uuid assignedTeacherId FK
+    HELPREQUESTCATEGORY category
+    VarChar subjectTitle
+    Text description
+    BOOLEAN isConfidential
+    HELPREQUESTSTATUS status
+    Text resolutionSummary
+    Timestamptz createdAt
+    Timestamptz updatedAt
+    Timestamptz closedAt
+  }
+  PedagogicalNote {
+    Uuid id PK
+    Uuid studentId FK
+    Uuid enrollmentId FK
+    Uuid authorId FK
+    NOTEVISIBILITYSCOPE visibilityScope
+    NOTECATEGORY category
+    Text noteContent
+    BOOLEAN requiresFollowup
+    Date followupDate
+    Timestamptz createdAt
+    Timestamptz updatedAt
+  }
+  ChatMessage {
+    Uuid id PK
+    Uuid helpRequestId FK
+    Uuid senderId FK
+    Text messageBody
+    BOOLEAN isRead
+    Timestamptz readAt
+    Timestamptz sentAt
+  }
+  GamificationBadge {
+    Uuid id PK
+    VarChar code UK
+    VarChar title
+    Text description
+    Text criteriaExplanation
+    VarChar iconName
+    INTEGER xpReward
+    Uuid competencyId FK
+    BOOLEAN isActive
+    Timestamptz createdAt
+  }
+  StudentAchievement {
+    Uuid id PK
+    Uuid studentId FK
+    Uuid enrollmentId FK
+    Uuid badgeId FK
+    Timestamptz unlockedAt
+    VarChar originReference
+  }
+  User ||--o{ UserProfile : "userId"
+  User ||--o{ AuthSession : "userId"
+  User o|--o{ AuditLog : "userId"
+  Course ||--o{ Class : "courseId"
+  Course ||--o{ Subject : "courseId"
+  Subject ||--o{ LearningModule : "subjectId"
+  LearningModule ||--o{ ModuleCompetency : "moduleId"
+  Competency ||--o{ ModuleCompetency : "competencyId"
+  User ||--o{ Enrollment : "studentId"
+  Class ||--o{ Enrollment : "classId"
+  User ||--o{ TeacherAssignment : "teacherId"
+  Class ||--o{ TeacherAssignment : "classId"
+  Subject ||--o{ TeacherAssignment : "subjectId"
+  Class ||--o{ ClassLesson : "classId"
+  Subject ||--o{ ClassLesson : "subjectId"
+  LearningModule o|--o{ ClassLesson : "moduleId"
+  User ||--o{ ClassLesson : "teacherId"
+  ClassLesson ||--o{ AttendanceRecord : "lessonId"
+  Enrollment ||--o{ AttendanceRecord : "enrollmentId"
+  User ||--o{ AttendanceRecord : "studentId"
+  LearningModule ||--o{ PracticalTask : "moduleId"
+  Class ||--o{ PracticalTask : "classId"
+  PracticalTask ||--o{ TaskCriterion : "taskId"
+  Competency ||--o{ TaskCriterion : "competencyId"
+  PracticalTask ||--o{ TaskSubmission : "taskId"
+  User ||--o{ TaskSubmission : "studentId"
+  Enrollment ||--o{ TaskSubmission : "enrollmentId"
+  TaskSubmission ||--o{ SubmissionEvaluation : "submissionId"
+  TaskCriterion ||--o{ SubmissionEvaluation : "criterionId"
+  User ||--o{ SubmissionEvaluation : "evaluatorId"
+  Class ||--o{ AcademicAssessment : "classId"
+  Subject ||--o{ AcademicAssessment : "subjectId"
+  LearningModule o|--o{ AcademicAssessment : "moduleId"
+  AcademicAssessment ||--o{ StudentGrade : "assessmentId"
+  Enrollment ||--o{ StudentGrade : "enrollmentId"
+  User ||--o{ StudentGrade : "studentId"
+  User ||--o{ StudentGrade : "recordedBy"
+  LearningModule ||--o{ SelfAssessmentForm : "moduleId"
+  Class ||--o{ SelfAssessmentForm : "classId"
+  User ||--o{ SelfAssessmentForm : "createdBy"
+  SelfAssessmentForm ||--o{ StudentSelfAssessment : "formId"
+  User ||--o{ StudentSelfAssessment : "studentId"
+  Competency ||--o{ StudentSelfAssessment : "competencyId"
+  User ||--o{ SkillEvidence : "studentId"
+  Competency ||--o{ SkillEvidence : "competencyId"
+  TaskSubmission o|--o{ SkillEvidence : "sourceSubmissionId"
+  AcademicAssessment o|--o{ SkillEvidence : "sourceAssessmentId"
+  User ||--o{ SkillEvidence : "verifiedBy"
+  User ||--o{ AcademicAlert : "studentId"
+  Enrollment ||--o{ AcademicAlert : "enrollmentId"
+  Class ||--o{ AcademicAlert : "classId"
+  LearningModule o|--o{ AcademicAlert : "moduleId"
+  User o|--o{ AcademicAlert : "resolvedBy"
+  User ||--o{ ExplainableDiagnostic : "studentId"
+  Class ||--o{ ExplainableDiagnostic : "classId"
+  LearningModule ||--o{ ExplainableDiagnostic : "moduleId"
+  Competency o|--o{ ExplainableDiagnostic : "competencyId"
+  User ||--o{ StudentMilestoneHistory : "studentId"
+  Enrollment ||--o{ StudentMilestoneHistory : "enrollmentId"
+  LearningModule o|--o{ StudentMilestoneHistory : "moduleId"
+  Class ||--o{ ClassAnnouncement : "classId"
+  Subject o|--o{ ClassAnnouncement : "subjectId"
+  User ||--o{ ClassAnnouncement : "authorId"
+  User ||--o{ HelpRequest : "studentId"
+  Enrollment ||--o{ HelpRequest : "enrollmentId"
+  Subject ||--o{ HelpRequest : "subjectId"
+  LearningModule o|--o{ HelpRequest : "moduleId"
+  User o|--o{ HelpRequest : "assignedTeacherId"
+  User ||--o{ PedagogicalNote : "studentId"
+  Enrollment ||--o{ PedagogicalNote : "enrollmentId"
+  User ||--o{ PedagogicalNote : "authorId"
+  HelpRequest ||--o{ ChatMessage : "helpRequestId"
+  User ||--o{ ChatMessage : "senderId"
+  Competency o|--o{ GamificationBadge : "competencyId"
+  User ||--o{ StudentAchievement : "studentId"
+  Enrollment ||--o{ StudentAchievement : "enrollmentId"
+  GamificationBadge ||--o{ StudentAchievement : "badgeId"
+~~~
 
-    users {
-        uuid id PK
-        varchar email UK
-        varchar password_hash
-        user_role_enum role
-        boolean is_active
-    }
-    user_profiles {
-        uuid id PK
-        uuid user_id FK,UK
-        varchar full_name
-        varchar registration_number UK
-        varchar phone
-    }
-    auth_sessions {
-        uuid id PK
-        uuid user_id FK
-        varchar refresh_token_hash UK
-        timestamptz expires_at
-        boolean is_revoked
-    }
-    audit_logs {
-        uuid id PK
-        uuid user_id FK
-        varchar action
-        varchar entity
-        jsonb old_values
-        jsonb new_values
-    }
-    schema_migrations {
-        varchar version PK
-        varchar checksum_sha256
-        timestamptz applied_at
-    }
-```
+## Leitura do modelo
 
----
+- **Identidade e acesso:** User, UserProfile, AuthSession, AuditLog e SchemaMigration.
+- **Estrutura acadêmica:** Course, Class, Subject, LearningModule, Competency, ModuleCompetency, Enrollment e TeacherAssignment.
+- **Diário e avaliação:** ClassLesson, AttendanceRecord, PracticalTask, TaskCriterion, TaskSubmission, SubmissionEvaluation, AcademicAssessment e StudentGrade.
+- **Diagnóstico e acompanhamento:** SelfAssessmentForm, SelfAssessmentQuestion, StudentSelfAssessment, SkillEvidence, AcademicAlert, ExplainableDiagnostic e StudentMilestoneHistory.
+- **Comunicação e privacidade:** ClassAnnouncement, HelpRequest, ChatMessage e PedagogicalNote.
+- **Gamificação:** GamificationBadge e StudentAchievement.
 
-## 3. DER Domínio 2 — Estrutura Curricular SENAI e Matrículas
+## Regras de modelagem
 
-```mermaid
-erDiagram
-    courses ||--o{ classes : "1:N possui"
-    courses ||--o{ subjects : "1:N compõe matriz"
-    subjects ||--o{ learning_modules : "1:N divide em módulos"
-    learning_modules ||--o{ module_competencies : "N:M requer"
-    competencies ||--o{ module_competencies : "N:M vincula"
-    users ||--o{ enrollments : "1:N matricula-se"
-    classes ||--o{ enrollments : "1:N recebe alunos"
-    users ||--o{ teacher_assignments : "1:N leciona"
-    classes ||--o{ teacher_assignments : "1:N turma"
-    subjects ||--o{ teacher_assignments : "1:N disciplina"
+- IDs são UUIDs no schema atual.
+- Tabelas de associação, como ModuleCompetency, conectam entidades por chaves estrangeiras compostas/relacionadas.
+- Políticas de exclusão (CASCADE, RESTRICT e SET NULL) devem ser verificadas na definição @relation e nas migrations.
+- O diagrama não substitui as constraints e índices definidos no banco.
 
-    courses {
-        uuid id PK
-        varchar code UK
-        varchar name
-        int total_hours
-    }
-    classes {
-        uuid id PK
-        uuid course_id FK
-        varchar code
-        varchar period
-        shift_enum shift
-        class_status_enum status
-    }
-    subjects {
-        uuid id PK
-        uuid course_id FK
-        varchar code
-        varchar name
-        int workload_hours
-    }
-    learning_modules {
-        uuid id PK
-        uuid subject_id FK
-        varchar title
-        int order_index
-        decimal passing_score
-    }
-    competencies {
-        uuid id PK
-        varchar code UK
-        varchar title
-        competency_category_enum category
-    }
-    module_competencies {
-        uuid module_id PK,FK
-        uuid competency_id PK,FK
-        decimal weight
-        int required_level
-    }
-    enrollments {
-        uuid id PK
-        uuid student_id FK
-        uuid class_id FK
-        enrollment_status_enum status
-        decimal final_grade
-        decimal attendance_rate
-    }
-    teacher_assignments {
-        uuid id PK
-        uuid teacher_id FK
-        uuid class_id FK
-        uuid subject_id FK
-        boolean is_main_teacher
-    }
-```
+## Fonte de verdade
 
----
-
-## 4. DER Domínio 3 — Diário de Classe, Frequência, Oficina Prática e Notas
-
-```mermaid
-erDiagram
-    classes ||--o{ class_lessons : "1:N realiza"
-    subjects ||--o{ class_lessons : "1:N disciplina"
-    learning_modules ||--o{ class_lessons : "0..N módulo"
-    class_lessons ||--o{ attendance_records : "1:N registra chamada"
-    enrollments ||--o{ attendance_records : "1:N presença"
-    classes ||--o{ practical_tasks : "1:N aplica oficina"
-    learning_modules ||--o{ practical_tasks : "1:N módulo"
-    practical_tasks ||--o{ task_criteria : "1:N rubricas"
-    competencies ||--o{ task_criteria : "1:N avalia competência"
-    practical_tasks ||--o{ task_submissions : "1:N entregas"
-    enrollments ||--o{ task_submissions : "1:N aluno entrega"
-    task_submissions ||--o{ submission_evaluations : "1:N avaliada por rubrica"
-    task_criteria ||--o{ submission_evaluations : "1:N critério"
-    classes ||--o{ academic_assessments : "1:N avaliações"
-    academic_assessments ||--o{ student_grades : "1:N notas"
-    enrollments ||--o{ student_grades : "1:N notas matricula"
-
-    class_lessons {
-        uuid id PK
-        uuid class_id FK
-        uuid subject_id FK
-        uuid module_id FK
-        uuid teacher_id FK
-        date lesson_date
-        int workload_hours
-    }
-    attendance_records {
-        uuid id PK
-        uuid lesson_id FK
-        uuid enrollment_id FK
-        uuid student_id FK
-        attendance_status_enum status
-        int absent_hours
-    }
-    practical_tasks {
-        uuid id PK
-        uuid module_id FK
-        uuid class_id FK
-        varchar title
-        decimal max_score
-    }
-    task_criteria {
-        uuid id PK
-        uuid task_id FK
-        uuid competency_id FK
-        varchar criterion_name
-        decimal weight
-    }
-    task_submissions {
-        uuid id PK
-        uuid task_id FK
-        uuid student_id FK
-        uuid enrollment_id FK
-        submission_status_enum status
-        decimal final_task_score
-    }
-    submission_evaluations {
-        uuid id PK
-        uuid submission_id FK
-        uuid criterion_id FK
-        uuid evaluator_id FK
-        int achieved_level
-    }
-    academic_assessments {
-        uuid id PK
-        uuid class_id FK
-        uuid subject_id FK
-        assessment_type_enum assessment_type
-        decimal weight
-    }
-    student_grades {
-        uuid id PK
-        uuid assessment_id FK
-        uuid enrollment_id FK
-        uuid student_id FK
-        decimal grade_value
-        decimal recovery_grade
-    }
-```
-
----
-
-## 5. DER Domínio 4 — Autoavaliação, Diagnósticos, Comunicação, Gamificação e Views
-
-```mermaid
-erDiagram
-    learning_modules ||--o{ self_assessment_forms : "1:N abre janela"
-    classes ||--o{ self_assessment_forms : "1:N turma"
-    self_assessment_forms ||--o{ student_self_assessments : "1:N respostas (RLS)"
-    competencies ||--o{ student_self_assessments : "1:N competência"
-    users ||--o{ skill_evidences : "1:N evidências"
-    competencies ||--o{ skill_evidences : "1:N comprova"
-    enrollments ||--o{ academic_alerts : "1:N alertas risco"
-    enrollments ||--o{ explainable_diagnostics : "1:N diagnósticos"
-    enrollments ||--o{ student_milestone_history : "1:N marcos"
-    classes ||--o{ class_announcements : "1:N mural avisos"
-    enrollments ||--o{ help_requests : "1:N chamados (RLS)"
-    help_requests ||--o{ chat_messages : "1:N mensagens (RLS)"
-    enrollments ||--o{ pedagogical_notes : "1:N notas AES-256 (RLS)"
-    gamification_badges ||--o{ student_achievements : "1:N conquistadas"
-    users ||--o{ student_achievements : "1:N aluno"
-
-    self_assessment_forms {
-        uuid id PK
-        uuid module_id FK
-        uuid class_id FK
-        timestamptz opens_at
-        timestamptz closes_at
-    }
-    student_self_assessments {
-        uuid id PK
-        uuid form_id FK
-        uuid student_id FK
-        uuid competency_id FK
-        int perceived_level
-    }
-    skill_evidences {
-        uuid id PK
-        uuid student_id FK
-        uuid competency_id FK
-        decimal verified_level
-    }
-    academic_alerts {
-        uuid id PK
-        uuid enrollment_id FK
-        risk_level_enum risk_level
-        alert_category_enum alert_category
-        text explainable_reason
-    }
-    explainable_diagnostics {
-        uuid id PK
-        uuid enrollment_id FK
-        diagnostic_type_enum diagnostic_type
-        decimal discrepancy_gap
-    }
-    student_milestone_history {
-        uuid id PK
-        uuid enrollment_id FK
-        milestone_type_enum milestone_type
-    }
-    class_announcements {
-        uuid id PK
-        uuid class_id FK
-        announcement_priority_enum priority
-        boolean is_pinned
-    }
-    help_requests {
-        uuid id PK
-        uuid student_id FK
-        help_request_status_enum status
-        boolean is_confidential
-    }
-    chat_messages {
-        uuid id PK
-        uuid help_request_id FK
-        uuid sender_id FK
-    }
-    pedagogical_notes {
-        uuid id PK
-        uuid student_id FK
-        note_visibility_scope_enum visibility_scope
-        text note_content
-    }
-    gamification_badges {
-        uuid id PK
-        varchar code UK
-        int xp_reward
-    }
-    student_achievements {
-        uuid id PK
-        uuid student_id FK
-        uuid badge_id FK
-    }
-```
-
-### Views Analíticas Integradas ao Modelo
-- **`vw_student_360_performance`**: Consolida `enrollments`, `attendance_records`, `task_submissions`, `student_grades` e `academic_alerts` em uma única visão por matrícula.
-- **`vw_module_attendance_risk`**: Agrega carga horária ministrada e faltas por `learning_modules`, expondo bandeiras de atenção `< 78%` e `< 75%`.
-- **`vw_self_eval_discrepancy`**: Cruza `student_self_assessments` com a média de `skill_evidences` por competência e estudante.
-
----
-
-## 6. Matriz Completa de Relacionamentos e Chaves Estrangeiras (`FKs`)
-
-| Tabela Origem | Coluna(s) FK | Destino (`Tabela.Coluna`) | Política `ON DELETE` |
-|---|---|---|---|
-| `user_profiles` | `user_id` | `users.id` | `CASCADE` |
-| `auth_sessions` | `user_id` | `users.id` | `CASCADE` |
-| `audit_logs` | `user_id` | `users.id` | `SETNULL` |
-| `classes` | `course_id` | `courses.id` | `RESTRICT` |
-| `subjects` | `course_id` | `courses.id` | `RESTRICT` |
-| `learning_modules` | `subject_id` | `subjects.id` | `CASCADE` |
-| `module_competencies` | `module_id` | `learning_modules.id` | `CASCADE` |
-| `module_competencies` | `competency_id` | `competencies.id` | `RESTRICT` |
-| `enrollments` | `student_id` | `users.id` | `RESTRICT` |
-| `enrollments` | `class_id` | `classes.id` | `RESTRICT` |
-| `teacher_assignments` | `teacher_id` | `users.id` | `RESTRICT` |
-| `teacher_assignments` | `class_id` | `classes.id` | `RESTRICT` |
-| `teacher_assignments` | `subject_id` | `subjects.id` | `RESTRICT` |
-| `class_lessons` | `class_id` | `classes.id` | `RESTRICT` |
-| `class_lessons` | `subject_id` | `subjects.id` | `RESTRICT` |
-| `class_lessons` | `module_id` | `learning_modules.id` | `RESTRICT` |
-| `class_lessons` | `teacher_id` | `users.id` | `RESTRICT` |
-| `attendance_records` | `lesson_id` | `class_lessons.id` | `RESTRICT` |
-| `attendance_records` | `enrollment_id` | `enrollments.id` | `RESTRICT` |
-| `attendance_records` | `student_id` | `users.id` | `RESTRICT` |
-| `practical_tasks` | `module_id` | `learning_modules.id` | `RESTRICT` |
-| `practical_tasks` | `class_id` | `classes.id` | `RESTRICT` |
-| `task_criteria` | `task_id` | `practical_tasks.id` | `CASCADE` |
-| `task_criteria` | `competency_id` | `competencies.id` | `RESTRICT` |
-| `task_submissions` | `task_id` | `practical_tasks.id` | `RESTRICT` |
-| `task_submissions` | `student_id` | `users.id` | `RESTRICT` |
-| `task_submissions` | `enrollment_id` | `enrollments.id` | `RESTRICT` |
-| `submission_evaluations` | `submission_id` | `task_submissions.id` | `RESTRICT` |
-| `submission_evaluations` | `criterion_id` | `task_criteria.id` | `RESTRICT` |
-| `submission_evaluations` | `evaluator_id` | `users.id` | `RESTRICT` |
-| `academic_assessments` | `class_id` | `classes.id` | `RESTRICT` |
-| `academic_assessments` | `subject_id` | `subjects.id` | `RESTRICT` |
-| `academic_assessments` | `module_id` | `learning_modules.id` | `RESTRICT` |
-| `student_grades` | `assessment_id` | `academic_assessments.id` | `RESTRICT` |
-| `student_grades` | `enrollment_id` | `enrollments.id` | `RESTRICT` |
-| `student_grades` | `student_id` | `users.id` | `RESTRICT` |
-| `student_grades` | `recorded_by` | `users.id` | `RESTRICT` |
-| `self_assessment_forms` | `module_id` | `learning_modules.id` | `RESTRICT` |
-| `self_assessment_forms` | `class_id` | `classes.id` | `RESTRICT` |
-| `self_assessment_forms` | `created_by` | `users.id` | `RESTRICT` |
-| `student_self_assessments` | `form_id` | `self_assessment_forms.id` | `RESTRICT` |
-| `student_self_assessments` | `student_id` | `users.id` | `RESTRICT` |
-| `student_self_assessments` | `competency_id` | `competencies.id` | `RESTRICT` |
-| `skill_evidences` | `student_id` | `users.id` | `RESTRICT` |
-| `skill_evidences` | `competency_id` | `competencies.id` | `RESTRICT` |
-| `skill_evidences` | `source_submission_id` | `task_submissions.id` | `RESTRICT` |
-| `skill_evidences` | `source_assessment_id` | `academic_assessments.id` | `RESTRICT` |
-| `skill_evidences` | `verified_by` | `users.id` | `RESTRICT` |
-| `academic_alerts` | `student_id` | `users.id` | `RESTRICT` |
-| `academic_alerts` | `enrollment_id` | `enrollments.id` | `RESTRICT` |
-| `academic_alerts` | `class_id` | `classes.id` | `RESTRICT` |
-| `academic_alerts` | `module_id` | `learning_modules.id` | `RESTRICT` |
-| `academic_alerts` | `resolved_by` | `users.id` | `SETNULL` |
-| `explainable_diagnostics` | `student_id` | `users.id` | `RESTRICT` |
-| `explainable_diagnostics` | `class_id` | `classes.id` | `RESTRICT` |
-| `explainable_diagnostics` | `module_id` | `learning_modules.id` | `RESTRICT` |
-| `explainable_diagnostics` | `competency_id` | `competencies.id` | `RESTRICT` |
-| `student_milestone_history` | `student_id` | `users.id` | `RESTRICT` |
-| `student_milestone_history` | `enrollment_id` | `enrollments.id` | `RESTRICT` |
-| `student_milestone_history` | `module_id` | `learning_modules.id` | `RESTRICT` |
-| `class_announcements` | `class_id` | `classes.id` | `RESTRICT` |
-| `class_announcements` | `subject_id` | `subjects.id` | `RESTRICT` |
-| `class_announcements` | `author_id` | `users.id` | `RESTRICT` |
-| `help_requests` | `student_id` | `users.id` | `RESTRICT` |
-| `help_requests` | `enrollment_id` | `enrollments.id` | `RESTRICT` |
-| `help_requests` | `subject_id` | `subjects.id` | `RESTRICT` |
-| `help_requests` | `module_id` | `learning_modules.id` | `RESTRICT` |
-| `help_requests` | `assigned_teacher_id` | `users.id` | `SETNULL` |
-| `pedagogical_notes` | `student_id` | `users.id` | `RESTRICT` |
-| `pedagogical_notes` | `enrollment_id` | `enrollments.id` | `RESTRICT` |
-| `pedagogical_notes` | `author_id` | `users.id` | `RESTRICT` |
-| `chat_messages` | `help_request_id` | `help_requests.id` | `CASCADE` |
-| `chat_messages` | `sender_id` | `users.id` | `RESTRICT` |
-| `gamification_badges` | `competency_id` | `competencies.id` | `RESTRICT` |
-| `student_achievements` | `student_id` | `users.id` | `RESTRICT` |
-| `student_achievements` | `enrollment_id` | `enrollments.id` | `RESTRICT` |
-| `student_achievements` | `badge_id` | `gamification_badges.id` | `RESTRICT` |
-
----
-
-*Documento elaborado pela Squad de Documentação — Projeto Integrador SENAI.*  
-*Referência: DOC-008 | Epic: EPIC-01 | Sprint S2 | Issue #69*
+[prisma/schema.prisma](../../prisma/schema.prisma) · [migrations](../../prisma/migrations/).

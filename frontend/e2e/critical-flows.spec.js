@@ -21,6 +21,12 @@ export const CRITICAL_E2E_FLOWS = [
       'Verificar isolamento RBAC: redirecionamento para /aluno/painel e ocultação de rotas administrativas',
     ],
     requiredTestIds: [
+      'tab-auth-login',
+      'tab-auth-register',
+      'input-register-name',
+      'select-register-class',
+      'input-register-ra',
+      'banner-account-created',
       'button-role-teacher',
       'button-role-student',
       'input-email',

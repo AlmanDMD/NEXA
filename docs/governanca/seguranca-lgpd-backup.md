@@ -1,130 +1,109 @@
-# 🛡️ Relatório de Conformidade LGPD, Segurança e Plano de Backup — Sistema NEXA
+# Segurança, privacidade, LGPD e continuidade — NEXA
 
-> **ID do Card**: `DOC-017` | **Epic**: `EPIC-10: Relatórios, Governança de Dados & Qualidade`  
-> **Sprint / Lote**: `Lote 5 (S5)` | **Prioridade**: `P1` | **Estimativa**: `3 SP`  
-> **Rastreabilidade**: ⬅️ Anterior: [`DOC-016` — Plano e Relatório de Testes](../qualidade/plano-e-relatorio-testes.md) | ➡️ Próximo: [`DOC-018` — ADRs e Deploy](../arquitetura/adrs-e-deploy.md)  
-> **Desbloqueia**: `DOC-020`  
-> **Última Revisão**: Novembro/2026
+> **DOC-017** · Documento técnico de referência. Não constitui parecer jurídico, certificação de conformidade ou comprovação de que todos os controles foram auditados em produção. A instituição deve definir controlador, operadores, bases legais, prazos e canal de atendimento aos titulares.
 
----
+## 1. Princípios de tratamento
 
-## 📌 Sumário
+O tratamento de dados acadêmicos deve observar finalidade, adequação, necessidade, transparência, segurança, prevenção e responsabilização. O acesso deve ser limitado ao papel e à necessidade funcional do usuário.
 
-1. [Conformidade com a LGPD (Lei nº 13.709/2018) — Privacy by Design](#1-conformidade-com-a-lgpd-lei-nº-137092018--privacy-by-design)
-2. [Controles Técnicos de Segurança e Criptografia](#2-controles-técnicos-de-segurança-e-criptografia)
-3. [Isolamento de Dados e Proteção de Registros Confidenciais (RLS + RBAC)](#3-isolamento-de-dados-e-proteção-de-registros-confidenciais-rls--rbac)
-4. [Política de Retenção e Anonimização Irreversível (`DB-049`)](#4-política-de-retenção-e-anonimização-irreversível-db-049)
-5. [Plano de Continuidade, Backup e Restauração (`DB-048`)](#5-plano-de-continuidade-backup-e-restauração-db-048)
-6. [Diretriz Ética de Inteligência Pedagógica e Transparência](#6-diretriz-ética-de-inteligência-pedagógica-e-transparência)
+Dados de estudantes, frequência, desempenho, autoavaliação, pedidos de ajuda e observações pedagógicas podem conter informações pessoais ou sensíveis no contexto educacional. Evite coletar dados além do necessário e não utilize dados reais em ambientes de desenvolvimento.
 
----
+## 2. Controles técnicos identificados
 
-## 1. Conformidade com a LGPD (Lei nº 13.709/2018) — Privacy by Design
+| Área | Controle / artefato | Observação |
+|---|---|---|
+| Autenticação | JWT access token e refresh cookie HttpOnly | Configuração deve ser segura em HTTPS e validada por ambiente. |
+| Senhas | Bcrypt | A configuração atual declara `BCRYPT_ROUNDS`; nunca armazenar senha em texto puro. |
+| Autorização | Papéis ADMIN, COORDINATOR, TEACHER e STUDENT | Toda autorização deve ser validada no back-end, inclusive o escopo por turma/aluno. |
+| CORS | `CORS_ORIGINS` | Em produção, permitir apenas origens institucionais aprovadas. |
+| Observações restritas | Campo/fluxo de notas pedagógicas protegidas | Revisar permissões, chave criptográfica e logs antes do uso com dados reais. |
+| Auditoria | `audit_logs` e rotas de consulta restrita | Logs não devem armazenar senha, token ou conteúdo pessoal desnecessário. |
+| Retenção | DB-049 | O projeto contém política técnica de retenção e anonimização; o prazo precisa de aprovação institucional/jurídica. |
+| Backup | DB-048 | Scripts com dump, checksum SHA-256 e rotação de backups. |
 
-O Sistema **NEXA** aplica os princípios da LGPD desde a modelagem do banco de dados até a interface do usuário:
+### Rastreabilidade com requisitos não funcionais
 
-| Princípio LGPD | Implementação Técnica Verificada no Repositório |
-|---|---|
-| **Finalidade e Adequação** | Coleta estrita de dados necessários ao acompanhamento formativo SENAI (frequência, avaliações, competências, pedidos de apoio). |
-| **Minimização de Dados (`DB-007`)** | Separação 1:1 entre credenciais (`users`) e Dados Pessoais Identificáveis — PII (`user_profiles`), permitindo anonimização sem destruir métricas acadêmicas. |
-| **Segurança e Sigilo** | Hash Bcrypt (`rounds=12`), JWT + `HttpOnly` Refresh Rotation, criptografia dupla `AES-256-GCM + Fernet` em `pedagogical_notes` e Row-Level Security (RLS) em 4 tabelas sensíveis. |
-| **Prevenção e Não Discriminação** | Alertas precoces e diagnósticos explicáveis exibem métricas objetivas e nota ética explícita, proibindo rotulação automática ou exposição competitiva entre alunos. |
-| **Responsabilização e Prestação de Contas** | Tabela imutável `audit_logs` registrando operações sensíveis e tentativas bloqueadas de acesso indevido com mascaramento de segredos (`BE-048`). |
-| **Eliminação / Anonimização (`DB-049`)** | Retenção institucional padrão de **5 anos** após encerramento/inativação e função SQL `fn_anonymize_user_lgpd` / CLI `npm run db:lgpd-anonymize`. |
+| Requisito | Controle documentado / artefato | Evidência necessária para aceite |
+|---|---|---|
+| RNF-04 — Hash de senha | Bcrypt e parâmetro `BCRYPT_ROUNDS` em `backend/app/core/config.py`. | Inspeção da persistência e teste que confirme ausência de senha em texto puro. |
+| RNF-05 — Autenticação e autorização no servidor | JWT, dependências FastAPI e RBAC por papel. | Testes 401/403 e revisão das rotas protegidas. |
+| RNF-06 — Refresh protegido | Cookie HttpOnly com Secure/SameSite configuráveis e rotação/revogação descritas no fluxo de autenticação. | Testar rotação, logout e tentativa de reutilização do token antigo. |
+| RNF-07 — Segredos por ambiente | `.env.example` por camada e guia de variáveis. | Verificar que nenhum segredo real está versionado e que produção usa secret manager. |
+| RNF-08 — HTTPS e CORS restrito | Guia de deploy e configuração `CORS_ORIGINS`. | Testar HTTPS e rejeição de origem não autorizada em homologação. |
+| RNF-09 — Isolamento de dados / IDOR | Escopo por papel e por turma/estudante. | Testes cruzados com duas contas STUDENT e contas docentes de turmas distintas. |
+| RNF-10 — Pedidos e notas restritos | Rotas de pedidos de ajuda, observações pedagógicas, RBAC e auditoria. | Testar leitura por perfil não autorizado e revisar trilha de auditoria. |
+| RNF-11 — Finalidade, retenção e descarte | DB-049, política de anonimização e checklist institucional deste documento. | Aprovação de bases legais, prazos e procedimento pelo responsável institucional. |
 
----
+## 3. Acesso e confidencialidade
 
-## 2. Controles Técnicos de Segurança e Criptografia
+- ADMIN: administração e governança, com auditoria de ações sensíveis.
+- COORDINATOR: acesso acadêmico autorizado conforme atribuições.
+- TEACHER: acesso aos estudantes, turmas e observações dentro do escopo docente.
+- STUDENT: acesso aos próprios dados e aos próprios pedidos de apoio.
 
-### 2.1. Autenticação e Proteção de Credenciais (`backend/app/core/security.py`)
-- **Hash de Senhas (`PasswordHasher`)**: utiliza **Bcrypt** com salt aleatório por usuário, fator de custo padrão **`rounds = 12`** (`BCRYPT_ROUNDS`), validação contra bytes nulos/excesso (>72 bytes) e verificação contra *timing attacks* com comparação em tempo constante (`hmac.compare_digest` + hash *dummy* para contas inexistentes).
-- **Sessão JWT + Cookie HttpOnly**:
-  - `access_token`: JWT assinado em `HS256` com expiração de **15 minutos** (`ACCESS_TOKEN_EXPIRE_MINUTES=15`).
-  - `refresh_token`: validade de **7 dias** (`REFRESH_TOKEN_EXPIRE_DAYS=7`), trafegado exclusivamente em cookie `HttpOnly`, `SameSite=lax/strict`, `Secure=true`, persistido em `auth_sessions` via hash SHA-256 com rotação automática e revogação em caso de reuso.
+A matriz é uma diretriz funcional. A política efetiva deve ser conferida nas dependências de autorização e nos testes de IDOR. Não assuma que ocultar um botão no front-end protege o recurso.
 
-### 2.2. Criptografia em Dupla Camada para Notas Pedagógicas (`backend/app/core/encryption.py`)
-A classe `PedagogicalNoteCipher` protege o campo `note_content` da tabela `pedagogical_notes` antes da persistência:
-1. **Camada Interna (`AES-256-GCM`)**: chave de 256 bits derivada via `SHA-256`, nonce aleatório de **96 bits** (`os.urandom(12)`) e dados autenticados (`b"pedagogical_notes"`), garantindo confidencialidade e integridade autenticada (AEAD).
-2. **Camada Externa (`Fernet`)**: encapsulamento em token Fernet (`AES-128-CBC + HMAC-SHA256` com carimbo temporal), armazenado com prefixo `ENC::FERNET+AES256GCM::`.
-- Resultado: mesmo diante de acesso direto a um dump SQL da tabela `pedagogical_notes`, o conteúdo das observações pedagógicas permanece ilegível sem `PEDAGOGICAL_NOTE_ENCRYPTION_KEY`.
+Pedidos de ajuda confidenciais e observações pedagógicas devem ter leitura restrita, trilha de auditoria e compartilhamento mínimo. A confidencialidade não significa anonimato absoluto: os limites de acesso e as situações de encaminhamento institucional precisam ser informados ao titular.
 
-### 2.3. Auditoria Imutável e Sanitização (`audit_logs` / `BE-048`)
-- Registra `user_id`, `action`, `entity`, `entity_id`, `old_values`, `new_values`, `ip_address` e `created_at` para: retificação de notas, alteração de status de matrícula, resolução de alertas acadêmicos, criação/leitura de observações pedagógicas, tentativas bloqueadas (`403`) de acesso por estudantes a pareceres docentes e execução de rotinas LGPD.
-- Campos sensíveis (`password`, `token`, `secret`, `authorization`) são sanitizados/mascarados antes da persistência e listagem.
+## 4. Retenção e anonimização
 
----
+O projeto contém o artefato [DB-049 — Retenção e anonimização](../../BancoNexa/49-politicas-retencao-anonimizacao-lgpd.md), com rotina SQL/CLI para anonimização e política técnica padrão de cinco anos.
 
-## 3. Isolamento de Dados e Proteção de Registros Confidenciais (RLS + RBAC)
+Esse prazo é uma configuração descrita no projeto, não uma regra legal universal. A instituição deve aprovar o prazo por categoria documental, finalidade e obrigação legal. Solicitações de titulares devem ser avaliadas pelo responsável institucional antes da execução de exclusão/anonimização.
 
-### 3.1. Princípio do Menor Privilégio (RBAC)
-- Endpoints validam papel (`ADMIN`, `COORDINATOR`, `TEACHER`, `STUDENT`) via `require_role(...)` e vínculo contextual de turma (`teacher_assignments`).
-- **Prevenção de IDOR**: todas as chaves primárias utilizam **`UUID v4`** (`gen_random_uuid()`), e rotas de aluno verificam propriedade do `student_id` contra o usuário autenticado.
-- **Pedidos de Ajuda Confidenciais (`help_requests` / `chat_messages`)**: visíveis apenas para o estudante autor e docentes/coordenadores autorizados da turma.
-- **Observações Pedagógicas (`pedagogical_notes`)**: acesso **integralmente bloqueado para `STUDENT`** (HTTP `403` + registro automático em `audit_logs`) e filtrado por `visibility_scope` (`PRIVATE_AUTHOR`, `TEACHERS_AND_COORD`, `COORDINATION_ONLY`).
+## 5. Backup e restauração
 
-### 3.2. Row-Level Security (RLS) no PostgreSQL 16
-Conforma validado em `DB-050`, **4 tabelas sensíveis** possuem políticas nativas de RLS ativas no banco:
-1. `student_self_assessments` (isolamento das respostas de autoavaliação por estudante);
-2. `help_requests` (sigilo dos pedidos de apoio);
-3. `chat_messages` (sigilo das mensagens da thread de apoio);
-4. `pedagogical_notes` (sigilo das observações docentes restritas).
+O procedimento implementado/documentado está em [DB-048](../../BancoNexa/48-rotina-backup-restore-pg-dump.md).
 
----
+Comandos disponíveis na raiz:
 
-## 4. Política de Retenção e Anonimização Irreversível (`DB-049`)
-
-- **Prazo Padrão de Retenção**: **5 anos** após conclusão ou inativação do vínculo acadêmico.
-- **Execução Individual / Lote**: `fn_anonymize_user_lgpd` e `fn_enforce_lgpd_retention_policy(p_retention_years, p_actor_id)`, acionáveis via `npm run db:lgpd-anonymize` (`scripts/db-lgpd-anonymize.js`).
-- **Tratamento por Tabela**:
-  - `users`: `email` → `anon_<sha256_20>@anonymized.nexa.local`, `password_hash` irreversível, `is_active = FALSE`;
-  - `user_profiles`: `full_name` → `Titular Anonimizado #<HASH8>`, `registration_number` → `ANON-<HASH12>`, `phone`/`avatar_url`/`bio` → `NULL`;
-  - `auth_sessions`: `is_revoked = TRUE`, `ip_address = '0.0.0.0'`, `user_agent = 'ANONYMIZED_LGPD'`;
-  - `help_requests`, `chat_messages`, `pedagogical_notes`: textos livres substituídos por marcadores `[ANONIMIZADO LGPD]`;
-  - `student_self_assessments`: `difficulty_notes = NULL`, mantendo escalas numéricas anônimas;
-  - `enrollments`, `attendance_records`, `student_grades`, `skill_evidences`: preservados sem PII para não distorcer séries históricas institucionais.
-- **Auditoria da Anonimização**: `audit_logs` registra apenas metadados quantitativos e prefixo de hash, **jamais** armazenando nome, e-mail ou telefone original.
-
----
-
-## 5. Plano de Continuidade, Backup e Restauração (`DB-048`)
-
-### 5.1. Objetivos de Recuperação (RPO / RTO)
-- **RPO (Recovery Point Objective)**: **`<= 24 horas`** (rotina diária automatizada de dump comprimido `pg_dump -Fc -Z 9`).
-- **RTO (Recovery Time Objective)**: **`<= 30 minutos`** para subida de container limpo + validação SHA-256 + `pg_restore --clean --if-exists`.
-- **Retenção de Cópias**: rotação automática preservando os **7 backups mais recentes** em `backups/` (pasta explicitamente ignorada no `.gitignore`), sempre acompanhados de `.sha256` e `.meta.json`.
-
-### 5.2. Passo a Passo Operacional de Backup e Restore
-
-**Gerar Backup:**
 ```bash
-# Multiplataforma (Node / Windows / Linux)
 npm run db:backup
-
-# Linux / macOS / CI direto
-bash scripts/db-backup.sh
+npm run db:restore -- backups/ARQUIVO.dump nexa_senai_db
 ```
 
-**Restaurar e Auditar Integridade:**
-```bash
-# 1. Validar hash SHA-256 e restaurar dump alvo
-npm run db:restore -- backups/nexa_backup_YYYYMMDD_HHMMSS.dump nexa_senai_db
-# ou em Linux / CI:
-bash scripts/db-restore.sh backups/nexa_backup_YYYYMMDD_HHMMSS.dump nexa_senai_db
+O fluxo descrito gera dump, checksum SHA-256 e mantém os sete backups mais recentes. A restauração deve ocorrer primeiro em ambiente isolado, com verificação de integridade antes de substituir qualquer banco ativo.
 
-# 2. Verificar integridade completa pós-restore
-npm run db:verify
-```
+### Metas de continuidade propostas
 
----
+| Indicador | Meta inicial proposta | Status |
+|---|---|---|
+| RPO (perda máxima de dados) | 24 horas, com backup diário | Proposta pendente de aprovação |
+| RTO (tempo de recuperação) | 8 horas | Proposta pendente de teste e aprovação |
+| Retenção operacional de backups | 7 cópias mais recentes, conforme script | Implementação descrita em DB-048 |
+| Teste de restauração | Trimestral e após mudança relevante | Processo recomendado; evidência pendente |
 
-## 6. Diretriz Ética de Inteligência Pedagógica e Transparência
+RPO/RTO só devem ser considerados compromissos depois de aprovados pela instituição, medidos em simulação de desastre e suportados pela infraestrutura real.
 
-Tanto o **Motor Explicável de Risco** (`RiskEngineService`) quanto o **Motor de Diagnóstico** (`DiagnosticService`) incorporam travas éticas explícitas (`ETHICAL_PEDAGOGICAL_DISCLAIMER` e `SELF_ASSESSMENT_NON_DEFINITIVE_DISCLAIMER`):
-1. **Zero Caixa-Preta**: todo alerta exibe a regra exata acionada (`ATTENDANCE_CRITICAL_BELOW_75`, `ATTENDANCE_PREVENTIVE_75_TO_78`, `LATE_TASKS_*`, `GRADE_DROP`) e o `metric_snapshot` do momento da avaliação.
-2. **Apoio, Não Punição**: alertas e diagnósticos nunca reprovam alunos nem geram rótulos determinísticos; servem exclusivamente para orientar o acolhimento humano do professor e da coordenação.
-3. **Transparência de Limitações**: quando não há evidências práticas suficientes em `skill_evidences`, o sistema classifica explicitamente como `INSUFFICIENT_EVIDENCE` em vez de inferir nota ou competência.
+## 6. Resposta a incidentes
 
----
+1. Registrar data, hora, sistema afetado e tipo de incidente sem replicar dados pessoais no chamado.
+2. Restringir o acesso comprometido e preservar evidências técnicas.
+3. Rotacionar segredos e revogar sessões/tokens quando aplicável.
+4. Avaliar quais titulares e categorias de dados podem ter sido afetados.
+5. Acionar o responsável institucional por privacidade/segurança para avaliar obrigações de comunicação à ANPD e aos titulares.
+6. Documentar causa, impacto, medidas corretivas e prevenção de recorrência.
 
-*Documento elaborado pela Squad de Documentação — Projeto Integrador SENAI.*  
-*Referência: DOC-017 | Epic: EPIC-10 | Sprint S5 | Issue #168*
+## 7. Diagnósticos e ética pedagógica
+
+Alertas e diagnósticos explicáveis devem apresentar fatores que contribuíram para o sinal, limitações e contexto temporal. Eles são apoio à decisão docente, não diagnóstico clínico, rótulo permanente ou decisão automática sobre o estudante. Deve existir possibilidade de revisão humana e correção de dados de origem.
+
+## 8. Checklist de governança
+
+- [ ] Controlador e operadores formalmente identificados.
+- [ ] Bases legais e finalidades documentadas por categoria de dado.
+- [ ] Aviso de privacidade e canal para titulares aprovados.
+- [ ] Matriz RBAC validada por testes.
+- [ ] Chaves criptográficas armazenadas em gerenciador seguro.
+- [ ] Logs revisados para evitar exposição de PII e segredos.
+- [ ] Prazos de retenção aprovados pela instituição.
+- [ ] Backup e restore testados com evidência.
+- [ ] RPO/RTO aprovados e medidos.
+- [ ] Processo de incidente e comunicação aprovado.
+
+## Referências
+
+- [Lei nº 13.709/2018 — LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm)
+- [DB-048 — Backup e restore](../../BancoNexa/48-rotina-backup-restore-pg-dump.md)
+- [DB-049 — Retenção e anonimização](../../BancoNexa/49-politicas-retencao-anonimizacao-lgpd.md)
+- [Requisitos RNF-04 a RNF-11](../academico/requisitos.md)

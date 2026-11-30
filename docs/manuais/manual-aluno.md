@@ -1,116 +1,84 @@
-# 🎓 Manual de Usabilidade do Aluno (Portal de Autonomia e Autoavaliação) — Sistema NEXA
+# Manual de uso — Portal do Aluno
 
-> **ID do Card**: `DOC-015` | **Epic**: `EPIC-06: Portal de Autonomia do Aluno & Pendências`  
-> **Sprint / Lote**: `Lote 4 (S4)` | **Prioridade**: `P1` | **Estimativa**: `3 SP`  
-> **Rastreabilidade**: ⬅️ Anterior: [`DOC-014` — Manual do Professor](./manual-professor.md) | ➡️ Próximo: [`DOC-016` — Plano e Relatório de Testes](../qualidade/plano-e-relatorio-testes.md)  
-> **Desbloqueia**: `DOC-019`  
-> **Última Revisão**: Novembro/2026
+> **DOC-015** · Guia funcional baseado nas rotas e módulos presentes no front-end. Regras acadêmicas específicas devem ser confirmadas com a secretaria/coordenação da instituição.
 
----
+## 1. Acessar o portal
 
-## 📌 Sumário
+1. Abra o endereço do NEXA informado pela instituição.
+2. Entre com sua conta de estudante.
+3. Confirme que está no perfil de aluno.
+4. Utilize o menu **Portal do Aluno** para acessar Meu Desempenho, Notas & Boletim, Autoavaliação & Conquistas e Mural & Pedir Ajuda.
 
-1. [Bem-vindo ao Portal de Autonomia do Aluno](#1-bem-vindo-ao-portal-de-autonomia-do-aluno)
-2. [Meu Desempenho e Painel de Pendências (`/aluno/painel`)](#2-meu-desempenho-e-painel-de-pendências-alunopainel)
-3. [Notas, Boletim Individual e Limite de 75% de Presença (`/aluno/notas`)](#3-notas-boletim-individual-e-limite-de-75-de-presença-alunonotas)
-4. [Autoavaliação de Competências e Comparativo com o Professor (`/aluno/autoavaliacao`)](#4-autoavaliação-de-competências-e-comparativo-com-o-professor-alunoautoavaliacao)
-5. [Conquistas, Níveis de Habilidade e Regras Transparentes de XP](#5-conquistas-níveis-de-habilidade-e-regras-transparentes-de-xp)
-6. [Mural Oficial e Canal Confidencial para Pedir Ajuda (`/aluno/ajuda`)](#6-mural-oficial-e-canal-confidencial-para-pedir-ajuda-alunoajuda)
-7. [Garantias de Privacidade e LGPD para o Estudante](#7-garantias-de-privacidade-e-lgpd-para-o-estudante)
+Rotas identificadas no front-end:
+- `/aluno/painel` — painel de desempenho.
+- `/aluno/notas` — notas e boletim.
+- `/aluno/autoavaliacao` — autoavaliação e conquistas.
+- `/aluno/ajuda` — mural e solicitação de apoio.
 
----
+## 2. Acompanhar desempenho
 
-## 1. Bem-vindo ao Portal de Autonomia do Aluno
+1. Acesse **Meu Desempenho**.
+2. Confira os indicadores e o período apresentado.
+3. Observe frequência, evolução, atividades e competências.
+4. Se um indicador parecer incorreto, procure o professor ou a coordenação para conferência.
 
-O **Portal do Aluno do NEXA** foi criado para dar a você clareza total sobre sua evolução técnica nas aulas teóricas e nas oficinas práticas do SENAI — sem depender de esperar o fim do módulo para saber o que precisa melhorar.
+Os indicadores ajudam a acompanhar o progresso; não representam uma avaliação isolada de capacidade ou potencial.
 
-### Como acessar
-1. Entre na página inicial (`/`) com seu e-mail institucional e senha (ou selecione o perfil **Aluno** no ambiente demonstrativo).
-2. Você será levado automaticamente para **`/aluno/painel`**.
-3. No menu lateral (**Portal do Aluno**), você encontra 4 áreas principais:
-   - **Meu Desempenho** (`/aluno/painel`)
-   - **Notas & Boletim** (`/aluno/notas`)
-   - **Autoavaliação & Conquistas** (`/aluno/autoavaliacao`)
-   - **Mural & Pedir Ajuda** (`/aluno/ajuda`)
+## 3. Consultar notas e frequência
 
----
+1. Abra **Notas & Boletim**.
+2. Consulte as notas registradas por disciplina ou avaliação.
+3. Confira o percentual de frequência apresentado.
+4. Em caso de divergência, reúna as informações da aula/avaliação e solicite revisão ao professor.
 
-## 2. Meu Desempenho e Painel de Pendências (`/aluno/painel`)
+A referência de 75% de frequência aparece no planejamento do projeto, mas a aplicação da regra depende do regulamento acadêmico vigente e da configuração institucional. Confirme com a coordenação como faltas justificadas, reposições e exceções são contabilizadas.
 
-Na tela inicial do estudante você visualiza:
-- **Resumo Individual**: sua média geral atual, percentual acumulado de presença e quantidade de tarefas pendentes ou em atraso.
-- **Painel de Atividades Práticas**: lista clara separando o que está **Pendente**, **Em Atraso** ou **Concluído/Avaliado**, mostrando prazos de entrega e feedbacks técnicos deixados pelo professor nas peças de bancada.
-- **Gráfico Radar de Competências**: visão visual do seu nível atual (`1` a `5`) nas competências técnicas do módulo (como *Metrologia*, *Tornearia*, *Desenho Técnico* e *Segurança NR-12*).
-- **Linha do Tempo de Marcos**: histórico pessoal das suas conquistas e avanços ao longo do semestre.
+## 4. Acompanhar atividades práticas
 
----
+1. Acesse o painel do aluno.
+2. Consulte as atividades pendentes, em atraso ou concluídas quando essa informação estiver disponível.
+3. Abra a atividade para conferir prazo, módulo e critérios.
+4. Siga as orientações do professor e envie a evidência pelo fluxo disponibilizado.
+5. Acompanhe o retorno e os critérios de avaliação.
 
-## 3. Notas, Boletim Individual e Limite de 75% de Presença (`/aluno/notas`)
+Se uma atividade não aparecer ou estiver com estado incorreto, converse com o professor responsável.
 
-Em **`/aluno/notas`**, você acompanha seus resultados oficiais:
+## 5. Realizar autoavaliação
 
-1. **Notas por Etapa**: visualize suas notas de avaliações teóricas/formativas (`AV1`, `AV2`, `Microavaliações`) e de `Oficina Prática`, além de eventuais notas de recuperação.
-2. **Termômetro Regimental de Frequência (`75%`)**:
-   - No SENAI, é obrigatório atingir pelo menos **75% de presença** na carga horária para aprovação.
-   - O NEXA mostra seu percentual atual e sinaliza preventivamente quando você entra na zona de atenção (**entre `75%` e `77,9%`**) ou abaixo do mínimo (**`< 75%`**), para que você consiga conversar com o professor e justificar faltas ou repor aulas a tempo.
-3. **Exportar Boletim**: utilize o botão de exportação/impressão na tela para gerar seu boletim individual atualizado em PDF.
+1. Acesse **Autoavaliação & Conquistas**.
+2. Abra o questionário disponível para o módulo/competência.
+3. Leia cada descrição com atenção.
+4. Escolha o nível que melhor representa seu domínio atual.
+5. Utilize observações para explicar dificuldades concretas, quando houver campo disponível.
+6. Revise as respostas e envie.
+7. Converse com o professor sobre diferenças entre sua percepção e a avaliação prática.
 
----
+Responda com sinceridade. A autoavaliação serve para identificar necessidades de aprendizagem e orientar apoio, não para punir o estudante.
 
-## 4. Autoavaliação de Competências e Comparativo com o Professor (`/aluno/autoavaliacao`)
+## 6. Entender níveis e conquistas
 
-A autoavaliação é uma ferramenta de autoconhecimento formativo — **ela não tira ponto e não reprova você**.
+O portal pode apresentar níveis de competência, progresso e badges/conquistas. Consulte os critérios exibidos na própria interface; não presuma que uma conquista substitui nota, certificação ou avaliação formal. Caso os critérios não estejam claros, solicite explicação ao professor.
 
-### Como preencher com sinceridade
-1. Acesse **`/aluno/autoavaliacao`**.
-2. Quando houver um formulário aberto para o seu módulo prático, avalie cada competência na escala de **`1` a `5`**:
-   - **`1`** — Ainda não domino; preciso de acompanhamento próximo na bancada.
-   - **`2`** — Conheço o básico, mas ainda erro procedimentos ou medições.
-   - **`3`** — Executo com segurança seguindo orientações e roteiro.
-   - **`4`** — Domino com boa autonomia e precisão técnica.
-   - **`5`** — Domino plenamente, inclusive aplicando normas de segurança sem auxílio.
-3. Informe também seu nível de confiança (`1` a `5`) e, se desejar, descreva dúvidas específicas no campo de dificuldades.
+## 7. Pedir ajuda de forma confidencial
 
-### Entendendo o Comparativo Visual (Autoavaliação × Professor)
-Após você enviar sua autoavaliação e o professor avaliar suas entregas práticas, o NEXA compara os dois olhares de forma transparente:
-- **Alinhado (`ALIGNED`)**: sua percepção está próxima ao observado pelo professor na oficina (`diferença <= 0,80`).
-- **Atenção por Excesso de Confiança (`OVERCONFIDENCE_RISK`)**: você se avaliou bem acima do verificado nas peças práticas (`diferença >= 1,50`) — sinal para revisar tolerâncias ou normas de segurança com o instrutor.
-- **Apoio por Subestimação (`UNDERCONFIDENCE_SUPPORT`)**: você executa bem na prática, mas se avaliou bem abaixo (`diferença <= -1,50`) — mostra que você já domina mais do que imagina e merece reforço de confiança.
-- **Evidência Insuficiente (`INSUFFICIENT_EVIDENCE`)**: ainda não há atividades práticas avaliadas pelo professor para comparar naquela competência.
+1. Acesse **Mural & Pedir Ajuda**.
+2. Escolha a opção de solicitar apoio, quando disponível.
+3. Descreva a dificuldade de forma objetiva, incluindo a disciplina ou atividade relacionada.
+4. Envie a solicitação.
+5. Acompanhe as respostas no próprio ambiente.
 
----
+A solicitação é destinada a profissionais autorizados. A confidencialidade depende das permissões do sistema e dos procedimentos institucionais; ela não significa anonimato absoluto nem substitui canais de emergência ou proteção previstos pela instituição.
 
-## 5. Conquistas, Níveis de Habilidade e Regras Transparentes de XP
+## 8. Segurança da conta
 
-Na seção de **Conquistas** em **`/aluno/autoavaliacao`**, o NEXA utiliza uma **gamificação pedagógica transparente e não-competitiva**:
-- **Sem ranking público**: você **nunca** é exposto em listas comparando sua posição com a de outros colegas.
-- **Critérios claros de XP e Nível**:
-  - Seu nível de habilidade sobe conforme você conclui tarefas práticas avaliadas (`skill_evidences`), mantém assiduidade regular e completa módulos.
-  - Cada insígnia (*badge*) exibe exatamente **o que é necessário** para desbloqueá-la (ex.: assiduidade exemplar, segurança em laboratório NR-10/NR-12, entrega prática no prazo, recuperação alcançada).
+- Não compartilhe senha ou código de acesso.
+- Saia da conta em dispositivos compartilhados.
+- Não publique capturas de tela que exponham dados de colegas.
+- Informe a instituição se notar dados que não pertencem a você.
+- Utilize os canais oficiais para corrigir informações acadêmicas.
 
----
+## 9. Referências
 
-## 6. Mural Oficial e Canal Confidencial para Pedir Ajuda (`/aluno/ajuda`)
-
-Em **`/aluno/ajuda`**, você conta com dois canais:
-
-1. **Mural de Avisos da Turma**: leia comunicados fixados pelos professores, avisos de provas, cronogramas de oficina e lembretes de segurança (`Normal`, `Importante`, `Urgente`).
-2. **Solicitar Ajuda Confidencial ao Professor**:
-   - Teve dúvida sobre como ajustar uma máquina, interpretar um desenho técnico, ler um micrômetro ou enfrenta alguma dificuldade pessoal/pedagógica?
-   - Preencha o formulário escolhendo:
-     - **Categoria** (`Dúvida Técnica`, `Dificuldade Prática` ou `Apoio Pedagógico/Pessoal`);
-     - **Disciplina / Módulo** e **Título/Descrição** da sua dúvida.
-   - Envie o chamado e acompanhe a resposta do professor diretamente na conversa privada do chamado.
-
----
-
-## 7. Garantias de Privacidade e LGPD para o Estudante
-
-- **Isolamento estrito dos seus dados**: outros estudantes **não conseguem** ver suas notas, suas faltas, suas respostas de autoavaliação nem seus pedidos de ajuda confidenciais.
-- **Confidencialidade protegida**: apenas você e os docentes/coordenação responsáveis pela sua turma visualizam seus chamados de ajuda.
-- **Proteção técnica**: suas credenciais usam criptografia Bcrypt, sua sessão utiliza cookies protegidos (`HttpOnly`) e você pode solicitar anonimização dos seus dados pessoais após o encerramento do vínculo institucional conforme a LGPD (Lei nº 13.709/2018).
-
----
-
-*Documento elaborado pela Squad de Documentação — Projeto Integrador SENAI.*  
-*Referência: DOC-015 | Epic: EPIC-06 | Sprint S4 | Issue #166*
+- [Personas e jornadas (DOC-003)](../design/personas-jornadas.md)
+- [Requisitos do NEXA (DOC-002)](../academico/requisitos.md)
+- [Especificação da API](../api/especificacao-api-openapi.md)

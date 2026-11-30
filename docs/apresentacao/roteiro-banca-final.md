@@ -1,100 +1,101 @@
-# 🎤 Roteiro de Apresentação, Demonstração e Pitch da Banca Final SENAI — Sistema NEXA
+# Roteiro da banca final — NEXA
 
-> **ID do Card**: `DOC-019` | **Epic**: `EPIC-10: Relatórios, Governança de Dados & Qualidade`  
-> **Sprint / Lote**: `Lote 5 (S5)` | **Prioridade**: `P0` | **Estimativa**: `5 SP`  
-> **Rastreabilidade**: ⬅️ Anterior: [`DOC-018` — ADRs e Deploy](../arquitetura/adrs-e-deploy.md) | ➡️ Próximo: [`DOC-020` — Relatório Final](../academico/relatorio-final-nexa.md)  
-> **Desbloqueia**: `DOC-020`  
-> **Materiais Vinculados**: [`NEXA_Apresentacao.pptx`](../../NEXA_Apresentacao.pptx) · [`Roteiro_Apresentacao_NEXA.md`](../../Roteiro_Apresentacao_NEXA.md)  
-> **Última Revisão**: Novembro/2026
+> **DOC-019** · Roteiro de referência para apresentação de aproximadamente 10 minutos. Os dados de desempenho, resultados de testes e demonstração devem ser substituídos por evidências reais do ambiente final. O ensaio com toda a equipe ainda é necessário para concluir o aceite.
 
----
+## 1. Objetivo e mensagem central
 
-## 📌 Sumário
+Apresentar o NEXA como uma plataforma de acompanhamento acadêmico que organiza dados de cursos, turmas, frequência, avaliações e competências práticas, apoiando professores, estudantes e coordenação com indicadores e comunicação estruturada.
 
-1. [Informações da Banca e Os 4 Pilares do NEXA](#1-informações-da-banca-e-os-4-pilares-do-nexa)
-2. [Estrutura Slide a Slide (`NEXA_Apresentacao.pptx` — 12 Slides)](#2-estrutura-slide-a-slide-nexa_apresentacaopptx--12-slides)
-3. [Script Cronometrado de Demonstração ao Vivo (`Live Demo` — 10 Minutos)](#3-script-cronometrado-de-demonstração-ao-vivo-live-demo--10-minutos)
-4. [FAQ Técnico e Pedagógico da Banca Avaliadora](#4-faq-técnico-e-pedagógico-da-banca-avaliadora)
-5. [Checklist Pré-Apresentação (Zero Falhas)](#5-checklist-pré-apresentação-zero-falhas)
+## 2. Estrutura de slides
 
----
+| Slide | Tempo | Conteúdo | Mensagem principal |
+|---|---:|---|---|
+| 1. Abertura | 0:30 | Nome NEXA, problema e equipe | O projeto conecta acompanhamento acadêmico e formação prática. |
+| 2. Problema | 1:00 | Dados dispersos, acompanhamento manual e dificuldade de identificar necessidades | A informação precisa ser organizada e contextualizada. |
+| 3. Objetivo e público-alvo | 0:45 | Estudante, professor e coordenação | Cada perfil precisa de uma visão adequada. |
+| 4. Solução e módulos | 1:00 | Diário, portal, dashboard, atividades e comunicação | O NEXA reúne fluxos acadêmicos em uma plataforma. |
+| 5. Arquitetura | 0:45 | React/Vite, FastAPI, PostgreSQL, Prisma/migrations | A arquitetura separa interface, API e persistência. |
+| 6. Diferenciais pedagógicos | 1:00 | Dashboard híbrido, autonomia, diagnóstico explicável e canal confidencial | Indicadores devem apoiar, não substituir, a decisão humana. |
+| 7. Demonstração docente | 1:15 | Turma, chamada, atividade e alertas | O professor acompanha e registra evidências. |
+| 8. Demonstração estudante | 1:00 | Painel, notas, autoavaliação e pedido de ajuda | O estudante acompanha o próprio percurso. |
+| 9. Qualidade e segurança | 0:45 | Testes, RBAC, LGPD, backup | Segurança e qualidade precisam de evidências verificáveis. |
+| 10. Resultados, limites e próximos passos | 1:00 | Resultados medidos, limitações, melhorias | A equipe reconhece o que foi validado e o que falta evoluir. |
+| 11. Encerramento | 0:20 | Síntese e agradecimento | O NEXA apoia decisões pedagógicas mais informadas. |
 
-## 1. Informações da Banca e Os 4 Pilares do NEXA
+**Total previsto:** 9 minutos e 20 segundos, reservando aproximadamente 40 segundos para transições e imprevistos.
 
-- **Curso**: Tecnologia em Análise e Desenvolvimento de Sistemas (TADS) — **SENAI Gaspar Ricardo Junior (2026)**
-- **Integrantes**: Ahslam Mendes, Letícia Vieira, Matheus Boff e Nicolas Pureza
-- **Escopo Entregue**: **170 cards integrados** (`50 Banco de Dados` + `50 Back-end` + `50 Front-end` + `20 Documentação`)
+## 3. Roteiro de demonstração ao vivo
 
-### Os 4 Pilares Validados na Pesquisa com Usuários
-1. **Dashboard Híbrido do Professor & Visão 360°**: KPIs da turma, evolução modular e alertas precoces explicáveis sem planilhas paralelas.
-2. **Portal de Autonomia do Aluno**: visibilidade de pendências práticas, notas parciais e termômetro regimental de **75% de frequência**.
-3. **Autoavaliação Reflexiva & Diagnóstico Explicável**: cruzamento determinístico entre percepção do estudante (`1..5`) e evidências práticas de oficina (`skill_evidences`), sem caixas-pretas.
-4. **Canal Confidencial de Apoio & Sigilo LGPD**: pedidos de ajuda sem exposição pública e observações pedagógicas protegidas por criptografia `AES-256-GCM + Fernet` e RLS.
+### Preparação antes da banca
+- Abrir o ambiente de homologação e confirmar conectividade.
+- Usar contas sintéticas de professor, estudante e coordenação.
+- Preparar turma e registros de demonstração sem dados pessoais reais.
+- Confirmar que notas, frequência e atividades exibidas são dados fictícios.
+- Deixar abas do painel docente e do portal do aluno prontas.
+- Ter capturas de tela ou vídeo curto como plano de contingência.
 
----
+### Fluxo docente (aprox. 2 minutos)
+1. Entrar com perfil docente.
+2. Mostrar dashboard e indicadores da turma.
+3. Abrir uma turma e consultar estudantes.
+4. Acessar Diário & Oficina e demonstrar o fluxo de chamada/avaliação disponível.
+5. Abrir um alerta e explicar os fatores que o compõem.
 
-## 2. Estrutura Slide a Slide (`NEXA_Apresentacao.pptx` — 12 Slides)
+### Fluxo do estudante (aprox. 2 minutos)
+1. Entrar com perfil de estudante.
+2. Mostrar painel de desempenho e boletim.
+3. Abrir autoavaliação e explicar escala/competências.
+4. Mostrar mural e solicitação confidencial de apoio.
 
-As falas completas de apoio constam em [`Roteiro_Apresentacao_NEXA.md`](../../Roteiro_Apresentacao_NEXA.md) e nas *Speaker Notes* de `NEXA_Apresentacao.pptx`:
+### Fechamento técnico (aprox. 1 minuto)
+1. Mostrar Swagger/OpenAPI.
+2. Explicar autenticação e controle de acesso.
+3. Mostrar a documentação de backup, migrations e testes.
+4. Informar somente métricas que tenham sido realmente medidas.
 
-| Slide | Tema | Apresentador(a) | Mensagem Central |
-|:---:|---|---|---|
-| **1** | **Capa** | Ahslam Mendes | Apresentação do grupo, do tema NEXA e da divisão da defesa |
-| **2** | **Qual é o problema?** | Ahslam Mendes | Diagnóstico tardio, falta de visibilidade prática, barreira de dúvidas e sobrecarga docente |
-| **3** | **O que é o NEXA?** | Ahslam Mendes | Plataforma de inteligência pedagógica para ensino modular por competências SENAI |
-| **4** | **Para que o projeto serve?** | Letícia Vieira | 5 objetivos práticos: acompanhamento contínuo, detecção precoce, cruzamento, agilidade e base para conselhos |
-| **5** | **Front-end: Interface do Sistema** | Letícia Vieira | React 19 + Tailwind v4, navegação objetiva e responsividade para uso em oficina |
-| **6** | **Funcionalidades e UX** | Letícia Vieira | Gráficos de evolução modular, termômetro 75% e alertas explicáveis sem rótulos |
-| **7** | **Back-end: Como funciona por trás?** | Matheus Boff | API REST em Python 3.12+ / FastAPI, Pydantic v2, JWT e segurança |
-| **8** | **Arquitetura em Camadas** | Matheus Boff | Separação `routers → schemas → services → repositories → models` |
-| **9** | **Regras de Negócio e Processamento** | Matheus Boff | Validação, cálculo formativo, Motor de Risco (`RiskEngineService`), `DiagnosticService` e AES-256 |
-| **10** | **Banco de Dados (PostgreSQL 16)** | Nicolas Pureza | Docker, modelagem 3FN (33 tabelas), 3 Views 360°, RLS e LGPD |
-| **11** | **Integração Ponta a Ponta** | Nicolas Pureza | Fluxo completo em 7 passos conectando Navegador ↔ FastAPI ↔ PostgreSQL |
-| **12** | **Benefícios e Encerramento** | Nicolas Pureza | Impacto institucional no SENAI, resumo dos entregáveis e abertura para perguntas |
+## 4. Os quatro pilares
 
----
+1. **Dashboard Híbrido:** reúne indicadores acadêmicos e contexto para apoiar o professor.
+2. **Portal de Autonomia:** permite ao estudante acompanhar seu progresso, pendências e resultados.
+3. **Autoavaliação e Diagnóstico Explicável:** compara percepções e evidências, tornando diferenças discutíveis e revisáveis.
+4. **Canal Confidencial:** organiza pedidos de apoio com escopo de acesso restrito.
 
-## 3. Script Cronometrado de Demonstração ao Vivo (`Live Demo` — 10 Minutos)
+## 5. FAQ técnico da banca
 
-| Tempo | Bloco / Perfil | Rota / Recurso na Tela | Ação ao Vivo & Fala-Chave |
-|---|---|---|---|
-| **`00:00 – 01:30`** | **Login & RBAC** | `/` (`/login`) | Mostrar tela de login institucional. Entrar como **Professor** (`button-role-teacher`) demonstrando redirecionamento direto para `/dashboard`. |
-| **`01:30 – 03:30`** | **Diário & Oficina (Professor)** | `/oficina` | Selecionar turma técnica, acionar **"Marcar todos presentes" (1 clique)** e alternar 1 aluno para `Falta/Atraso`, destacando o alerta imediato do limite de **75%**. Abrir aba de **Oficina Prática** e validar peça de bancada por rubrica (tolerância + NR-12). |
-| **`03:30 – 05:30`** | **Dashboard 360° & Alertas** | `/dashboard`, `/alertas`, `/alunos/:id` | Exibir KPIs e o **Gráfico de Evolução por Módulo (`FE-033`)** com tooltip de média/mediana. Abrir `/alertas` mostrando a justificativa explicável (sem caixa-preta) e entrar na **Ficha 360°** (`/alunos/:id`) registrando uma observação pedagógica restrita (criptografada `AES-256-GCM`). |
-| **`05:30 – 07:30`** | **Portal do Aluno & Autoavaliação** | `/aluno/painel`, `/aluno/notas`, `/aluno/autoavaliacao` | Alternar para visão **Aluno** (`header-switch-student`). Mostrar pendências, boletim com termômetro de 75%, preencher a **Autoavaliação (1 a 5)** e exibir o comparativo visual **Autoavaliação × Docente** + **Conquistas (Badges)** sem ranking expositivo. |
-| **`07:30 – 09:00`** | **Canal Confidencial (Aluno ↔ Prof)** | `/aluno/ajuda` → `/comunicacao` | No perfil Aluno, enviar dúvida técnica confidencial de bancada. Alternar para Professor em `/comunicacao`, localizar o chamado na fila e responder de forma reservada. |
-| **`09:00 – 10:00`** | **API Swagger & Governança** | `/relatorios` + `http://127.0.0.1:8000/docs` | Mostrar exportação de relatório CSV/JSON para Conselho de Classe e abrir rapidamente o **Swagger UI (`/docs`)** evidenciando os 69 endpoints documentados e protegidos. |
+**Por que separar front-end, back-end e banco?**  
+Para separar apresentação, regras de negócio e persistência, permitindo evolução e testes por camada.
 
----
+**Qual é a stack atual?**  
+React 19, Vite e Tailwind CSS 4 no front-end; Python 3.12+, FastAPI, Pydantic e SQLAlchemy no back-end; PostgreSQL 16, Prisma e migrations SQL na camada de dados.
 
-## 4. FAQ Técnico e Pedagógico da Banca Avaliadora
+**Por que o diagnóstico é explicável?**  
+Porque os fatores que originam alertas devem ser compreensíveis e passíveis de revisão docente. O indicador não substitui avaliação humana.
 
-1. **Por que vocês não usaram Machine Learning / IA generativa para prever evasão?**
-   - *Resposta*: Conforme registrado na `ADR-005`, no contexto escolar uma decisão opaca ("caixa-preta") dificulta a defesa em Conselhos de Classe e gera risco de rotulação injusta. Nosso motor determinístico explicável (`RiskEngineService` e `DiagnosticService`) baseia-se em regras pedagógicas auditáveis (frequência `< 75%`/`< 78%`, atraso em oficinas, nota e discrepância de autoavaliação), sempre exibindo o motivo exato, as evidências utilizadas e uma nota ética de apoio à decisão humana.
+**Como são protegidos os dados?**  
+Com autenticação, controle de acesso por papéis, proteção de credenciais, escopo de dados e controles de auditoria. A eficácia precisa ser demonstrada por testes.
 
-2. **Como o sistema protege dados sensíveis de alunos e pareceres pedagógicos sob a LGPD?**
-   - *Resposta*: Aplicamos *Privacy by Design* em múltiplas camadas: (a) separação `users` × `user_profiles` para anonimização irreversível (`fn_anonymize_user_lgpd`, `DB-049`) sem perder estatísticas históricas; (b) criptografia dupla camada `AES-256-GCM + Fernet` em `pedagogical_notes` (`BE-045`); (c) Row-Level Security (RLS) no PostgreSQL em 4 tabelas sensíveis; (d) bloqueio `403` + auditoria automática em `audit_logs` para qualquer acesso não autorizado; e (e) senhas com Bcrypt (`rounds=12`) e Refresh Tokens em cookies `HttpOnly`.
+**Como o sistema lida com privacidade?**  
+O projeto prevê acesso mínimo, proteção de pedidos de ajuda e observações restritas, retenção e anonimização. A instituição precisa aprovar bases legais, prazos e avisos de privacidade.
 
-3. **Como garantiram que notas ou faltas não fiquem duplicadas entre módulos e disciplinas?**
-   - *Resposta*: Aplicamos normalização estrita até a **3ª Forma Normal (3FN)**: cada presença existe uma única vez em `attendance_records` (ligada à aula `class_lessons`), e cada nota existe uma única vez em `student_grades` ou `submission_evaluations`. Os consolidados por módulo e turma são calculados dinamicamente pelas views SQL `vw_student_360_performance` e `vw_module_attendance_risk`.
+**Os testes foram todos executados?**  
+Responder com o relatório de execução atualizado. Não afirmar cobertura ou aprovação sem apresentar logs e evidências.
 
-4. **O que impede um professor de alterar notas depois de a turma ter sido encerrada no Conselho?**
-   - *Resposta*: Implementamos proteção dupla (`BE-029` + `DB-029`): tanto a guarda de aplicação (`class_period_guard.py`) quanto triggers nativos no PostgreSQL bloqueiam mutações em notas, presenças e submissões quando `classes.status` está em `COMPLETED` ou `ARCHIVED`.
+**O sistema está pronto para produção?**  
+Responder conforme o ambiente realmente implantado, os testes de segurança, o restore validado, o monitoramento e a aprovação institucional. A documentação, isoladamente, não comprova prontidão.
 
-5. **Por que o repositório tem `prisma/schema.prisma`, SQL nativo em `BancoNexa/` e FastAPI em Python?**
-   - *Resposta*: O banco PostgreSQL 16 é o contrato central compartilhado. Os scripts SQL em `BancoNexa/` e o `prisma/schema.prisma` garantem migrations versionadas com hash SHA-256 e geração automática do dicionário de dados (`DB-050`), enquanto a API em Python/FastAPI consome o mesmo schema via SQLAlchemy 2.0 (`_normalize_database_url`) para prover alto desempenho nos motores analíticos e Swagger nativo.
+## 6. Plano de contingência
 
----
+- Se a internet falhar, usar ambiente local previamente preparado.
+- Se a API cair, apresentar capturas ou vídeo gravado e explicar que se trata de contingência.
+- Se houver erro em um fluxo, não improvisar dados: registrar o problema e seguir para o próximo ponto.
+- Não expor credenciais, tokens, dados pessoais ou informações reais de estudantes.
 
-## 5. Checklist Pré-Apresentação (Zero Falhas)
+## 7. Checklist de ensaio
 
-- [ ] Container `nexa-postgres` ativo e saudável (`docker compose ps`).
-- [ ] Migrations e seed executados sem erros (`npm run db:migrate`, `npm run db:verify`).
-- [ ] Back-end rodando em `http://127.0.0.1:8000` com `/health` e `/docs` acessíveis.
-- [ ] Front-end rodando em `http://localhost:5173` com zoom de navegador em `100%` e resolução `1920×1080` (ou `1366×768`).
-- [ ] Backup offline em vídeo/prints da aplicação pronto caso haja queda de rede na sala da banca.
-
----
-
-*Documento elaborado pela Squad de Documentação — Projeto Integrador SENAI.*  
-*Referência: DOC-019 | Epic: EPIC-10 | Sprint S5 | Issue #170*
+- [ ] Slides revisados pela equipe.
+- [ ] Cada integrante sabe sua fala e tempo.
+- [ ] Contas e dados sintéticos preparados.
+- [ ] Fluxos docente e estudante ensaiados.
+- [ ] Ambiente de demonstração validado.
+- [ ] Plano de contingência testado.
+- [ ] Métricas e resultados confirmados por evidência.

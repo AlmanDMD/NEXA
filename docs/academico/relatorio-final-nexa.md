@@ -1,312 +1,306 @@
-# 🏆 Relatório Final Consolidado do Projeto — Sistema NEXA (170/170 Cards)
+# Relatório final consolidado — Projeto NEXA
 
-> **ID do Card**: `DOC-020` *(Marco Final de Encerramento 170/170)* | **Epic**: `EPIC-10: Relatórios, Governança de Dados & Qualidade`  
-> **Sprint / Lote**: `Lote 5 (S5)` | **Prioridade**: `P0` | **Estimativa**: `8 SP`  
-> **Instituição**: **SENAI Gaspar Ricardo Junior** — Tecnologia em Análise e Desenvolvimento de Sistemas (2026)  
-> **Equipe**: Ahslam Mendes · Letícia Vieira · Matheus Boff · Nicolas Pureza  
-> **Rastreabilidade**: ⬅️ Anterior: [`DOC-019` — Roteiro Banca Final](../apresentacao/roteiro-banca-final.md) | 🏁 **Marco Final Concluído (100%)**  
-> **Última Revisão**: Novembro/2026
+> **DOC-020 · Versão de trabalho.** Este documento consolida a documentação técnica disponível no repositório. Não declara o projeto 100% validado: os resultados de testes, a matriz individual dos 170 cards e a aprovação final precisam ser confirmados pelos responsáveis das squads.
 
----
+## 1. Resumo executivo
 
-## 📌 Sumário
+O NEXA é uma plataforma de monitoramento e acompanhamento acadêmico voltada à educação profissional. Seu objetivo é centralizar informações de estudantes, cursos, turmas, disciplinas, frequência, avaliações e atividades práticas, oferecendo visões adequadas a estudantes, professores e coordenação.
 
-1. [Resumo Executivo e Propósito Institucional](#1-resumo-executivo-e-propósito-institucional)
-2. [Arquitetura e Stack Tecnológica Validada](#2-arquitetura-e-stack-tecnológica-validada)
-3. [Mapa Consolidado dos 10 Épicos](#3-mapa-consolidado-dos-10-épicos)
-4. [Índice Completo dos Entregáveis de Documentação (`DOC-001` a `DOC-020`)](#4-índice-completo-dos-entregáveis-de-documentação-doc-001-a-doc-020)
-5. [Matriz de Rastreabilidade Completa dos 170 Cards (`50 DB + 50 BE + 50 FE + 20 DOC`)](#5-matriz-de-rastreabilidade-completa-dos-170-cards-50-db--50-be--50-fe--20-doc)
-6. [Qualidade, Segurança LGPD e Governança](#6-qualidade-segurança-lgpd-e-governança)
-7. [Checklist Final de Entrega e Conclusão Semestral](#7-checklist-final-de-entrega-e-conclusão-semestral)
+A solução busca apoiar o acompanhamento contínuo do desenvolvimento acadêmico e de competências práticas. Seus recursos incluem diário eletrônico, portal do estudante, indicadores de desempenho, diagnóstico explicável, comunicação e governança de dados.
 
----
+## 2. Objetivos e público-alvo
 
-## 1. Resumo Executivo e Propósito Institucional
+- **Estudantes:** consultar notas, frequência, tarefas, autoavaliação e solicitar apoio.
+- **Professores:** registrar aulas, frequência e avaliações; acompanhar turmas e estudantes.
+- **Coordenação:** acompanhar indicadores acadêmicos e apoiar a gestão.
+- **Administração:** gerenciar acessos, configurações e auditoria.
 
-O **NEXA (Sistema Inteligente de Monitoramento do Desempenho Acadêmico — SENAI)** conclui integralmente o escopo planejado de **170 cards** distribuídos em **5 lotes/sprints** e **4 squads de engenharia** (`Banco de Dados`, `Back-end`, `Front-end` e `Documentação`).
+## 3. Arquitetura e tecnologias identificadas
 
-Desenvolvido especificamente para o contexto do ensino técnico e profissionalizante SENAI (Metodologia SENAI de Educação Profissional — MSEP), o sistema resolve os quatro gargalos críticos identificados na pesquisa inicial:
-1. **Diagnóstico tardio**: substituído pelo Motor Explicável de Risco Precoce (`RiskEngineService`), com alertas transparentes semanas antes do encerramento do módulo;
-2. **Falta de registro de oficinas práticas**: atendida pelo Diário de Bancada, chamada rápida em 1 clique e rubricas industriais vinculadas a tolerâncias e normas NR-10/NR-12;
-3. **Desalinhamento de autopercepção**: tratado pelo módulo de Autoavaliação Reflexiva cruzada com evidências docentes (`DiagnosticService`);
-4. **Barreira de comunicação aluno–professor**: superada pelo Canal Confidencial de Pedidos de Ajuda e observações pedagógicas protegidas por criptografia e LGPD.
-
----
-
-## 2. Arquitetura e Stack Tecnológica Validada
-
-| Camada | Stack Implementada | Métricas / Evidências no Repositório |
+| Camada | Tecnologias | Responsabilidade |
 |---|---|---|
-| **Front-end** | React `19.2`, Vite `8.3`, Tailwind CSS `v4`, Wouter, Oxlint | `16` rotas autenticadas + login, `5` fluxos E2E Playwright (`FE-050`), WCAG 2.1 AA (`FE-049`) |
-| **Back-end** | Python `3.12+`, FastAPI, Uvicorn, Pydantic v2, SQLAlchemy `2.0`, ORJSON | `69` operações OpenAPI (`docs/api/openapi.json`), `20` routers, `44` arquivos Pytest (`316` funções de teste) |
-| **Banco de Dados** | PostgreSQL `16-alpine` (Docker), Prisma Schema + SQL Nativo | `33` tabelas 3FN, `300` colunas, `18` enums, `3` views 360°, `41` migrations SHA-256, `121` índices, `40` triggers, `4` tabelas RLS |
-| **Segurança & LGPD** | Bcrypt (`rounds=12`), PyJWT + `HttpOnly` Refresh, `AES-256-GCM + Fernet` | `audit_logs` imutável, retenção `5 anos`, `fn_anonymize_user_lgpd`, backup/restore com `SHA-256` |
+| Front-end | React 19, JavaScript/JSX, Vite 8, Tailwind CSS 4 | Interface e navegação por perfil. |
+| Back-end | Python 3.12+, FastAPI, Uvicorn, Pydantic 2, SQLAlchemy 2 | API REST, validação, autenticação e regras de negócio. |
+| Banco | PostgreSQL 16, SQL, Prisma e migrations | Persistência, integridade e consultas analíticas. |
+| Qualidade | Pytest, HTTPX, Oxlint, scripts de validação | Testes e verificações por camada. |
+| Infraestrutura | Docker Compose | Execução local do banco. |
 
----
+**Nota de consistência:** algumas issues antigas descrevem Node.js/Fastify/Zod como back-end. O código atual documentado em `backend/app/main.py` utiliza Python/FastAPI. A stack deste relatório prioriza os arquivos efetivamente presentes no repositório.
 
-## 3. Mapa Consolidado dos 10 Épicos
+## 4. Módulos funcionais
 
-| Épico | Nome | Cards Vinculados |
+1. Gestão acadêmica: cursos, turmas, disciplinas, módulos, competências e matrículas.
+2. Diário eletrônico: aulas, frequência, avaliações e notas.
+3. Atividades práticas: tarefas, rubricas, entregas e avaliações.
+4. Acompanhamento: dashboard, indicadores, alertas e ficha 360°.
+5. Portal do estudante: desempenho, pendências, autoavaliação e conquistas.
+6. Comunicação: avisos, pedidos de apoio e observações pedagógicas restritas.
+7. Governança: autenticação, RBAC, auditoria, retenção e anonimização.
+
+## 5. Documentos de referência DOC-001 a DOC-019
+
+| ID | Entregável | Documento / referência |
 |---|---|---|
-| **`EPIC-01`** | Autenticação, Perfis (RBAC) & Segurança | `DB-001`..`010`, `BE-001`..`010`, `FE-001`..`010`, `DOC-001`..`005`, `DOC-007`..`010`, `DOC-012` |
-| **`EPIC-02`** | Gestão Acadêmica & Estrutura SENAI | `DB-011`..`020`, `BE-011`..`020`, `FE-011`..`020` |
-| **`EPIC-03`** | Diário de Classe: Notas & Frequência | `DB-021`..`022`, `DB-027`..`030`, `BE-021`..`023`, `BE-027`..`030`, `FE-021`..`023`, `FE-027`..`030`, `DOC-006` |
-| **`EPIC-04`** | Atividades Práticas de Oficina & Competências | `DB-023`..`026`, `DB-033`, `BE-024`..`026`, `FE-024`..`026` |
-| **`EPIC-05`** | Dashboard Híbrido do Professor & Visão 360° | `DB-034`, `DB-036`, `DB-037`, `DB-040`, `BE-031`..`033`, `BE-039`, `BE-040`, `FE-031`..`034`, `DOC-014` |
-| **`EPIC-06`** | Portal de Autonomia do Aluno & Pendências | `DB-036`, `DB-039`, `BE-034`, `FE-035`..`040`, `DOC-015` |
-| **`EPIC-07`** | Autoavaliação & Motor de Diagnóstico Explicável | `DB-031`, `DB-032`, `DB-035`, `DB-038`, `BE-035`..`038`, `FE-041`, `FE-042` |
-| **`EPIC-08`** | Comunicação Oficial & Solicitações Confidenciais | `DB-041`..`044`, `BE-041`..`045`, `FE-043`..`046` |
-| **`EPIC-09`** | Gamificação Pedagógica Transparente & Níveis | `DB-045`, `DB-046`, `BE-046`, `BE-047`, `FE-047` |
-| **`EPIC-10`** | Relatórios, Governança de Dados & Qualidade | `DB-047`..`050`, `BE-048`..`050`, `FE-048`..`050`, `DOC-011`, `DOC-013`, `DOC-016`..`020` |
+| DOC-001 | Visão do produto | [visao-produto.md](./visao-produto.md) |
+| DOC-002 | Requisitos funcionais e não funcionais | [requisitos.md](./requisitos.md) |
+| DOC-003 | Personas e jornadas | [personas-jornadas.md](../design/personas-jornadas.md) |
+| DOC-004 | Histórias de usuário | [historias-usuario.md](./historias-usuario.md) |
+| DOC-005 | Casos de uso | [diagrama-caso-de-uso.md](../../Diagrama_caso_de_uso/diagrama-caso-de-uso.md) |
+| DOC-006 | Diagramas de atividades | [atividades.md](../diagramas/atividades.md) |
+| DOC-007 | Arquitetura C4 | [arquitetura-c4.md](../diagramas/arquitetura-c4.md) |
+| DOC-008 | DER | [der-oficial.md](../banco/der-oficial.md) |
+| DOC-009 | Dicionário de dados | [dicionario-dados.md](../banco/dicionario-dados.md) |
+| DOC-010 | Instalação e configuração local | [setup-local.md](../infra/setup-local.md) |
+| DOC-011 | README principal | [README.md](../../README.md) |
+| DOC-012 | Variáveis de ambiente | [guia-variaveis-ambiente.md](../infra/guia-variaveis-ambiente.md) |
+| DOC-013 | API REST / OpenAPI | [especificacao-api-openapi.md](../api/especificacao-api-openapi.md) |
+| DOC-014 | Manual do professor | [manual-professor.md](../manuais/manual-professor.md) |
+| DOC-015 | Manual do aluno | [manual-aluno.md](../manuais/manual-aluno.md) |
+| DOC-016 | Plano e relatório de testes | [plano-e-relatorio-testes.md](../qualidade/plano-e-relatorio-testes.md) |
+| DOC-017 | Segurança, LGPD e backup | [seguranca-lgpd-backup.md](../governanca/seguranca-lgpd-backup.md) |
+| DOC-018 | ADRs e deploy | [adrs-e-deploy.md](../arquitetura/adrs-e-deploy.md) |
+| DOC-019 | Roteiro da banca | [roteiro-banca-final.md](../apresentacao/roteiro-banca-final.md) |
 
----
+## 6. Rastreabilidade do backlog de 170 cards
 
-## 4. Índice Completo dos Entregáveis de Documentação (`DOC-001` a `DOC-020`)
+O backlog global é dividido em quatro grupos:
 
-| Card | Título | Artefato Gerado no Repositório |
+| Grupo | Faixa lógica | Quantidade | Fonte de rastreabilidade |
+|---|---|---:|---|
+| Front-end | FE-001 a FE-050 | 50 | [Backlog Front-end](../backlog/03-front-end.md) |
+| Back-end | BE-001 a BE-050 | 50 | [Backlog Back-end](../backlog/02-back-end.md) |
+| Banco de dados | DB-001 a DB-050 | 50 | [Backlog Banco de Dados](../backlog/01-banco-de-dados.md) |
+| Documentação | DOC-001 a DOC-020 | 20 | [Backlog de Documentação](../backlog/04-documentacao.md) |
+| **Total** |  | **170** |  |
+
+A tabela acima representa a estrutura planejada do backlog, não a comprovação individual de conclusão. Para fechar a rastreabilidade, a equipe deve associar cada card ao commit/PR, evidência de teste e responsável, registrando o estado real.
+
+### Matriz de rastreabilidade dos 170 cards
+
+A tabela registra o estado atual da issue no GitHub em **30/11/2026**. "Fechada" significa apenas que a issue está fechada no GitHub; não substitui auditoria de código, teste, aceite de produto ou verificação do status no GitHub Projects.
+
+| ID | Issue | Estado no GitHub | Entregável |
+|---|---:|---|---|
+| BE-001 | [#22](https://github.com/AlmanDMD/NEXA/issues/22) | Fechada | Configurar Boilerplate Python com FastAPI, Uvicorn e Arquitetura em Camadas |
+| BE-002 | [#23](https://github.com/AlmanDMD/NEXA/issues/23) | Fechada | Implementar Exception Handlers Globais e Logs Estruturados com Loguru |
+| BE-003 | [#24](https://github.com/AlmanDMD/NEXA/issues/24) | Fechada | Configurar Schemas de Validação e Serialização com Pydantic v2 |
+| BE-004 | [#25](https://github.com/AlmanDMD/NEXA/issues/25) | Fechada | Implementar Serviço de Hash de Senhas e Verificação Criptográfica com Passlib / Bcrypt |
+| BE-005 | [#26](https://github.com/AlmanDMD/NEXA/issues/26) | Fechada | Endpoint de Registro e Login com Emissão de Token JWT (PyJWT) e HttpOnly Cookie |
+| BE-006 | [#27](https://github.com/AlmanDMD/NEXA/issues/27) | Fechada | Endpoint de Renovação de Sessão via Refresh Token Seguro |
+| BE-007 | [#28](https://github.com/AlmanDMD/NEXA/issues/28) | Fechada | Endpoint de Logout com Invalidação de Sessão no Banco |
+| BE-008 | [#29](https://github.com/AlmanDMD/NEXA/issues/29) | Fechada | Dependência FastAPI de Autenticação JWT e Extração de Usuário no Contexto |
+| BE-009 | [#30](https://github.com/AlmanDMD/NEXA/issues/30) | Fechada | Dependência de Controle de Acesso por Papel (RBAC: Admin, Coord, Teacher, Student) |
+| BE-010 | [#31](https://github.com/AlmanDMD/NEXA/issues/31) | Fechada | Endpoint de Consulta do Usuário Autenticado Atual (/api/v1/auth/me) |
+| BE-011 | [#32](https://github.com/AlmanDMD/NEXA/issues/32) | Fechada | Endpoints CRUD de Cursos Técnicos SENAI com FastAPI e SQLAlchemy |
+| BE-012 | [#33](https://github.com/AlmanDMD/NEXA/issues/33) | Fechada | Endpoints CRUD de Turmas Acadêmicas e Períodos Letivos |
+| BE-013 | [#34](https://github.com/AlmanDMD/NEXA/issues/34) | Fechada | Endpoints CRUD de Disciplinas do Currículo Técnico |
+| BE-014 | [#35](https://github.com/AlmanDMD/NEXA/issues/35) | Fechada | Endpoints para Módulos de Aprendizagem Prática (Tornearia, Metrologia) |
+| BE-015 | [#36](https://github.com/AlmanDMD/NEXA/issues/36) | Fechada | Endpoints para Gestão de Competências e Habilidades Técnicas |
+| BE-016 | [#37](https://github.com/AlmanDMD/NEXA/issues/37) | Fechada | Endpoint para Matrícula de Estudante em Turma com Validação de Vagas |
+| BE-017 | [#38](https://github.com/AlmanDMD/NEXA/issues/38) | Fechada | Endpoint para Consulta de Alunos Matriculados por Turma |
+| BE-018 | [#39](https://github.com/AlmanDMD/NEXA/issues/39) | Fechada | Endpoint para Alocação de Docente em Disciplina/Turma |
+| BE-019 | [#40](https://github.com/AlmanDMD/NEXA/issues/40) | Fechada | Endpoint para Alteração de Status da Matrícula (Ativo, Trancado, Concluído) |
+| BE-020 | [#41](https://github.com/AlmanDMD/NEXA/issues/41) | Fechada | Testes de Integração da Camada de Gestão Acadêmica com Pytest |
+| BE-021 | [#102](https://github.com/AlmanDMD/NEXA/issues/102) | Fechada | Endpoint para Registro de Aula Ministrada e Conteúdo Prático |
+| BE-022 | [#103](https://github.com/AlmanDMD/NEXA/issues/103) | Fechada | Endpoint de Chamada Rápida em Lote (Presença e Faltas) |
+| BE-023 | [#104](https://github.com/AlmanDMD/NEXA/issues/104) | Fechada | Endpoint de Consulta de Frequência Consolidada do Aluno |
+| BE-024 | [#105](https://github.com/AlmanDMD/NEXA/issues/105) | Fechada | Endpoint para Criação de Atividade Prática com Critérios de Tolerância |
+| BE-025 | [#106](https://github.com/AlmanDMD/NEXA/issues/106) | Fechada | Endpoint para Registro de Conclusão de Tarefa Prática pelo Docente |
+| BE-026 | [#107](https://github.com/AlmanDMD/NEXA/issues/107) | Fechada | Endpoint para Listagem de Tarefas Práticas Pendentes de um Aluno |
+| BE-027 | [#108](https://github.com/AlmanDMD/NEXA/issues/108) | Fechada | Endpoint para Lançamento de Notas de Avaliações Formativas |
+| BE-028 | [#109](https://github.com/AlmanDMD/NEXA/issues/109) | Fechada | Endpoint para Fechamento de Médias e Cálculo Ponderado Automático |
+| BE-029 | [#110](https://github.com/AlmanDMD/NEXA/issues/110) | Fechada | Middleware / Dependência de Bloqueio de Alteração em Período Letivo Encerrado |
+| BE-030 | [#111](https://github.com/AlmanDMD/NEXA/issues/111) | Fechada | Testes Automatizados com Pytest para Cálculos de Médias e Frequência |
+| BE-031 | [#112](https://github.com/AlmanDMD/NEXA/issues/112) | Fechada | Endpoint de Dashboard do Professor com Métricas Consolidadas da Turma |
+| BE-032 | [#113](https://github.com/AlmanDMD/NEXA/issues/113) | Fechada | Motor de Regras para Identificação Precoce de Risco Acadêmico (Alerta) |
+| BE-033 | [#114](https://github.com/AlmanDMD/NEXA/issues/114) | Fechada | Endpoint para Listagem de Alunos em Risco com Justificativa Explicável |
+| BE-034 | [#115](https://github.com/AlmanDMD/NEXA/issues/115) | Fechada | Endpoint do Portal do Aluno com Progresso e Linha do Tempo (/api/v1/dashboard/student/me) |
+| BE-035 | [#116](https://github.com/AlmanDMD/NEXA/issues/116) | Fechada | Endpoint para Cadastro de Questionário de Autoavaliação de Competências |
+| BE-036 | [#117](https://github.com/AlmanDMD/NEXA/issues/117) | Fechada | Endpoint para Submissão de Respostas de Autoavaliação pelo Aluno |
+| BE-037 | [#118](https://github.com/AlmanDMD/NEXA/issues/118) | Fechada | Algoritmo em Python de Cruzamento: Autoavaliação vs Avaliação Prática do Docente |
+| BE-038 | [#119](https://github.com/AlmanDMD/NEXA/issues/119) | Fechada | Endpoint de Consulta de Discrepâncias de Aprendizagem para Apoio Pedagógico |
+| BE-039 | [#120](https://github.com/AlmanDMD/NEXA/issues/120) | Fechada | Endpoint para Resolução e Histórico de Alertas Acadêmicos |
+| BE-040 | [#121](https://github.com/AlmanDMD/NEXA/issues/121) | Fechada | Testes de Carga e Performance nas Rotas de Dashboard com Pytest |
+| BE-041 | [#122](https://github.com/AlmanDMD/NEXA/issues/122) | Fechada | Endpoint para Publicação de Avisos no Mural da Turma |
+| BE-042 | [#123](https://github.com/AlmanDMD/NEXA/issues/123) | Fechada | Endpoint para Consulta de Mural com Filtro de Turma e Disciplina |
+| BE-043 | [#124](https://github.com/AlmanDMD/NEXA/issues/124) | Fechada | Endpoint para Abertura de Solicitação de Apoio Confidencial pelo Aluno |
+| BE-044 | [#125](https://github.com/AlmanDMD/NEXA/issues/125) | Fechada | Endpoint para Atendimento e Encerramento de Pedidos de Ajuda |
+| BE-045 | [#126](https://github.com/AlmanDMD/NEXA/issues/126) | Fechada | Endpoint para Registro de Observações Pedagógicas com Acesso Restrito e Criptografia |
+| BE-046 | [#127](https://github.com/AlmanDMD/NEXA/issues/127) | Fechada | Endpoint de Conquistas e Badges Desbloqueadas pelo Estudante |
+| BE-047 | [#128](https://github.com/AlmanDMD/NEXA/issues/128) | Fechada | Serviço de Cálculo de Níveis de Habilidade Baseado em Entregas Práticas |
+| BE-048 | [#129](https://github.com/AlmanDMD/NEXA/issues/129) | Fechada | Middleware / Serviço de Registro de Ações Sensíveis no Log de Auditoria |
+| BE-049 | [#130](https://github.com/AlmanDMD/NEXA/issues/130) | Fechada | Exportação de Relatórios de Desempenho em Formato CSV / PDF com Python |
+| BE-050 | [#131](https://github.com/AlmanDMD/NEXA/issues/131) | Fechada | Documentação OpenAPI/Swagger Nativa do FastAPI e Contrato Final Integrado |
+| DB-001 | [#2](https://github.com/AlmanDMD/NEXA/issues/2) | Aberta | Mapear Modelo Conceitual e Entidades do Domínio Acadêmico SENAI |
+| DB-002 | [#3](https://github.com/AlmanDMD/NEXA/issues/3) | Aberta | Elaborar Modelo Lógico Relacional Normalizado (3FN) |
+| DB-003 | [#4](https://github.com/AlmanDMD/NEXA/issues/4) | Aberta | Configurar Instância PostgreSQL 16 e Ambiente Docker Compose |
+| DB-004 | [#5](https://github.com/AlmanDMD/NEXA/issues/5) | Aberta | Inicializar Prisma ORM e Estrutura de Migrations Versionadas |
+| DB-005 | [#6](https://github.com/AlmanDMD/NEXA/issues/6) | Aberta | Criar Enumerações Globais de Sistema (Roles, Status, Graus de Risco) |
+| DB-006 | [#7](https://github.com/AlmanDMD/NEXA/issues/7) | Aberta | Implementar Tabela de Usuários (users) com Hash Seguro de Senha |
+| DB-007 | [#8](https://github.com/AlmanDMD/NEXA/issues/8) | Aberta | Implementar Tabela de Perfis de Usuário (user_profiles) e Dados de Contato |
+| DB-008 | [#9](https://github.com/AlmanDMD/NEXA/issues/9) | Aberta | Criar Tabela de Sessões e Refresh Tokens com Revogação (auth_sessions) |
+| DB-009 | [#10](https://github.com/AlmanDMD/NEXA/issues/10) | Aberta | Implementar Tabela de Registro de Atividades e Auditoria (audit_logs) |
+| DB-010 | [#11](https://github.com/AlmanDMD/NEXA/issues/11) | Aberta | Criar Script Base de Migração Inicial e Verificação de Conexão |
+| DB-011 | [#12](https://github.com/AlmanDMD/NEXA/issues/12) | Aberta | Implementar Tabela de Cursos Técnicos (courses) |
+| DB-012 | [#13](https://github.com/AlmanDMD/NEXA/issues/13) | Aberta | Implementar Tabela de Turmas Acadêmicas (classes) |
+| DB-013 | [#14](https://github.com/AlmanDMD/NEXA/issues/14) | Aberta | Criar Tabela de Disciplinas Teórico-Práticas (subjects) |
+| DB-014 | [#15](https://github.com/AlmanDMD/NEXA/issues/15) | Aberta | Implementar Tabela de Módulos de Aprendizagem Prática SENAI (learning_modules) |
+| DB-015 | [#16](https://github.com/AlmanDMD/NEXA/issues/16) | Aberta | Criar Tabela de Competências e Habilidades Técnicas (competencies) |
+| DB-016 | [#17](https://github.com/AlmanDMD/NEXA/issues/17) | Aberta | Modelar Relacionamento Módulo-Competência (module_competencies) |
+| DB-017 | [#18](https://github.com/AlmanDMD/NEXA/issues/18) | Aberta | Implementar Tabela de Matrículas de Estudantes (enrollments) |
+| DB-018 | [#19](https://github.com/AlmanDMD/NEXA/issues/19) | Aberta | Modelar Associação de Professores a Disciplinas e Turmas (teacher_assignments) |
+| DB-019 | [#20](https://github.com/AlmanDMD/NEXA/issues/20) | Aberta | Configurar Constraints de Unicidade e Integridade Acadêmica em Matrículas |
+| DB-020 | [#21](https://github.com/AlmanDMD/NEXA/issues/21) | Aberta | Criar Seed de Estrutura Curricular SENAI (Mecânica e Metrologia) |
+| DB-021 | [#72](https://github.com/AlmanDMD/NEXA/issues/72) | Fechada | Implementar Tabela de Aulas Ministradas e Diário de Bordo (class_lessons) |
+| DB-022 | [#73](https://github.com/AlmanDMD/NEXA/issues/73) | Fechada | Implementar Tabela de Registros de Presença e Faltas (attendance_records) |
+| DB-023 | [#74](https://github.com/AlmanDMD/NEXA/issues/74) | Fechada | Implementar Tabela de Tarefas e Atividades Práticas (practical_tasks) |
+| DB-024 | [#75](https://github.com/AlmanDMD/NEXA/issues/75) | Fechada | Criar Tabela de Critérios de Avaliação Prática / Rubricas (task_criteria) |
+| DB-025 | [#76](https://github.com/AlmanDMD/NEXA/issues/76) | Fechada | Implementar Tabela de Submissões e Entregas Práticas (task_submissions) |
+| DB-026 | [#77](https://github.com/AlmanDMD/NEXA/issues/77) | Fechada | Criar Tabela de Avaliações por Rubrica dos Professores (submission_evaluations) |
+| DB-027 | [#78](https://github.com/AlmanDMD/NEXA/issues/78) | Fechada | Implementar Tabela de Avaliações Formativas e Provas (academic_assessments) |
+| DB-028 | [#79](https://github.com/AlmanDMD/NEXA/issues/79) | Fechada | Implementar Tabela de Notas e Menções Finais (student_grades) |
+| DB-029 | [#80](https://github.com/AlmanDMD/NEXA/issues/80) | Fechada | Configurar Triggers / Funções para Validação de Período Letivo Fechado |
+| DB-030 | [#81](https://github.com/AlmanDMD/NEXA/issues/81) | Fechada | Criar Seed com Registro Realista de Frequências e Notas Parciais |
+| DB-031 | [#82](https://github.com/AlmanDMD/NEXA/issues/82) | Fechada | Implementar Tabela de Formulários de Autoavaliação (self_assessment_forms) |
+| DB-032 | [#83](https://github.com/AlmanDMD/NEXA/issues/83) | Fechada | Implementar Tabela de Respostas de Autoavaliação do Aluno (student_self_assessments) |
+| DB-033 | [#84](https://github.com/AlmanDMD/NEXA/issues/84) | Fechada | Criar Tabela de Evidências Práticas de Habilidades (skill_evidences) |
+| DB-034 | [#85](https://github.com/AlmanDMD/NEXA/issues/85) | Fechada | Implementar Tabela de Alertas e Indicadores de Risco (academic_alerts) |
+| DB-035 | [#86](https://github.com/AlmanDMD/NEXA/issues/86) | Fechada | Implementar Tabela de Diagnósticos Explicáveis de Turma (explainable_diagnostics) |
+| DB-036 | [#87](https://github.com/AlmanDMD/NEXA/issues/87) | Fechada | Criar View Analítica Consolidada de Desempenho do Aluno (vw_student_360_performance) |
+| DB-037 | [#88](https://github.com/AlmanDMD/NEXA/issues/88) | Fechada | Criar View Analítica de Frequência e Evasão por Módulo (vw_module_attendance_risk) |
+| DB-038 | [#89](https://github.com/AlmanDMD/NEXA/issues/89) | Fechada | Criar View de Discrepância: Autoavaliação vs Avaliação do Professor (vw_self_eval_discrepancy) |
+| DB-039 | [#90](https://github.com/AlmanDMD/NEXA/issues/90) | Fechada | Implementar Tabela de Histórico e Linha do Tempo Acadêmica (student_milestone_history) |
+| DB-040 | [#91](https://github.com/AlmanDMD/NEXA/issues/91) | Fechada | Criar Seed de Diagnósticos e Alertas Simulados para Validação de Dashboards |
+| DB-041 | [#92](https://github.com/AlmanDMD/NEXA/issues/92) | Fechada | Implementar Tabela de Mural de Avisos da Turma (class_announcements) |
+| DB-042 | [#93](https://github.com/AlmanDMD/NEXA/issues/93) | Fechada | Implementar Tabela de Solicitações de Apoio e Mentoria Confidenciais (help_requests) |
+| DB-043 | [#94](https://github.com/AlmanDMD/NEXA/issues/94) | Fechada | Implementar Tabela de Observações Pedagógicas Restritas (pedagogical_notes) |
+| DB-044 | [#95](https://github.com/AlmanDMD/NEXA/issues/95) | Fechada | Implementar Tabela de Conversações e Mensagens Internas (chat_messages) |
+| DB-045 | [#96](https://github.com/AlmanDMD/NEXA/issues/96) | Fechada | Implementar Tabela de Conquistas e Níveis de Gamificação (gamification_badges) |
+| DB-046 | [#97](https://github.com/AlmanDMD/NEXA/issues/97) | Fechada | Criar Tabela de Conquistas Desbloqueadas pelos Estudantes (student_achievements) |
+| DB-047 | [#98](https://github.com/AlmanDMD/NEXA/issues/98) | Fechada | Otimizar Esquema com Índices B-Tree e Compostos para Consultas Frequentes |
+| DB-048 | [#99](https://github.com/AlmanDMD/NEXA/issues/99) | Fechada | Implementar Rotina de Backup Automatizado e Script de Restauração (pg_dump/restore) |
+| DB-049 | [#100](https://github.com/AlmanDMD/NEXA/issues/100) | Fechada | Implementar Políticas de Retenção de Dados e Anonimização LGPD |
+| DB-050 | [#101](https://github.com/AlmanDMD/NEXA/issues/101) | Fechada | Gerar Dicionário de Dados Automatizado e Validação Final de Integridade |
+| DOC-001 | [#62](https://github.com/AlmanDMD/NEXA/issues/62) | Fechada | Elaborar Documento de Visão do Produto e Justificativa de Negócio |
+| DOC-002 | [#63](https://github.com/AlmanDMD/NEXA/issues/63) | Fechada | Mapear Especificação de Requisitos Funcionais (RF) e Não-Funcionais (RNF) |
+| DOC-003 | [#64](https://github.com/AlmanDMD/NEXA/issues/64) | Fechada | Definir Personas, Matriz de Perfis de Usuário e Jornadas de Uso |
+| DOC-004 | [#65](https://github.com/AlmanDMD/NEXA/issues/65) | Fechada | Detalhar Histórias de Usuário Globais e Critérios de Aceitação |
+| DOC-005 | [#66](https://github.com/AlmanDMD/NEXA/issues/66) | Fechada | Atualizar Diagrama de Casos de Uso Completo em Mermaid |
+| DOC-006 | [#67](https://github.com/AlmanDMD/NEXA/issues/67) | Fechada | Elaborar Diagrama de Atividades dos Fluxos Críticos (Chamada e Avaliação) |
+| DOC-007 | [#68](https://github.com/AlmanDMD/NEXA/issues/68) | Fechada | Elaborar Diagrama de Arquitetura em Camadas e Visão de Containers C4 |
+| DOC-008 | [#69](https://github.com/AlmanDMD/NEXA/issues/69) | Fechada | Elaborar Diagrama Entidade-Relacionamento (DER) Oficial do Banco de Dados |
+| DOC-009 | [#70](https://github.com/AlmanDMD/NEXA/issues/70) | Fechada | Construir Dicionário de Dados Completo com Tipos, Chaves e Restrições |
+| DOC-010 | [#71](https://github.com/AlmanDMD/NEXA/issues/71) | Aberta | Elaborar Manual de Instalação, Configuração Local e Docker |
+| DOC-011 | [#162](https://github.com/AlmanDMD/NEXA/issues/162) | Aberta | Elaborar README.md Principal do Repositório com Badges e Guia Rápido |
+| DOC-012 | [#163](https://github.com/AlmanDMD/NEXA/issues/163) | Fechada | Criar Guia de Variáveis de Ambiente e Segurança (.env.example) |
+| DOC-013 | [#164](https://github.com/AlmanDMD/NEXA/issues/164) | Fechada | Documentar Especificação de API REST com OpenAPI / Swagger |
+| DOC-014 | [#165](https://github.com/AlmanDMD/NEXA/issues/165) | Fechada | Elaborar Manual de Usabilidade do Professor e Diário Eletrônico |
+| DOC-015 | [#166](https://github.com/AlmanDMD/NEXA/issues/166) | Fechada | Elaborar Manual de Usabilidade do Aluno (Portal e Autoavaliação) |
+| DOC-016 | [#167](https://github.com/AlmanDMD/NEXA/issues/167) | Aberta | Elaborar Plano Estratégico de Testes e Relatório de Qualidade |
+| DOC-017 | [#168](https://github.com/AlmanDMD/NEXA/issues/168) | Fechada | Elaborar Relatório de Conformidade LGPD, Segurança e Plano de Backup |
+| DOC-018 | [#169](https://github.com/AlmanDMD/NEXA/issues/169) | Fechada | Documentar Registro de Decisões de Arquitetura (ADRs) e Guia de Deploy |
+| DOC-019 | [#170](https://github.com/AlmanDMD/NEXA/issues/170) | Aberta | Preparar Slides, Roteiro de Demonstração e Pitch da Banca Final SENAI |
+| DOC-020 | [#171](https://github.com/AlmanDMD/NEXA/issues/171) | Aberta | Redigir Relatório Final Consolidado do Projeto de Conclusão de Semestre |
+| FE-001 | [#42](https://github.com/AlmanDMD/NEXA/issues/42) | Fechada | Configurar Design System Base e Tokens de Cores SENAI no Tailwind v4 |
+| FE-002 | [#43](https://github.com/AlmanDMD/NEXA/issues/43) | Fechada | Criar Biblioteca de Componentes Primitivos: Botões, Badges e Tags |
+| FE-003 | [#44](https://github.com/AlmanDMD/NEXA/issues/44) | Fechada | Criar Componentes de Formulário com Validação Visual e Acessibilidade |
+| FE-004 | [#45](https://github.com/AlmanDMD/NEXA/issues/45) | Fechada | Criar Componente de Modal, Dialog e Confirmação com Foco Acessível |
+| FE-005 | [#46](https://github.com/AlmanDMD/NEXA/issues/46) | Fechada | Criar Componentes de Tabela de Dados com Paginação, Ordenação e Busca |
+| FE-006 | [#47](https://github.com/AlmanDMD/NEXA/issues/47) | Fechada | Implementar Estados Visuais Padrão: Skeleton Loading, Erro e Vazio (Empty State) |
+| FE-007 | [#48](https://github.com/AlmanDMD/NEXA/issues/48) | Fechada | Desenvolver Layout Principal (Header com Notificações e Perfil do Usuário) |
+| FE-008 | [#49](https://github.com/AlmanDMD/NEXA/issues/49) | Fechada | Desenvolver Sidebar Retrátil com Navegação Dinâmica Baseada em Papéis (RBAC) |
+| FE-009 | [#50](https://github.com/AlmanDMD/NEXA/issues/50) | Fechada | Configurar React Router DOM com Rotas Públicas, Privadas e Guardas de Acesso |
+| FE-010 | [#51](https://github.com/AlmanDMD/NEXA/issues/51) | Fechada | Criar Cliente HTTP Axios/Fetch Centralizado com Tratamento de Sessão e Toasts |
+| FE-011 | [#52](https://github.com/AlmanDMD/NEXA/issues/52) | Fechada | Desenvolver Tela de Login Responsiva com Feedback de Validação |
+| FE-012 | [#53](https://github.com/AlmanDMD/NEXA/issues/53) | Fechada | Implementar Contexto Global de Autenticação (AuthContext) com Persistência |
+| FE-013 | [#54](https://github.com/AlmanDMD/NEXA/issues/54) | Fechada | Criar Tela de Visualização e Edição de Perfil do Usuário |
+| FE-014 | [#55](https://github.com/AlmanDMD/NEXA/issues/55) | Fechada | Desenvolver Painel Administrativo de Listagem e Gestão de Usuários |
+| FE-015 | [#56](https://github.com/AlmanDMD/NEXA/issues/56) | Fechada | Criar Modal de Criação e Edição de Usuários com Definição de Papéis |
+| FE-016 | [#57](https://github.com/AlmanDMD/NEXA/issues/57) | Fechada | Desenvolver Tela de Gerenciamento de Turmas e Períodos Letivos |
+| FE-017 | [#58](https://github.com/AlmanDMD/NEXA/issues/58) | Fechada | Criar Tela de Gerenciamento de Disciplinas e Matriz Curricular |
+| FE-018 | [#59](https://github.com/AlmanDMD/NEXA/issues/59) | Fechada | Desenvolver Interface de Módulos Práticos SENAI (Metrologia, Usinagem) |
+| FE-019 | [#60](https://github.com/AlmanDMD/NEXA/issues/60) | Fechada | Criar Tela de Gestão de Matrículas e Vínculo de Estudantes à Turma |
+| FE-020 | [#61](https://github.com/AlmanDMD/NEXA/issues/61) | Fechada | Criar Tela de Associação de Professores às Turmas e Oficinas |
+| FE-021 | [#132](https://github.com/AlmanDMD/NEXA/issues/132) | Fechada | Desenvolver Diário de Classe: Visão Geral de Aulas da Disciplina |
+| FE-022 | [#133](https://github.com/AlmanDMD/NEXA/issues/133) | Fechada | Criar Interface de Chamada Rápida de Frequência em 1 Clique (Matriz da Turma) |
+| FE-023 | [#134](https://github.com/AlmanDMD/NEXA/issues/134) | Fechada | Implementar Indicador Visual de Presença/Faltas com Alerta de Limite 75% |
+| FE-024 | [#135](https://github.com/AlmanDMD/NEXA/issues/135) | Fechada | Criar Painel de Cadastro e Listagem de Atividades Práticas de Oficina |
+| FE-025 | [#136](https://github.com/AlmanDMD/NEXA/issues/136) | Fechada | Desenvolver Componente de Registro Rápido de Conclusão Prática pelo Docente |
+| FE-026 | [#137](https://github.com/AlmanDMD/NEXA/issues/137) | Fechada | Criar Modal de Avaliação por Rubricas de Habilidade Técnica (Tolerâncias/Acabamento) |
+| FE-027 | [#138](https://github.com/AlmanDMD/NEXA/issues/138) | Fechada | Desenvolver Tela de Lançamento de Notas de Avaliações e Provas |
+| FE-028 | [#139](https://github.com/AlmanDMD/NEXA/issues/139) | Fechada | Criar Visualizador de Médias e Histórico Parcial por Aluno e Turma |
+| FE-029 | [#140](https://github.com/AlmanDMD/NEXA/issues/140) | Fechada | Implementar Filtros Avançados por Disciplina, Módulo e Período nas Tabelas |
+| FE-030 | [#141](https://github.com/AlmanDMD/NEXA/issues/141) | Fechada | Testes Unitários de Componentes de Lançamento de Notas e Frequência |
+| FE-031 | [#142](https://github.com/AlmanDMD/NEXA/issues/142) | Fechada | Desenvolver Dashboard do Professor: Visão Geral e Indicadores-Chave (KPIs) |
+| FE-032 | [#143](https://github.com/AlmanDMD/NEXA/issues/143) | Fechada | Criar Card de Aluno em Risco Acadêmico com Motivo Explicável e Ação Rápida |
+| FE-033 | [#144](https://github.com/AlmanDMD/NEXA/issues/144) | Fechada | Criar Gráfico de Evolução de Habilidades e Desempenho da Turma |
+| FE-034 | [#145](https://github.com/AlmanDMD/NEXA/issues/145) | Fechada | Desenvolver Visão 360° do Aluno (Ficha Completa: Notas, Faltas e Habilidades) |
+| FE-035 | [#146](https://github.com/AlmanDMD/NEXA/issues/146) | Fechada | Desenvolver Portal de Autonomia do Aluno (Visão Inicial do Estudante) |
+| FE-036 | [#147](https://github.com/AlmanDMD/NEXA/issues/147) | Fechada | Criar Painel de Tarefas Pendentes, Concluídas e Atrasadas do Estudante |
+| FE-037 | [#148](https://github.com/AlmanDMD/NEXA/issues/148) | Fechada | Desenvolver Visualização de Notas e Frequência do Próprio Aluno |
+| FE-038 | [#149](https://github.com/AlmanDMD/NEXA/issues/149) | Fechada | Criar Gráfico Radar de Competências Técnicas do Aluno (Ex: Tornearia, Fresamento) |
+| FE-039 | [#150](https://github.com/AlmanDMD/NEXA/issues/150) | Fechada | Desenvolver Linha do Tempo de Conquistas e Marcos Acadêmicos |
+| FE-040 | [#151](https://github.com/AlmanDMD/NEXA/issues/151) | Fechada | Implementar Responsividade Mobile do Dashboard e Portal do Aluno |
+| FE-041 | [#152](https://github.com/AlmanDMD/NEXA/issues/152) | Fechada | Desenvolver Interface de Autoavaliação de Domínio de Habilidades Práticas |
+| FE-042 | [#153](https://github.com/AlmanDMD/NEXA/issues/153) | Fechada | Criar Componente Comparativo Visual: Autoavaliação vs Avaliação do Professor |
+| FE-043 | [#154](https://github.com/AlmanDMD/NEXA/issues/154) | Fechada | Desenvolver Mural de Avisos da Turma com Filtro por Disciplina |
+| FE-044 | [#155](https://github.com/AlmanDMD/NEXA/issues/155) | Fechada | Criar Interface para Aluno Solicitar Ajuda Pedagógica Confidencial |
+| FE-045 | [#156](https://github.com/AlmanDMD/NEXA/issues/156) | Fechada | Criar Painel do Professor para Gerenciar e Responder Pedidos de Ajuda |
+| FE-046 | [#157](https://github.com/AlmanDMD/NEXA/issues/157) | Fechada | Criar Interface Segura para Registro de Observações Pedagógicas Restritas |
+| FE-047 | [#158](https://github.com/AlmanDMD/NEXA/issues/158) | Fechada | Desenvolver Painel de Gamificação e Conquistas (Badges) do Aluno |
+| FE-048 | [#159](https://github.com/AlmanDMD/NEXA/issues/159) | Fechada | Desenvolver Central de Exportação de Relatórios da Turma (PDF / CSV) |
+| FE-049 | [#160](https://github.com/AlmanDMD/NEXA/issues/160) | Fechada | Implementar Tratamento de Acessibilidade (Atalhos de Teclado e Leitor de Tela) |
+| FE-050 | [#161](https://github.com/AlmanDMD/NEXA/issues/161) | Fechada | Implementar Suíte de Testes End-to-End (E2E) dos Fluxos Críticos com Playwright |
+
+**Resumo por squad:** Front-end 50 fechadas / 0 abertas; Back-end 50 fechadas / 0 abertas; Banco de Dados 30 fechadas / 20 abertas; Documentação 16 fechadas / 4 abertas. Total: 146 fechadas e 24 abertas.
+
+As issues abertas do Banco de Dados pertencem à squad responsável pela camada de persistência. As cinco issues abertas de Documentação ainda dependem de validação externa ou evidências de execução, conforme indicado no quadro de pendências.
+### Pendências de documentação para encerramento
+
+| Issue | Entrega já publicada | Evidência/ação ainda necessária |
 |---|---|---|
-| `DOC-001` | Elaborar Documento de Visão do Produto e Justificativa de Negócio | [`docs/academico/visao-produto.md`](./visao-produto.md) |
-| `DOC-002` | Mapear Especificação de Requisitos Funcionais (RF) e Não-Funcionais (RNF) | [`docs/academico/requisitos.md`](./requisitos.md) |
-| `DOC-003` | Definir Personas, Matriz de Perfis de Usuário e Jornadas de Uso | [`docs/design/personas-jornadas.md`](../design/personas-jornadas.md) |
-| `DOC-004` | Detalhar Histórias de Usuário Globais e Critérios de Aceitação | [`docs/academico/historias-usuario.md`](./historias-usuario.md) |
-| `DOC-005` | Atualizar Diagrama de Casos de Uso Completo em Mermaid | [`Diagrama_caso_de_uso/diagrama-caso-de-uso.md`](../../Diagrama_caso_de_uso/diagrama-caso-de-uso.md) |
-| `DOC-006` | Elaborar Diagrama de Atividades dos Fluxos Críticos (Chamada e Avaliação) | [`docs/diagramas/atividades.md`](../diagramas/atividades.md) |
-| `DOC-007` | Elaborar Diagrama de Arquitetura em Camadas e Visão de Containers C4 | [`docs/diagramas/arquitetura-c4.md`](../diagramas/arquitetura-c4.md) |
-| `DOC-008` | Elaborar Diagrama Entidade-Relacionamento (DER) Oficial do Banco de Dados | [`docs/banco/der-oficial.md`](../banco/der-oficial.md) |
-| `DOC-009` | Construir Dicionário de Dados Completo com Tipos, Chaves e Restrições | [`docs/banco/dicionario-dados.md`](../banco/dicionario-dados.md) |
-| `DOC-010` | Elaborar Manual de Instalação, Configuração Local e Docker | [`docs/infra/setup-local.md`](../infra/setup-local.md) |
-| `DOC-011` | Elaborar README.md Principal do Repositório com Badges e Guia Rápido | [`README.md`](../../README.md) |
-| `DOC-012` | Criar Guia de Variáveis de Ambiente e Segurança (.env.example) | [`docs/infra/guia-variaveis-ambiente.md`](../infra/guia-variaveis-ambiente.md) |
-| `DOC-013` | Documentar Especificação de API REST com OpenAPI / Swagger | [`docs/api/especificacao-api-openapi.md`](../api/especificacao-api-openapi.md) · [`openapi-spec.json`](../api/openapi-spec.json) |
-| `DOC-014` | Elaborar Manual de Usabilidade do Professor e Diário Eletrônico | [`docs/manuais/manual-professor.md`](../manuais/manual-professor.md) |
-| `DOC-015` | Elaborar Manual de Usabilidade do Aluno (Portal e Autoavaliação) | [`docs/manuais/manual-aluno.md`](../manuais/manual-aluno.md) |
-| `DOC-016` | Elaborar Plano Estratégico de Testes e Relatório de Qualidade | [`docs/qualidade/plano-e-relatorio-testes.md`](../qualidade/plano-e-relatorio-testes.md) |
-| `DOC-017` | Elaborar Relatório de Conformidade LGPD, Segurança e Plano de Backup | [`docs/governanca/seguranca-lgpd-backup.md`](../governanca/seguranca-lgpd-backup.md) |
-| `DOC-018` | Documentar Registro de Decisões de Arquitetura (ADRs) e Guia de Deploy | [`docs/arquitetura/adrs-e-deploy.md`](../arquitetura/adrs-e-deploy.md) |
-| `DOC-019` | Preparar Slides, Roteiro de Demonstração e Pitch da Banca Final SENAI | [`docs/apresentacao/roteiro-banca-final.md`](../apresentacao/roteiro-banca-final.md) |
-| `DOC-020` | Redigir Relatório Final Consolidado do Projeto de Conclusão de Semestre | [`docs/academico/relatorio-final-nexa.md`](./relatorio-final-nexa.md) |
+| [DOC-010 — #71](https://github.com/AlmanDMD/NEXA/issues/71) | Guia de setup local em `docs/infra/setup-local.md`. | Outra pessoa deve executar o roteiro em máquina limpa e registrar o resultado. |
+| [DOC-016 — #167](https://github.com/AlmanDMD/NEXA/issues/167) | Plano de testes, matriz de cenários e comandos reproduzíveis. | Executar os testes e anexar logs/evidências reais por camada e integração. |
+| [DOC-019 — #170](https://github.com/AlmanDMD/NEXA/issues/170) | Estrutura de slides, roteiro cronometrado, quatro pilares e FAQ técnico. | Montar/validar a apresentação final e ensaiar a demonstração com a equipe. |
+| [DOC-020 — #171](https://github.com/AlmanDMD/NEXA/issues/171) | Relatório consolidado e matriz individual de 170 issues. | Confirmar evidências e aprovação final; 25 issues do backlog geral ainda aparecem abertas no GitHub. |
 
----
+## 7. Qualidade e resultados
 
-## 5. Matriz de Rastreabilidade Completa dos 170 Cards (`50 DB + 50 BE + 50 FE + 20 DOC`)
+Os comandos de verificação documentados estão em [Plano estratégico de testes](../qualidade/plano-e-relatorio-testes.md). Até que as execuções sejam registradas com data, commit, ambiente, responsável e logs, não há base para declarar aprovação integral dos testes.
 
-### 5.1. Squad Banco de Dados (`DB-001` a `DB-050`) — 50 Cards
-> Camada / Artefatos: PostgreSQL 16 / Prisma / SQL (`BancoNexa/`, `prisma/`)
+Campos obrigatórios para o fechamento:
+- Resultado dos testes do back-end.
+- Resultado de lint/build/testes do front-end.
+- Resultado das validações do banco.
+- Resultado de integração e cenários E2E.
+- Falhas abertas, correções e evidências de reteste.
 
-| ID | Título do Card | Sprint / Lote | Situação |
-|---|---|---|:---:|
-| `DB-001` | Mapear Modelo Conceitual e Entidades do Domínio Acadêmico SENAI | S1 (Lote 1) | ✅ Concluído |
-| `DB-002` | Elaborar Modelo Lógico Relacional Normalizado (3FN) | S1 (Lote 1) | ✅ Concluído |
-| `DB-003` | Configurar Instância PostgreSQL 16 e Ambiente Docker Compose | S1 (Lote 1) | ✅ Concluído |
-| `DB-004` | Inicializar Prisma ORM e Estrutura de Migrations Versionadas | S1 (Lote 1) | ✅ Concluído |
-| `DB-005` | Criar Enumerações Globais de Sistema (Roles, Status, Graus de Risco) | S1 (Lote 1) | ✅ Concluído |
-| `DB-006` | Implementar Tabela de Usuários (users) com Hash Seguro de Senha | S1 (Lote 1) | ✅ Concluído |
-| `DB-007` | Implementar Tabela de Perfis de Usuário (user_profiles) e Dados de Contato | S1 (Lote 1) | ✅ Concluído |
-| `DB-008` | Criar Tabela de Sessões e Refresh Tokens com Revogação (auth_sessions) | S1 (Lote 1) | ✅ Concluído |
-| `DB-009` | Implementar Tabela de Registro de Atividades e Auditoria (audit_logs) | S1 (Lote 1) | ✅ Concluído |
-| `DB-010` | Criar Script Base de Migração Inicial e Verificação de Conexão | S1 (Lote 1) | ✅ Concluído |
-| `DB-011` | Implementar Tabela de Cursos Técnicos (courses) | S2 (Lote 2) | ✅ Concluído |
-| `DB-012` | Implementar Tabela de Turmas Acadêmicas (classes) | S2 (Lote 2) | ✅ Concluído |
-| `DB-013` | Criar Tabela de Disciplinas Teórico-Práticas (subjects) | S2 (Lote 2) | ✅ Concluído |
-| `DB-014` | Implementar Tabela de Módulos de Aprendizagem Prática SENAI (learning_modules) | S2 (Lote 2) | ✅ Concluído |
-| `DB-015` | Criar Tabela de Competências e Habilidades Técnicas (competencies) | S2 (Lote 2) | ✅ Concluído |
-| `DB-016` | Modelar Relacionamento Módulo-Competência (module_competencies) | S2 (Lote 2) | ✅ Concluído |
-| `DB-017` | Implementar Tabela de Matrículas de Estudantes (enrollments) | S2 (Lote 2) | ✅ Concluído |
-| `DB-018` | Modelar Associação de Professores a Disciplinas e Turmas (teacher_assignments) | S2 (Lote 2) | ✅ Concluído |
-| `DB-019` | Configurar Constraints de Unicidade e Integridade Acadêmica em Matrículas | S2 (Lote 2) | ✅ Concluído |
-| `DB-020` | Criar Seed de Estrutura Curricular SENAI (Mecânica e Metrologia) | S2 (Lote 2) | ✅ Concluído |
-| `DB-021` | Implementar Tabela de Aulas Ministradas e Diário de Bordo (class_lessons) | S3 (Lote 3) | ✅ Concluído |
-| `DB-022` | Implementar Tabela de Registros de Presença e Faltas (attendance_records) | S3 (Lote 3) | ✅ Concluído |
-| `DB-023` | Implementar Tabela de Tarefas e Atividades Práticas (practical_tasks) | S3 (Lote 3) | ✅ Concluído |
-| `DB-024` | Criar Tabela de Critérios de Avaliação Prática / Rubricas (task_criteria) | S3 (Lote 3) | ✅ Concluído |
-| `DB-025` | Implementar Tabela de Submissões e Entregas Práticas (task_submissions) | S3 (Lote 3) | ✅ Concluído |
-| `DB-026` | Criar Tabela de Avaliações por Rubrica dos Professores (submission_evaluations) | S3 (Lote 3) | ✅ Concluído |
-| `DB-027` | Implementar Tabela de Avaliações Formativas e Provas (academic_assessments) | S3 (Lote 3) | ✅ Concluído |
-| `DB-028` | Implementar Tabela de Notas e Menções Finais (student_grades) | S3 (Lote 3) | ✅ Concluído |
-| `DB-029` | Configurar Triggers / Funções para Validação de Período Letivo Fechado | S3 (Lote 3) | ✅ Concluído |
-| `DB-030` | Criar Seed com Registro Realista de Frequências e Notas Parciais | S3 (Lote 3) | ✅ Concluído |
-| `DB-031` | Implementar Tabela de Formulários de Autoavaliação (self_assessment_forms) | S4 (Lote 4) | ✅ Concluído |
-| `DB-032` | Implementar Tabela de Respostas de Autoavaliação do Aluno (student_self_assessments) | S4 (Lote 4) | ✅ Concluído |
-| `DB-033` | Criar Tabela de Evidências Práticas de Habilidades (skill_evidences) | S4 (Lote 4) | ✅ Concluído |
-| `DB-034` | Implementar Tabela de Alertas e Indicadores de Risco (academic_alerts) | S4 (Lote 4) | ✅ Concluído |
-| `DB-035` | Implementar Tabela de Diagnósticos Explicáveis de Turma (explainable_diagnostics) | S4 (Lote 4) | ✅ Concluído |
-| `DB-036` | Criar View Analítica Consolidada de Desempenho do Aluno (vw_student_360_performance) | S4 (Lote 4) | ✅ Concluído |
-| `DB-037` | Criar View Analítica de Frequência e Evasão por Módulo (vw_module_attendance_risk) | S4 (Lote 4) | ✅ Concluído |
-| `DB-038` | Criar View de Discrepância: Autoavaliação vs Avaliação do Professor (vw_self_eval_discrepancy) | S4 (Lote 4) | ✅ Concluído |
-| `DB-039` | Implementar Tabela de Histórico e Linha do Tempo Acadêmica (student_milestone_history) | S4 (Lote 4) | ✅ Concluído |
-| `DB-040` | Criar Seed de Diagnósticos e Alertas Simulados para Validação de Dashboards | S4 (Lote 4) | ✅ Concluído |
-| `DB-041` | Implementar Tabela de Mural de Avisos da Turma (class_announcements) | S5 (Lote 5) | ✅ Concluído |
-| `DB-042` | Implementar Tabela de Solicitações de Apoio e Mentoria Confidenciais (help_requests) | S5 (Lote 5) | ✅ Concluído |
-| `DB-043` | Implementar Tabela de Observações Pedagógicas Restritas (pedagogical_notes) | S5 (Lote 5) | ✅ Concluído |
-| `DB-044` | Implementar Tabela de Conversações e Mensagens Internas (chat_messages) | S5 (Lote 5) | ✅ Concluído |
-| `DB-045` | Implementar Tabela de Conquistas e Níveis de Gamificação (gamification_badges) | S5 (Lote 5) | ✅ Concluído |
-| `DB-046` | Criar Tabela de Conquistas Desbloqueadas pelos Estudantes (student_achievements) | S5 (Lote 5) | ✅ Concluído |
-| `DB-047` | Otimizar Esquema com Índices B-Tree e Compostos para Consultas Frequentes | S5 (Lote 5) | ✅ Concluído |
-| `DB-048` | Implementar Rotina de Backup Automatizado e Script de Restauração (pg_dump/restore) | S5 (Lote 5) | ✅ Concluído |
-| `DB-049` | Implementar Políticas de Retenção de Dados e Anonimização LGPD | S5 (Lote 5) | ✅ Concluído |
-| `DB-050` | Gerar Dicionário de Dados Automatizado e Validação Final de Integridade | S5 (Lote 5) | ✅ Concluído |
+## 8. Segurança e privacidade
 
-### 5.2. Squad Back-end (`BE-001` a `BE-050`) — 50 Cards
-> Camada / Artefatos: Python 3.12+ / FastAPI (`backend/app/`)
+O projeto documenta autenticação JWT, refresh cookie HttpOnly, papéis de acesso, auditoria, anonimização e rotinas de backup. Consulte [DOC-017](../governanca/seguranca-lgpd-backup.md), [DB-048](../../BancoNexa/48-rotina-backup-restore-pg-dump.md) e [DB-049](../../BancoNexa/49-politicas-retencao-anonimizacao-lgpd.md).
 
-| ID | Título do Card | Sprint / Lote | Situação |
-|---|---|---|:---:|
-| `BE-001` | Configurar Boilerplate Python com FastAPI, Uvicorn e Arquitetura em Camadas | S1 (Lote 1) | ✅ Concluído |
-| `BE-002` | Implementar Exception Handlers Globais e Logs Estruturados com Loguru | S1 (Lote 1) | ✅ Concluído |
-| `BE-003` | Configurar Schemas de Validação e Serialização com Pydantic v2 | S1 (Lote 1) | ✅ Concluído |
-| `BE-004` | Implementar Serviço de Hash de Senhas e Verificação Criptográfica com Passlib / Bcrypt | S1 (Lote 1) | ✅ Concluído |
-| `BE-005` | Endpoint de Registro e Login com Emissão de Token JWT (PyJWT) e HttpOnly Cookie | S1 (Lote 1) | ✅ Concluído |
-| `BE-006` | Endpoint de Renovação de Sessão via Refresh Token Seguro | S1 (Lote 1) | ✅ Concluído |
-| `BE-007` | Endpoint de Logout com Invalidação de Sessão no Banco | S1 (Lote 1) | ✅ Concluído |
-| `BE-008` | Dependência FastAPI de Autenticação JWT e Extração de Usuário no Contexto | S1 (Lote 1) | ✅ Concluído |
-| `BE-009` | Dependência de Controle de Acesso por Papel (RBAC: Admin, Coord, Teacher, Student) | S1 (Lote 1) | ✅ Concluído |
-| `BE-010` | Endpoint de Consulta do Usuário Autenticado Atual (/api/v1/auth/me) | S1 (Lote 1) | ✅ Concluído |
-| `BE-011` | Endpoints CRUD de Cursos Técnicos SENAI com FastAPI e SQLAlchemy | S2 (Lote 2) | ✅ Concluído |
-| `BE-012` | Endpoints CRUD de Turmas Acadêmicas e Períodos Letivos | S2 (Lote 2) | ✅ Concluído |
-| `BE-013` | Endpoints CRUD de Disciplinas do Currículo Técnico | S2 (Lote 2) | ✅ Concluído |
-| `BE-014` | Endpoints para Módulos de Aprendizagem Prática (Tornearia, Metrologia) | S2 (Lote 2) | ✅ Concluído |
-| `BE-015` | Endpoints para Gestão de Competências e Habilidades Técnicas | S2 (Lote 2) | ✅ Concluído |
-| `BE-016` | Endpoint para Matrícula de Estudante em Turma com Validação de Vagas | S2 (Lote 2) | ✅ Concluído |
-| `BE-017` | Endpoint para Consulta de Alunos Matriculados por Turma | S2 (Lote 2) | ✅ Concluído |
-| `BE-018` | Endpoint para Alocação de Docente em Disciplina/Turma | S2 (Lote 2) | ✅ Concluído |
-| `BE-019` | Endpoint para Alteração de Status da Matrícula (Ativo, Trancado, Concluído) | S2 (Lote 2) | ✅ Concluído |
-| `BE-020` | Testes de Integração da Camada de Gestão Acadêmica com Pytest | S2 (Lote 2) | ✅ Concluído |
-| `BE-021` | Endpoint para Registro de Aula Ministrada e Conteúdo Prático | S3 (Lote 3) | ✅ Concluído |
-| `BE-022` | Endpoint de Chamada Rápida em Lote (Presença e Faltas) | S3 (Lote 3) | ✅ Concluído |
-| `BE-023` | Endpoint de Consulta de Frequência Consolidada do Aluno | S3 (Lote 3) | ✅ Concluído |
-| `BE-024` | Endpoint para Criação de Atividade Prática com Critérios de Tolerância | S3 (Lote 3) | ✅ Concluído |
-| `BE-025` | Endpoint para Registro de Conclusão de Tarefa Prática pelo Docente | S3 (Lote 3) | ✅ Concluído |
-| `BE-026` | Endpoint para Listagem de Tarefas Práticas Pendentes de um Aluno | S3 (Lote 3) | ✅ Concluído |
-| `BE-027` | Endpoint para Lançamento de Notas de Avaliações Formativas | S3 (Lote 3) | ✅ Concluído |
-| `BE-028` | Endpoint para Fechamento de Médias e Cálculo Ponderado Automático | S3 (Lote 3) | ✅ Concluído |
-| `BE-029` | Middleware / Dependência de Bloqueio de Alteração em Período Letivo Encerrado | S3 (Lote 3) | ✅ Concluído |
-| `BE-030` | Testes Automatizados com Pytest para Cálculos de Médias e Frequência | S3 (Lote 3) | ✅ Concluído |
-| `BE-031` | Endpoint de Dashboard do Professor com Métricas Consolidadas da Turma | S4 (Lote 4) | ✅ Concluído |
-| `BE-032` | Motor de Regras para Identificação Precoce de Risco Acadêmico (Alerta) | S4 (Lote 4) | ✅ Concluído |
-| `BE-033` | Endpoint para Listagem de Alunos em Risco com Justificativa Explicável | S4 (Lote 4) | ✅ Concluído |
-| `BE-034` | Endpoint do Portal do Aluno com Progresso e Linha do Tempo (/api/v1/dashboard/student/me) | S4 (Lote 4) | ✅ Concluído |
-| `BE-035` | Endpoint para Cadastro de Questionário de Autoavaliação de Competências | S4 (Lote 4) | ✅ Concluído |
-| `BE-036` | Endpoint para Submissão de Respostas de Autoavaliação pelo Aluno | S4 (Lote 4) | ✅ Concluído |
-| `BE-037` | Algoritmo em Python de Cruzamento: Autoavaliação vs Avaliação Prática do Docente | S4 (Lote 4) | ✅ Concluído |
-| `BE-038` | Endpoint de Consulta de Discrepâncias de Aprendizagem para Apoio Pedagógico | S4 (Lote 4) | ✅ Concluído |
-| `BE-039` | Endpoint para Resolução e Histórico de Alertas Acadêmicos | S4 (Lote 4) | ✅ Concluído |
-| `BE-040` | Testes de Carga e Performance nas Rotas de Dashboard com Pytest | S4 (Lote 4) | ✅ Concluído |
-| `BE-041` | Endpoint para Publicação de Avisos no Mural da Turma | S5 (Lote 5) | ✅ Concluído |
-| `BE-042` | Endpoint para Consulta de Mural com Filtro de Turma e Disciplina | S5 (Lote 5) | ✅ Concluído |
-| `BE-043` | Endpoint para Abertura de Solicitação de Apoio Confidencial pelo Aluno | S5 (Lote 5) | ✅ Concluído |
-| `BE-044` | Endpoint para Atendimento e Encerramento de Pedidos de Ajuda | S5 (Lote 5) | ✅ Concluído |
-| `BE-045` | Endpoint para Registro de Observações Pedagógicas com Acesso Restrito e Criptografia | S5 (Lote 5) | ✅ Concluído |
-| `BE-046` | Endpoint de Conquistas e Badges Desbloqueadas pelo Estudante | S5 (Lote 5) | ✅ Concluído |
-| `BE-047` | Serviço de Cálculo de Níveis de Habilidade Baseado em Entregas Práticas | S5 (Lote 5) | ✅ Concluído |
-| `BE-048` | Middleware / Serviço de Registro de Ações Sensíveis no Log de Auditoria | S5 (Lote 5) | ✅ Concluído |
-| `BE-049` | Exportação de Relatórios de Desempenho em Formato CSV / PDF com Python | S5 (Lote 5) | ✅ Concluído |
-| `BE-050` | Documentação OpenAPI/Swagger Nativa do FastAPI e Contrato Final Integrado | S5 (Lote 5) | ✅ Concluído |
+A documentação técnica não substitui revisão jurídica nem comprova conformidade plena com a LGPD. Bases legais, avisos, papéis de controlador/operador, prazos de retenção e processo de incidentes precisam de aprovação institucional.
 
-### 5.3. Squad Front-end (`FE-001` a `FE-050`) — 50 Cards
-> Camada / Artefatos: React 19 / Vite / Tailwind v4 (`frontend/src/`)
+## 9. Limitações e melhorias futuras
 
-| ID | Título do Card | Sprint / Lote | Situação |
-|---|---|---|:---:|
-| `FE-001` | Configurar Design System Base e Tokens de Cores SENAI no Tailwind v4 | S1 (Lote 1) | ✅ Concluído |
-| `FE-002` | Criar Biblioteca de Componentes Primitivos: Botões, Badges e Tags | S1 (Lote 1) | ✅ Concluído |
-| `FE-003` | Criar Componentes de Formulário com Validação Visual e Acessibilidade | S1 (Lote 1) | ✅ Concluído |
-| `FE-004` | Criar Componente de Modal, Dialog e Confirmação com Foco Acessível | S1 (Lote 1) | ✅ Concluído |
-| `FE-005` | Criar Componentes de Tabela de Dados com Paginação, Ordenação e Busca | S1 (Lote 1) | ✅ Concluído |
-| `FE-006` | Implementar Estados Visuais Padrão: Skeleton Loading, Erro e Vazio (Empty State) | S1 (Lote 1) | ✅ Concluído |
-| `FE-007` | Desenvolver Layout Principal (Header com Notificações e Perfil do Usuário) | S1 (Lote 1) | ✅ Concluído |
-| `FE-008` | Desenvolver Sidebar Retrátil com Navegação Dinâmica Baseada em Papéis (RBAC) | S1 (Lote 1) | ✅ Concluído |
-| `FE-009` | Configurar React Router DOM com Rotas Públicas, Privadas e Guardas de Acesso | S1 (Lote 1) | ✅ Concluído |
-| `FE-010` | Criar Cliente HTTP Axios/Fetch Centralizado com Tratamento de Sessão e Toasts | S1 (Lote 1) | ✅ Concluído |
-| `FE-011` | Desenvolver Tela de Login Responsiva com Feedback de Validação | S2 (Lote 2) | ✅ Concluído |
-| `FE-012` | Implementar Contexto Global de Autenticação (AuthContext) com Persistência | S2 (Lote 2) | ✅ Concluído |
-| `FE-013` | Criar Tela de Visualização e Edição de Perfil do Usuário | S2 (Lote 2) | ✅ Concluído |
-| `FE-014` | Desenvolver Painel Administrativo de Listagem e Gestão de Usuários | S2 (Lote 2) | ✅ Concluído |
-| `FE-015` | Criar Modal de Criação e Edição de Usuários com Definição de Papéis | S2 (Lote 2) | ✅ Concluído |
-| `FE-016` | Desenvolver Tela de Gerenciamento de Turmas e Períodos Letivos | S2 (Lote 2) | ✅ Concluído |
-| `FE-017` | Criar Tela de Gerenciamento de Disciplinas e Matriz Curricular | S2 (Lote 2) | ✅ Concluído |
-| `FE-018` | Desenvolver Interface de Módulos Práticos SENAI (Metrologia, Usinagem) | S2 (Lote 2) | ✅ Concluído |
-| `FE-019` | Criar Tela de Gestão de Matrículas e Vínculo de Estudantes à Turma | S2 (Lote 2) | ✅ Concluído |
-| `FE-020` | Criar Tela de Associação de Professores às Turmas e Oficinas | S2 (Lote 2) | ✅ Concluído |
-| `FE-021` | Desenvolver Diário de Classe: Visão Geral de Aulas da Disciplina | S3 (Lote 3) | ✅ Concluído |
-| `FE-022` | Criar Interface de Chamada Rápida de Frequência em 1 Clique (Matriz da Turma) | S3 (Lote 3) | ✅ Concluído |
-| `FE-023` | Implementar Indicador Visual de Presença/Faltas com Alerta de Limite 75% | S3 (Lote 3) | ✅ Concluído |
-| `FE-024` | Criar Painel de Cadastro e Listagem de Atividades Práticas de Oficina | S3 (Lote 3) | ✅ Concluído |
-| `FE-025` | Desenvolver Componente de Registro Rápido de Conclusão Prática pelo Docente | S3 (Lote 3) | ✅ Concluído |
-| `FE-026` | Criar Modal de Avaliação por Rubricas de Habilidade Técnica (Tolerâncias/Acabamento) | S3 (Lote 3) | ✅ Concluído |
-| `FE-027` | Desenvolver Tela de Lançamento de Notas de Avaliações e Provas | S3 (Lote 3) | ✅ Concluído |
-| `FE-028` | Criar Visualizador de Médias e Histórico Parcial por Aluno e Turma | S3 (Lote 3) | ✅ Concluído |
-| `FE-029` | Implementar Filtros Avançados por Disciplina, Módulo e Período nas Tabelas | S3 (Lote 3) | ✅ Concluído |
-| `FE-030` | Testes Unitários de Componentes de Lançamento de Notas e Frequência | S3 (Lote 3) | ✅ Concluído |
-| `FE-031` | Desenvolver Dashboard do Professor: Visão Geral e Indicadores-Chave (KPIs) | S4 (Lote 4) | ✅ Concluído |
-| `FE-032` | Criar Card de Aluno em Risco Acadêmico com Motivo Explicável e Ação Rápida | S4 (Lote 4) | ✅ Concluído |
-| `FE-033` | Criar Gráfico de Evolução de Habilidades e Desempenho da Turma | S4 (Lote 4) | ✅ Concluído |
-| `FE-034` | Desenvolver Visão 360° do Aluno (Ficha Completa: Notas, Faltas e Habilidades) | S4 (Lote 4) | ✅ Concluído |
-| `FE-035` | Desenvolver Portal de Autonomia do Aluno (Visão Inicial do Estudante) | S4 (Lote 4) | ✅ Concluído |
-| `FE-036` | Criar Painel de Tarefas Pendentes, Concluídas e Atrasadas do Estudante | S4 (Lote 4) | ✅ Concluído |
-| `FE-037` | Desenvolver Visualização de Notas e Frequência do Próprio Aluno | S4 (Lote 4) | ✅ Concluído |
-| `FE-038` | Criar Gráfico Radar de Competências Técnicas do Aluno (Ex: Tornearia, Fresamento) | S4 (Lote 4) | ✅ Concluído |
-| `FE-039` | Desenvolver Linha do Tempo de Conquistas e Marcos Acadêmicos | S4 (Lote 4) | ✅ Concluído |
-| `FE-040` | Implementar Responsividade Mobile do Dashboard e Portal do Aluno | S4 (Lote 4) | ✅ Concluído |
-| `FE-041` | Desenvolver Interface de Autoavaliação de Domínio de Habilidades Práticas | S5 (Lote 5) | ✅ Concluído |
-| `FE-042` | Criar Componente Comparativo Visual: Autoavaliação vs Avaliação do Professor | S5 (Lote 5) | ✅ Concluído |
-| `FE-043` | Desenvolver Mural de Avisos da Turma com Filtro por Disciplina | S5 (Lote 5) | ✅ Concluído |
-| `FE-044` | Criar Interface para Aluno Solicitar Ajuda Pedagógica Confidencial | S5 (Lote 5) | ✅ Concluído |
-| `FE-045` | Criar Painel do Professor para Gerenciar e Responder Pedidos de Ajuda | S5 (Lote 5) | ✅ Concluído |
-| `FE-046` | Criar Interface Segura para Registro de Observações Pedagógicas Restritas | S5 (Lote 5) | ✅ Concluído |
-| `FE-047` | Desenvolver Painel de Gamificação e Conquistas (Badges) do Aluno | S5 (Lote 5) | ✅ Concluído |
-| `FE-048` | Desenvolver Central de Exportação de Relatórios da Turma (PDF / CSV) | S5 (Lote 5) | ✅ Concluído |
-| `FE-049` | Implementar Tratamento de Acessibilidade (Atalhos de Teclado e Leitor de Tela) | S5 (Lote 5) | ✅ Concluído |
-| `FE-050` | Implementar Suíte de Testes End-to-End (E2E) dos Fluxos Críticos com Playwright | S5 (Lote 5) | ✅ Concluído |
+- Validar integração completa entre front-end, API e banco em ambiente controlado.
+- Automatizar e evidenciar testes de ponta a ponta reais.
+- Revisar a sincronização entre SQLAlchemy, Prisma e migrations.
+- Validar acessibilidade e usabilidade com usuários representativos.
+- Aprovar e testar RPO/RTO e processo de recuperação.
+- Consolidar matriz de rastreabilidade card a card com evidências.
+- Realizar revisão de segurança e privacidade antes de uso com dados reais.
 
-### 5.4. Squad Documentação (`DOC-001` a `DOC-020`) — 20 Cards
-> Camada / Artefatos: Engenharia, Arquitetura, Manuais & Governança (`docs/`)
+## 10. Checklist de encerramento
 
-| ID | Título do Card | Sprint / Lote | Situação |
-|---|---|---|:---:|
-| `DOC-001` | Elaborar Documento de Visão do Produto e Justificativa de Negócio | S1 (Lote 1) | ✅ Concluído |
-| `DOC-002` | Mapear Especificação de Requisitos Funcionais (RF) e Não-Funcionais (RNF) | S1 (Lote 1) | ✅ Concluído |
-| `DOC-003` | Definir Personas, Matriz de Perfis de Usuário e Jornadas de Uso | S1 (Lote 1) | ✅ Concluído |
-| `DOC-004` | Detalhar Histórias de Usuário Globais e Critérios de Aceitação | S1 (Lote 1) | ✅ Concluído |
-| `DOC-005` | Atualizar Diagrama de Casos de Uso Completo em Mermaid | S1 (Lote 1) | ✅ Concluído |
-| `DOC-006` | Elaborar Diagrama de Atividades dos Fluxos Críticos (Chamada e Avaliação) | S2 (Lote 2) | ✅ Concluído |
-| `DOC-007` | Elaborar Diagrama de Arquitetura em Camadas e Visão de Containers C4 | S2 (Lote 2) | ✅ Concluído |
-| `DOC-008` | Elaborar Diagrama Entidade-Relacionamento (DER) Oficial do Banco de Dados | S2 (Lote 2) | ✅ Concluído |
-| `DOC-009` | Construir Dicionário de Dados Completo com Tipos, Chaves e Restrições | S2 (Lote 2) | ✅ Concluído |
-| `DOC-010` | Elaborar Manual de Instalação, Configuração Local e Docker | S2 (Lote 2) | ✅ Concluído |
-| `DOC-011` | Elaborar README.md Principal do Repositório com Badges e Guia Rápido | S3 (Lote 3) | ✅ Concluído |
-| `DOC-012` | Criar Guia de Variáveis de Ambiente e Segurança (.env.example) | S3 (Lote 3) | ✅ Concluído |
-| `DOC-013` | Documentar Especificação de API REST com OpenAPI / Swagger | S3 (Lote 3) | ✅ Concluído |
-| `DOC-014` | Elaborar Manual de Usabilidade do Professor e Diário Eletrônico | S4 (Lote 4) | ✅ Concluído |
-| `DOC-015` | Elaborar Manual de Usabilidade do Aluno (Portal e Autoavaliação) | S4 (Lote 4) | ✅ Concluído |
-| `DOC-016` | Elaborar Plano Estratégico de Testes e Relatório de Qualidade | S4 (Lote 4) | ✅ Concluído |
-| `DOC-017` | Elaborar Relatório de Conformidade LGPD, Segurança e Plano de Backup | S5 (Lote 5) | ✅ Concluído |
-| `DOC-018` | Documentar Registro de Decisões de Arquitetura (ADRs) e Guia de Deploy | S5 (Lote 5) | ✅ Concluído |
-| `DOC-019` | Preparar Slides, Roteiro de Demonstração e Pitch da Banca Final SENAI | S5 (Lote 5) | ✅ Concluído |
-| `DOC-020` | Redigir Relatório Final Consolidado do Projeto de Conclusão de Semestre | S5 (Lote 5) | ✅ Concluído |
+- [ ] Todos os documentos DOC-001 a DOC-019 revisados e aprovados.
+- [ ] Os 170 cards vinculados a evidências individuais.
+- [ ] Testes de banco, back-end, front-end e integração executados.
+- [ ] Falhas críticas corrigidas ou formalmente aceitas.
+- [ ] Backup restaurado em ambiente de teste.
+- [ ] RPO/RTO aprovados e demonstrados.
+- [ ] Segurança, privacidade e retenção aprovadas pela instituição.
+- [ ] Apresentação ensaiada e demonstração validada.
+- [ ] Relatório final revisado pela equipe e pelo orientador.
 
-> **Total Consolidado na Matriz**: **170 / 170 cards** mapeados e integrados.
-
----
-
-## 6. Qualidade, Segurança LGPD e Governança
-
-- **Qualidade Multi-camada (`DOC-016`)**: `44` arquivos Pytest (`316` funções de teste), `50` scripts `validate-db-*.js`, `7/7` verificações de integridade referencial/RLS (`DB-050`) e `5` fluxos críticos E2E Playwright (`FE-050`).
-- **Segurança & LGPD (`DOC-017`)**: Hash Bcrypt (`rounds=12`), JWT `15 min` + Refresh Token `7 dias` em cookie `HttpOnly`, dupla cifragem `AES-256-GCM + Fernet` em `pedagogical_notes`, RLS em `4` tabelas sensíveis, `audit_logs` imutável, retenção `5 anos` (`DB-049`) e backup/restore `SHA-256` (`DB-048`).
-- **Decisões Arquiteturais (`DOC-018`)**: 5 ADRs formalizados (`ADR-001` a `ADR-005`) documentando a stack validada e o guia completo de deploy em produção com HTTPS/CORS.
-
----
-
-## 7. Checklist Final de Entrega e Conclusão Semestral
-
-- [x] **Backlog de Documentação (`DOC-001` a `DOC-020`)**: 20/20 entregáveis redigidos, revisados e sincronizados com o código real.
-- [x] **Backlog de Engenharia (`DB-001`..`050`, `BE-001`..`050`, `FE-001`..`050`)**: 150/150 cards implementados no repositório.
-- [x] **Contratos Sincronizados**: `docs/api/openapi.json` e `docs/api/openapi-spec.json` com 69 operações; `docs/banco/dicionario-dados.md` com 33 tabelas e 300 colunas.
-- [x] **Apresentação da Banca Final (`DOC-019`)**: `NEXA_Apresentacao.pptx`, `Roteiro_Apresentacao_NEXA.md` e `docs/apresentacao/roteiro-banca-final.md` alinhados.
-
-### Conclusão
-O **Sistema NEXA** atende integralmente aos objetivos acadêmicos e técnicos propostos para o Projeto de Conclusão de Semestre do curso de **Tecnologia em Análise e Desenvolvimento de Sistemas — SENAI Gaspar Ricardo Junior (2026)**, entregando uma solução coesa, auditável, aderente à LGPD e centrada no desenvolvimento formativo por competências do estudante técnico.
-
----
-
-*Documento elaborado pela Squad de Documentação — Projeto Integrador SENAI.*  
-*Referência: DOC-020 | Marco Final 170/170 | Epic: EPIC-10 | Sprint S5 | Issue #171*
+**Conclusão:** o NEXA possui uma estrutura documental e técnica organizada para apoiar o acompanhamento acadêmico. A conclusão formal do projeto depende da validação das funcionalidades, da execução dos testes e da aprovação das evidências pelas equipes responsáveis.

@@ -1,145 +1,66 @@
-# 🏗️ Diagrama de Arquitetura em Camadas e Visão de Containers C4 — Sistema NEXA
+# Arquitetura NEXA — visão C4
 
-> **ID do Card**: `DOC-007` | **Epic**: `EPIC-01: Autenticação, Perfis (RBAC) & Segurança`  
-> **Sprint / Lote**: `Lote 2 (S2)` | **Prioridade**: `P0` | **Estimativa**: `3 SP`  
-> **Rastreabilidade**: ⬅️ Anterior: [`DOC-006` — Diagrama de Atividades](./atividades.md) | ➡️ Próximo: [`DOC-008` — DER Oficial](../banco/der-oficial.md)  
-> **Desbloqueia**: `DOC-011` (`README.md`), `DOC-018` (`ADRs e Deploy`)  
-> **Última Revisão**: Novembro/2026
+> DOC-007 · Diagramas baseados na estrutura atual do repositório. O back-end implementado é **Python 3.12+ / FastAPI**, não Node.js/Fastify. O banco principal documentado é PostgreSQL 16; SQLAlchemy aparece na API e Prisma mantém schema/migrations do banco.
 
----
+## Nível 1 — Contexto do sistema
 
-## 📌 Sumário
-
-1. [Visão Geral da Arquitetura e Nota de Evolução Tecnológica](#1-visão-geral-da-arquitetura-e-nota-de-evolução-tecnológica)
-2. [Nível 1 — Diagrama de Contexto de Sistema (C4 Context)](#2-nível-1--diagrama-de-contexto-de-sistema-c4-context)
-3. [Nível 2 — Diagrama de Containers (C4 Container)](#3-nível-2--diagrama-de-containers-c4-container)
-4. [Nível 3 — Diagrama de Componentes da API (C4 Component)](#4-nível-3--diagrama-de-componentes-da-api-c4-component)
-5. [Protocolos, Portas e Fronteiras de Segurança JWT / LGPD](#5-protocolos-portas-e-fronteiras-de-segurança-jwt--lgpd)
-
----
-
-## 1. Visão Geral da Arquitetura e Nota de Evolução Tecnológica
-
-O **NEXA** adota a notação **C4 Model (Simon Brown)** combinada a uma **Arquitetura em Camadas Desacopladas** (*Decoupled Layered Architecture*), isolando interface de usuário, regras de negócio pedagógicas, criptografia e persistência relacional.
-
-> [!NOTE]
-> **Alinhamento entre Planejamento Inicial e Implementação Final**: O esboço preliminar da squad de documentação mencionava Node.js + Fastify para o Back-end. Durante a definição arquitetural da equipe (`00-visao-arquitetura.md` e `ADR-002`), optou-se por implementar o Back-end integralmente em **Python 3.12+ com FastAPI, Pydantic v2 e SQLAlchemy 2.0** (mantendo o Front-end em **React 19 + Vite + Tailwind CSS v4** e o banco em **PostgreSQL 16 Docker** com espelhamento de schema via `prisma/schema.prisma` + SQL nativo). Os diagramas abaixo refletem com precisão a arquitetura real em produção no repositório.
-
----
-
-## 2. Nível 1 — Diagrama de Contexto de Sistema (C4 Context)
-
-```mermaid
-flowchart TB
-    Estudante["👤 Estudante SENAI<br/>[Pessoa / STUDENT]<br/>Acompanha notas, faltas, autoavaliação<br/>e solicita ajuda confidencial"]
-    Professor["👤 Professor / Instrutor<br/>[Pessoa / TEACHER]<br/>Registra chamada, rubricas práticas,<br/>alertas e notas pedagógicas"]
-    Coordenador["👤 Coordenação Pedagógica<br/>[Pessoa / COORDINATOR]<br/>Gere turmas, conselhos de classe<br/>e exporta relatórios"]
-    Admin["👤 Administrador de TI<br/>[Pessoa / ADMIN]<br/>Audita logs, backups e LGPD"]
-
-    NEXA["🏛️ Sistema NEXA<br/>[Sistema de Software]<br/>Plataforma web de monitoramento acadêmico,<br/>competências práticas de oficina e diagnóstico<br/>explicável para o ensino técnico SENAI"]
-
-    GitHub["⚙️ GitHub & Actions<br/>[Sistema Externo]<br/>Versionamento, CI e sincronização<br/>automática dos 5 GitHub Projects"]
-
-    Estudante -->|"Consulta painel e envia autoavaliação<br/>[HTTPS]"| NEXA
-    Professor -->|"Registra diário, oficina e pareceres<br/>[HTTPS]"| NEXA
-    Coordenador -->|"Supervisiona turmas e relatórios<br/>[HTTPS]"| NEXA
-    Admin -->|"Administra RBAC e auditoria<br/>[HTTPS]"| NEXA
-    NEXA -.->|"Automação de backlog e governança<br/>[HTTPS / GraphQL API]"| GitHub
-```
-
----
-
-## 3. Nível 2 — Diagrama de Containers (C4 Container)
-
-```mermaid
+~~~mermaid
 flowchart LR
-    Usuario["👤 Usuários SENAI<br/>(Desktop, Tablet de Oficina, Mobile)"]
+  Student[Estudante] --> NEXA[NEXA — Plataforma de acompanhamento acadêmico]
+  Teacher[Professor] --> NEXA
+  Coord[Coordenação] --> NEXA
+  Admin[Administrador] --> NEXA
+  NEXA --> DB[(PostgreSQL 16)]
+~~~
 
-    subgraph DockerHost["Ambiente NEXA (Local / Produção Containerizada)"]
-        direction LR
-        SPA["🖥️ Front-end SPA<br/>[Container Web: React 19 + Vite + Tailwind v4]<br/>Porta dev: 5173 | Build estático: Nginx/CDN<br/>Wouter Router, Context API, Acessibilidade WCAG AA"]
+A plataforma centraliza dados acadêmicos e oferece funcionalidades conforme o papel autenticado. Integrações externas não são presumidas neste diagrama.
 
-        API["⚙️ Back-end API REST<br/>[Container Python 3.12+ / FastAPI + Uvicorn ASGI]<br/>Porta: 8000 | Swagger: /docs | Redoc: /redoc<br/>Pydantic v2, PyJWT, Bcrypt, Cryptography AES-256"]
+## Nível 2 — Containers
 
-        DB[("🗄️ Banco de Dados Relacional<br/>[Container Docker: PostgreSQL 16 Alpine]<br/>Porta: 5432 | Volume: nexa_postgres_data<br/>33 Tabelas 3FN, 18 Enums, 3 Views Analíticas, RLS")]
-    end
-
-    Usuario -->|"Navegador Web<br/>HTTPS / HTML5 / JS"| SPA
-    SPA -->|"Chamadas REST JSON + Bearer JWT<br/>+ Cookie HttpOnly refresh_token<br/>HTTPS / HTTP :8000 (/api/v1/*)"| API
-    API -->|"Queries SQLAlchemy 2.0 & Views 360°<br/>TCP 5432 (Pool com pool_pre_ping)"| DB
-```
-
-### Resumo Técnico dos Containers
-
-| Container | Tecnologia Real no Repositório | Porta | Protocolo / Formato |
-|---|---|---:|---|
-| **Front-end SPA** | React `19.2.8`, Vite `8.3.0`, Tailwind CSS `v4.3.3`, Oxlint | `5173` (dev) / `443` (prod) | `HTTP/HTTPS` (`text/html`, ES Modules) |
-| **Back-end API** | Python `3.12+`, FastAPI `>=0.115`, Uvicorn `>=0.32`, Pydantic v2, ORJSON | `8000` | `HTTP/HTTPS` (`REST / JSON`, OpenAPI 3.1) |
-| **Banco de Dados** | PostgreSQL `16-alpine` (`docker-compose.yml`) + Prisma/SQL Nativo | `5432` | `TCP/IP` (Wire Protocol PostgreSQL; `sqlite://` apenas em testes locais) |
-
----
-
-## 4. Nível 3 — Diagrama de Componentes da API (C4 Component)
-
-Estrutura interna de `backend/app/` dividida estritamente em **4 camadas principais** + **núcleo transversal (`core/`)**:
-
-```mermaid
+~~~mermaid
 flowchart TB
-    SPA["🖥️ SPA React (frontend/)"]
+  U[Browser: estudantes, professores, coordenação] -->|HTTPS em produção / HTTP local| FE[SPA React 19 + Vite 8]
+  FE -->|REST / JSON| API[API Python 3.12+ / FastAPI]
+  API -->|SQL via SQLAlchemy| PG[(PostgreSQL 16)]
+  Prisma[Prisma schema + migrations SQL] -.->|modelagem / migrações do banco| PG
+  Docker[Docker Compose] -.->|orquestra container| PG
+~~~
 
-    subgraph FastAPI["⚙️ Back-end FastAPI (backend/app/)"]
-        direction TB
-        MW["🔒 Middlewares & Core Security<br/>cors.py | security.py (JWT + Bcrypt + require_role)<br/>exception_handlers.py | class_period_guard.py | logging.py"]
+## Nível 3 — Componentes do back-end
 
-        Routers["🚪 Camada de Rotas / Controllers (routers/)<br/>auth, courses, classes, subjects, learning_modules,<br/>competencies, enrollments, teacher_assignments,<br/>lessons, practical_tasks, assessments, dashboard,<br/>self_assessments, announcements, help_requests,<br/>pedagogical_notes, gamification, audit_logs, reports, health"]
+~~~mermaid
+flowchart TB
+  Router[app/routers — rotas REST] --> Middleware[app/middlewares — CORS e controles HTTP]
+  Router --> Schemas[app/schemas — contratos Pydantic]
+  Router --> Services[app/services — regras de negócio]
+  Services --> Repositories[app/repositories — consultas e persistência]
+  Repositories --> Models[app/models — modelos SQLAlchemy]
+  Models --> DB[(PostgreSQL / banco configurado)]
+  Core[app/core — configuração, segurança, logging, OpenAPI] --> Router
+  Core --> Services
+~~~
 
-        Schemas["📦 Contratos DTO (schemas/)<br/>Pydantic v2 + Validators + Enums<br/>(69 operações documentadas em OpenAPI)"]
+## Protocolos e portas
 
-        Services["🧠 Camada de Serviços / Regras de Negócio (services/)<br/>AuthService, RiskEngineService, DiagnosticService,<br/>PracticalTaskService, AcademicAssessmentService,<br/>GamificationService, AuditService, ReportService"]
+| Comunicação | Protocolo | Porta / referência |
+|---|---|---|
+| Navegador → Vite (desenvolvimento) | HTTP | 5173 (padrão local do front-end) |
+| Front-end → API | REST sobre HTTP/HTTPS, JSON | API local 8000 |
+| API → PostgreSQL | TCP / protocolo PostgreSQL | 5432 |
+| Swagger UI | HTTP/HTTPS | /docs |
+| OpenAPI JSON | HTTP/HTTPS | /openapi.json |
 
-        Cipher["🔐 Criptografia LGPD (core/encryption.py)<br/>PedagogicalNoteCipher<br/>(AES-256-GCM + Fernet)"]
+As portas devem ser confirmadas na configuração do ambiente antes de um deploy. Em produção, todo tráfego externo deve usar HTTPS; a porta 5432 não deve ser exposta publicamente.
 
-        Repos["💾 Camada de Persistência (repositories/)<br/>20 Repositórios SQLAlchemy 2.0<br/>Consultas transacionais e Views 360°"]
+## Limites de segurança
 
-        Models["🧱 Entidades ORM (models/)<br/>22 módulos mapeando 33 tabelas 3FN"]
-    end
+- O front-end não é uma fronteira confiável: autorização deve ser aplicada no back-end.
+- O access token JWT identifica a sessão; o refresh token é tratado por cookie HttpOnly e fluxo de rotação/revogação.
+- RBAC utiliza os papéis ADMIN, COORDINATOR, TEACHER e STUDENT.
+- O professor deve acessar somente turmas atribuídas; o estudante deve acessar apenas os próprios dados.
+- Segredos e credenciais não devem ser incorporados ao bundle do Vite nem armazenados no Git.
+- Consultas SQL devem utilizar parâmetros/ORM e validar o escopo de acesso.
 
-    PG[("🗄️ PostgreSQL 16 (:5432)")]
+## Observação sobre a stack
 
-    SPA -->|"REST/JSON + Bearer + HttpOnly Cookie"| MW
-    MW --> Routers
-    Routers <-->|"Validação entrada/saída"| Schemas
-    Routers --> Services
-    Services --> Cipher
-    Services --> Repos
-    Repos --> Models
-    Models -->|"SQLAlchemy Engine (TCP 5432)"| PG
-```
-
----
-
-## 5. Protocolos, Portas e Fronteiras de Segurança JWT / LGPD
-
-### 5.1. Fluxo de Fronteira de Autenticação e Sessão
-1. **Login (`POST /api/v1/auth/login`)**: Valida senha contra hash **Bcrypt (`rounds=12`)** em tempo constante (`hmac.compare_digest`). Emite `access_token` JWT HS256 (expiração **15 min**) no JSON e grava `refresh_token` (expiração **7 dias**) em cookie **`HttpOnly`**, `SameSite=lax` (configurável para `strict`), `Secure=true`, persistindo o hash da sessão em `auth_sessions`.
-2. **Autorização nas Rotas Protegidas**:
-   - Toda requisição autenticada trafega com `Authorization: Bearer <access_token>`.
-   - Os guards `CurrentUserDep` e `require_role(...)` validam assinatura, expiração e papel RBAC (`ADMIN`, `COORDINATOR`, `TEACHER`, `STUDENT`) antes de invocar a camada de serviço.
-   - Professores passam por verificação contextual adicional de alocação na turma (`teacher_assignments`), enquanto estudantes são isolados exclusivamente às próprias matrículas e registros.
-3. **Proteção de Dados Sensíveis (LGPD)**:
-   - Observações pedagógicas em `pedagogical_notes` atravessam o componente `PedagogicalNoteCipher` antes de chegar ao repositório, recebendo cifragem em dupla camada (**AES-256-GCM** com nonce aleatório de 96 bits encapsulado em token **Fernet**).
-   - Tentativas não autorizadas de acesso (ex.: aluno consultando `pedagogical_notes`) retornam `403 Forbidden` e disparam registro imutável em `audit_logs`.
-
-### 5.2. Matriz de Comunicação e Portas
-
-| Origem | Destino | Porta / Canal | Criptografia / Autenticação |
-|---|---|---:|---|
-| Navegador do Usuário | Front-end (Vite/Nginx) | `5173` (dev) / `443` (prod) | TLS 1.2+ (HTTPS em produção) |
-| Front-end SPA | API FastAPI (`/api/v1/*`) | `8000` (dev) / `443` (prod) | CORS restrito (`CORS_ORIGINS`), JWT Bearer + Cookie `HttpOnly` |
-| API FastAPI | PostgreSQL 16 | `5432` (rede Docker `nexa_network`) | Credenciais `.env`, pool com `pool_pre_ping`, TLS opcional em produção |
-| Scripts CLI (`npm run db:*`) | PostgreSQL 16 | `5432` / `docker exec` | Credenciais `.env`, dump comprimido + checksum `SHA-256` |
-
----
-
-*Documento elaborado pela Squad de Documentação — Projeto Integrador SENAI.*  
-*Referência: DOC-007 | Epic: EPIC-01 | Sprint S2 | Issue #68*
+As issues DOC-007/DOC-018 citam Fastify/Node em trechos de texto antigos. O código atual em backend/app/main.py, backend/requirements.txt e o README do back-end confirmam FastAPI/Python. Este documento prioriza o estado atual do código.
