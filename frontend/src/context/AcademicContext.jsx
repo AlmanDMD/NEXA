@@ -19,11 +19,6 @@ const AcademicDataContext = createContext(null);
 
 export function AcademicDataProvider({ children }) {
   const [role, setRole] = useState('teacher'); // 'teacher' | 'student'
-  const [teacherProfile, setTeacherProfile] = useState({
-    name: 'Mariana Costa',
-    email: 'mariana.costa@senai-es.org.br',
-  });
-  const [registeredAccounts, setRegisteredAccounts] = useState([]);
   const [activeStudentId, setActiveStudentId] = useState('s-01');
   const [studentsList, setStudentsList] = useState(academicStudents);
   const [classesList, setClassesList] = useState(academicClasses);
@@ -209,47 +204,6 @@ export function AcademicDataProvider({ children }) {
     );
   };
 
-  const registerAccount = ({ name, email, password, accountRole, className = 'Eletrotécnica 2A', registration = '' }) => {
-    const cleanName = name.trim();
-    const cleanEmail = email.trim().toLowerCase();
-    if (accountRole === 'student') {
-      const createdStudent = addStudent({
-        name: cleanName,
-        registration: registration.trim() || `2026.${Math.floor(1000 + Math.random() * 9000)}`,
-        className,
-        average: 8.2,
-        attendance: 95,
-      });
-      setActiveStudentId(createdStudent.id);
-      setRole('student');
-      const account = { name: cleanName, email: cleanEmail, password, role: 'student', studentId: createdStudent.id };
-      setRegisteredAccounts((prev) => [account, ...prev]);
-      return account;
-    } else {
-      setTeacherProfile({ name: cleanName, email: cleanEmail });
-      setRole('teacher');
-      const account = { name: cleanName, email: cleanEmail, password, role: 'teacher' };
-      setRegisteredAccounts((prev) => [account, ...prev]);
-      return account;
-    }
-  };
-
-  const loginWithCredentials = ({ email, accountRole }) => {
-    const cleanEmail = (email || '').trim().toLowerCase();
-    const matched = registeredAccounts.find((acc) => acc.email === cleanEmail);
-    if (matched) {
-      setRole(matched.role);
-      if (matched.role === 'student' && matched.studentId) {
-        setActiveStudentId(matched.studentId);
-      } else if (matched.role === 'teacher') {
-        setTeacherProfile({ name: matched.name, email: matched.email });
-      }
-      return matched.role;
-    }
-    setRole(accountRole);
-    return accountRole;
-  };
-
   const activeStudent = useMemo(
     () => studentsList.find((s) => s.id === activeStudentId) || studentsList[0],
     [studentsList, activeStudentId],
@@ -259,11 +213,6 @@ export function AcademicDataProvider({ children }) {
     () => ({
       role,
       setRole,
-      teacherProfile,
-      setTeacherProfile,
-      registeredAccounts,
-      registerAccount,
-      loginWithCredentials,
       activeStudentId,
       setActiveStudentId,
       activeStudent,
@@ -303,8 +252,6 @@ export function AcademicDataProvider({ children }) {
     }),
     [
       role,
-      teacherProfile,
-      registeredAccounts,
       activeStudentId,
       activeStudent,
       studentsList,

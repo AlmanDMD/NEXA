@@ -1,94 +1,83 @@
-# Front-end — NEXA
+# Front-end — NEXA (Monitoramento Acadêmico SENAI)
 
-O front-end do NEXA é a aplicação web responsável pela apresentação das informações acadêmicas e pela interação dos perfis de estudante, professor e coordenação com os recursos do sistema.
-
-## Tecnologias
-
-| Tecnologia | Aplicação |
-|---|---|
-| React 19 | Componentização e construção da interface. |
-| JavaScript / JSX | Implementação dos componentes e fluxos da aplicação. |
-| Vite 8 | Ferramenta de desenvolvimento e build. |
-| Tailwind CSS 4 | Estilização da interface. |
-| Oxlint | Análise estática do código. |
-
-As dependências e scripts estão definidos em [package.json](./package.json).
-
-## Organização interna
-
-~~~text
-frontend/
-├── public/             # Recursos estáticos
-├── src/
-│   ├── components/     # Componentes reutilizáveis
-│   ├── context/        # Estado compartilhado da aplicação
-│   ├── data/           # Dados de referência e demonstração
-│   ├── hooks/          # Hooks personalizados
-│   ├── lib/            # Bibliotecas e utilitários de interface
-│   ├── pages/          # Páginas e telas
-│   ├── services/       # Clientes e serviços de comunicação
-│   ├── utils/          # Funções auxiliares
-│   ├── App.jsx         # Composição principal e rotas
-│   ├── main.jsx        # Entrada da aplicação
-│   └── index.css       # Estilos globais
-├── e2e/                # Recursos de validação ponta a ponta
-├── scripts/            # Scripts de validação
-├── index.html
-├── package.json
-└── vite.config.js
-~~~
-
-## Áreas funcionais
-
-### Área do professor
-
-- Painel de indicadores e acompanhamento das turmas.
-- Consulta de estudantes e informações acadêmicas.
-- Gestão de turmas e disciplinas.
-- Diário eletrônico, frequência e avaliações.
-- Registro e avaliação de atividades práticas.
-- Alertas, relatórios e acompanhamento de desempenho.
-- Comunicação por avisos e solicitações de apoio.
-
-### Área do estudante
-
-- Painel individual de acompanhamento.
-- Consulta de notas, frequência e progresso.
-- Visualização de tarefas pendentes e concluídas.
-- Autoavaliação de competências práticas.
-- Consulta de conquistas e marcos de aprendizagem.
-- Mural de avisos e solicitação de apoio pedagógico.
-
-## Comunicação com a API
-
-A comunicação HTTP está centralizada em `src/services/api.js`. A URL base é definida pela variável `VITE_API_URL`, com valor de referência no código para o serviço local.
-
-O front-end consome endpoints da API NEXA organizados sob o prefixo versionado `/api/v1`. A especificação dos contratos está disponível em [OpenAPI](../docs/api/openapi.json).
-
-## Configuração de ambiente
-
-| Variável | Finalidade |
-|---|---|
-| `VITE_API_URL` | Endereço base da API utilizada pela interface. |
-
-Variáveis com prefixo `VITE_` são disponibilizadas no código executado pelo navegador. Portanto, não devem conter senhas, tokens privados, chaves criptográficas ou credenciais de serviços.
-
-## Estado e integração
-
-O estado compartilhado da interface está organizado em `src/context/`. A aplicação também contém dados de referência e demonstração em `src/data/`.
-
-A presença de uma tela ou serviço no front-end não implica, isoladamente, persistência no banco ou integração completa com um endpoint. O nível de integração deve ser considerado conforme os serviços e fluxos implementados.
-
-## Qualidade
-
-Os scripts de build, análise estática e validação estão definidos em [package.json](./package.json):
-
-| Script | Finalidade |
-|---|---|
-| `dev` | Ambiente de desenvolvimento Vite. |
-| `build` | Geração dos artefatos de produção. |
-| `preview` | Pré-visualização da build. |
-| `lint` | Análise estática com Oxlint. |
-| `test` / `test:e2e` | Execução do script de validação E2E configurado. |
+Interface web da plataforma **NEXA**, desenvolvida para centralizar o acompanhamento pedagógico, a frequência regimental (**limite mínimo de 75% do SENAI**), as atividades práticas de oficina e a evolução dos estudantes nas visões de **Professor** e **Aluno**.
 
 ---
+
+## Tecnologias Utilizadas
+
+- **React 19** (com JavaScript `.jsx` / `.js` e Context API)
+- **Vite 8** (build e servidor de desenvolvimento rápido)
+- **Tailwind CSS v4** (`@tailwindcss/vite` com tokens visuais institucionais)
+- **Oxlint** (padronização e verificação estática de código)
+
+---
+
+## Estrutura de Pastas (`frontend/src/`)
+
+```text
+frontend/src/
+├── components/
+│   ├── domain/          # Componentes de negócio (Chamada Rápida, Termômetro 75%, Bancadas, Usuários)
+│   ├── feedback/        # Estados visuais (Loading, EmptyState, ErrorState e aviso LGPD)
+│   ├── forms/           # Campos de formulário reutilizáveis e acessíveis
+│   ├── layout/          # Cabeçalho (AppHeader), Menu Lateral (Sidebar) e Acessibilidade
+│   ├── tables/          # Tabela de dados com busca, filtro e paginação (DataTable)
+│   └── ui/              # Botões, Badges de situação/prioridade, Cards de métricas e Modais
+├── context/
+│   └── AcademicContext.jsx  # Estado global da aplicação (Professor/Aluno, turmas, chamada e alertas)
+├── data/
+│   └── academic-data.js     # Dados demonstrativos locais (mocks estruturados para integração com a API)
+├── hooks/               # Hooks utilitários (responsividade mobile/tablet)
+├── lib/                 # Roteador SPA leve (router.jsx) e biblioteca de ícones SVG (icons.jsx)
+├── pages/
+│   ├── auth/            # Login institucional e Configurações / LGPD
+│   ├── academic/        # Gestão de Alunos, Turmas, Disciplinas e Módulos de Oficina
+│   ├── teacher/         # Dashboard do Professor, Diário & Chamada Rápida, Análises, Alertas e Relatórios
+│   └── student/         # Painel do Aluno, Notas & Boletim, Autoavaliação & Conquistas e Pedidos de Ajuda
+├── services/            # Cliente HTTP (api.js) preparado para integração com o Back-end Python/FastAPI
+├── utils/               # Filtros acadêmicos, cálculo de progresso prático, rubricas e acessibilidade
+├── App.jsx              # Casca principal e mapeamento das rotas
+└── main.jsx             # Ponto de entrada da aplicação React
+```
+
+---
+
+## Telas Implementadas (Visões de Professor e Aluno)
+
+### 1. Acesso Institucional
+- **Login (`/`):** Entrada institucional com alternância rápida entre **Visão do Professor** e **Visão do Aluno**.
+
+### 2. Visão do Professor
+- **Dashboard (`/dashboard`):** Indicadores gerais (alunos ativos, média geral, frequência média e casos de atenção), gráfico de evolução mensal e distribuição de notas.
+- **Alunos (`/alunos` e `/alunos/:id`):** Lista com busca, filtros por turma/situação e ficha individual do estudante com gráfico de evolução e linha do tempo de acompanhamento pedagógico.
+- **Turmas (`/turmas`) e Disciplinas (`/disciplinas`):** Saúde acadêmica das turmas, frequência média, matriz curricular e vínculo de professores.
+- **Diário & Oficina Prática (`/oficina`):**
+  - **Chamada Rápida em 1 Clique:** Marcação rápida (`P` Presente, `F` Falta, `J` Justificada), botão *"Marcar todos presentes"* e alerta visual de frequência abaixo de **75%**.
+  - **Módulos e Registro de Bancada:** Acompanhamento de atividades práticas de laboratório, normas de segurança (`NR-10` / `NR-12`) e check rápido de conclusão por aluno.
+- **Desempenho (`/desempenho`) e Frequência (`/frequencia`):** Gráficos comparativos mensais e identificação preventiva de estudantes em risco.
+- **Central de Alertas (`/alertas`):** Sinais acadêmicos filtrados por prioridade (`Alta`, `Média`, `Baixa`) com registro de acompanhamento docente.
+- **Mural & Pedidos de Ajuda (`/comunicacao`):** Fila de resposta às dúvidas enviadas pelos alunos nas bancadas e publicação de avisos para as turmas.
+- **Relatórios (`/relatorios`) e Configurações (`/configuracoes`):** Exportação de relatórios pedagógicos, gestão de usuários/acessos, parâmetros regimentais e conformidade com a **LGPD**.
+
+### 3. Visão do Aluno
+- **Meu Desempenho (`/aluno/painel`):** Média geral, frequência acumulada, práticas concluídas, evolução nas avaliações e últimos feedbacks dos professores.
+- **Notas & Boletim (`/aluno/notas`):** Termômetro regimental de presença (mínimo 75%), notas por etapa (`AV1`, `AV2`, `Oficina Prática`, `Média Final`) e emissão do boletim individual.
+- **Autoavaliação & Conquistas (`/aluno/autoavaliacao`):** Autoavaliação de competências técnicas/socioemocionais (escala 1 a 5 comparada à nota docente) e galeria de insígnias (gamificação).
+- **Mural & Pedir Ajuda (`/aluno/ajuda`):** Canal direto para solicitar ajuda ao professor informando disciplina, bancada e prioridade, além do mural de avisos da turma.
+
+---
+
+## Como Executar Localmente
+
+No terminal, dentro da pasta `frontend/`:
+
+```bash
+# 1. Instalar as dependências
+npm install
+
+# 2. Iniciar o servidor de desenvolvimento
+npm run dev
+```
+
+A aplicação ficará disponível em `http://localhost:5173`.

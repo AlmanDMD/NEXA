@@ -10,8 +10,6 @@ jobs:
   sync-projects:
     name: Sincronizar Item nos Projetos Setoriais e no Projeto Geral
     runs-on: ubuntu-latest
-    env:
-      PROJECT_AUTOMATION_TOKEN: ${{ secrets.PROJECT_AUTOMATION_TOKEN }}
     steps:
       - name: Checkout do repositório
         uses: actions/checkout@v4
@@ -24,6 +22,7 @@ jobs:
       - name: Sincronizar Issue/PR com os 5 GitHub Projects
         if: env.PROJECT_AUTOMATION_TOKEN != ''
         env:
+          PROJECT_AUTOMATION_TOKEN: ${{ secrets.PROJECT_AUTOMATION_TOKEN }}
           GITHUB_OWNER: ${{ github.repository_owner }}
           ITEM_NODE_ID: ${{ github.event.issue.node_id || github.event.pull_request.node_id }}
           ITEM_TITLE: ${{ github.event.issue.title || github.event.pull_request.title }}
