@@ -197,7 +197,7 @@ A tabela registra o estado atual da issue no GitHub em **30/11/2026**. "Fechada"
 | DOC-014 | [#165](https://github.com/AlmanDMD/NEXA/issues/165) | Fechada | Elaborar Manual de Usabilidade do Professor e Diário Eletrônico |
 | DOC-015 | [#166](https://github.com/AlmanDMD/NEXA/issues/166) | Fechada | Elaborar Manual de Usabilidade do Aluno (Portal e Autoavaliação) |
 | DOC-016 | [#167](https://github.com/AlmanDMD/NEXA/issues/167) | Aberta | Elaborar Plano Estratégico de Testes e Relatório de Qualidade |
-| DOC-017 | [#168](https://github.com/AlmanDMD/NEXA/issues/168) | Aberta | Elaborar Relatório de Conformidade LGPD, Segurança e Plano de Backup |
+| DOC-017 | [#168](https://github.com/AlmanDMD/NEXA/issues/168) | Fechada | Elaborar Relatório de Conformidade LGPD, Segurança e Plano de Backup |
 | DOC-018 | [#169](https://github.com/AlmanDMD/NEXA/issues/169) | Fechada | Documentar Registro de Decisões de Arquitetura (ADRs) e Guia de Deploy |
 | DOC-019 | [#170](https://github.com/AlmanDMD/NEXA/issues/170) | Aberta | Preparar Slides, Roteiro de Demonstração e Pitch da Banca Final SENAI |
 | DOC-020 | [#171](https://github.com/AlmanDMD/NEXA/issues/171) | Aberta | Redigir Relatório Final Consolidado do Projeto de Conclusão de Semestre |
@@ -252,9 +252,9 @@ A tabela registra o estado atual da issue no GitHub em **30/11/2026**. "Fechada"
 | FE-049 | [#160](https://github.com/AlmanDMD/NEXA/issues/160) | Fechada | Implementar Tratamento de Acessibilidade (Atalhos de Teclado e Leitor de Tela) |
 | FE-050 | [#161](https://github.com/AlmanDMD/NEXA/issues/161) | Fechada | Implementar Suíte de Testes End-to-End (E2E) dos Fluxos Críticos com Playwright |
 
-**Resumo por squad:** Front-end 50 fechadas / 0 abertas; Back-end 50 fechadas / 0 abertas; Banco de Dados 30 fechadas / 20 abertas; Documentação 14 fechadas / 6 abertas. Total: 144 fechadas e 26 abertas.
+**Resumo por squad:** Front-end 50 fechadas / 0 abertas; Back-end 50 fechadas / 0 abertas; Banco de Dados 30 fechadas / 20 abertas; Documentação 15 fechadas / 5 abertas. Total: 145 fechadas e 25 abertas.
 
-As issues abertas do Banco de Dados pertencem à squad responsável pela camada de persistência. As issues abertas de Documentação são listadas no quadro de pendências deste relatório.
+As issues abertas do Banco de Dados pertencem à squad responsável pela camada de persistência. As cinco issues abertas de Documentação ainda dependem de validação externa ou evidências de execução, conforme indicado no quadro de pendências.
 ## 7. Qualidade e resultados
 
 Os comandos de verificação documentados estão em [Plano estratégico de testes](../qualidade/plano-e-relatorio-testes.md). Até que as execuções sejam registradas com data, commit, ambiente, responsável e logs, não há base para declarar aprovação integral dos testes.
