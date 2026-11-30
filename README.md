@@ -127,7 +127,13 @@ O acompanhamento do trabalho está organizado em cinco GitHub Projects: quatro q
 | NEXA – Documentação | Documentação funcional e técnica. |
 | NEXA – Geral | Visão consolidada das áreas do projeto. |
 
-[Consultar os GitHub Projects da organização](https://github.com/orgs/AlmanDMD/projects).
+**Acessar os quadros:**
+
+- [GitHub Project #18](https://github.com/orgs/AlmanDMD/projects/18)
+- [GitHub Project #19](https://github.com/orgs/AlmanDMD/projects/19)
+- [GitHub Project #15](https://github.com/orgs/AlmanDMD/projects/15)
+- [GitHub Project #16](https://github.com/orgs/AlmanDMD/projects/16)
+- [GitHub Project #17](https://github.com/orgs/AlmanDMD/projects/17)
 
 ### Fluxo de branches
 
@@ -169,5 +175,3 @@ As variáveis de ambiente são separadas por camada. Os arquivos de referência 
 | `GITHUB_TOKEN` | Automação | Autorização de operações automatizadas no GitHub. |
 
 Segredos devem ser exclusivos por ambiente, mantidos fora do controle de versão e rotacionados quando houver suspeita ou confirmação de exposição. Valores de exemplo não devem ser utilizados em produção. Variáveis com prefixo `VITE_` são incorporadas ao bundle público e não devem conter credenciais privadas.
-
----
