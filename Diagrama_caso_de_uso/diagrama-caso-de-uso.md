@@ -156,3 +156,66 @@ flowchart LR
 | `UC-13` — Visualizar Galeria de Insígnias e Conquistas | ✅ | ✅ |
 | `UC-14` — Enviar Solicitação de Ajuda Técnica na Bancada | ❌ | ✅ |
 | `UC-15` — Responder Pedidos de Ajuda e Publicar Avisos no Mural | ✅ | ❌ *(Leitura do mural e respostas)* |
+
+
+## 7. Diagrama consolidado de casos de uso (DOC-005)
+
+A representação abaixo explicita a fronteira do sistema e os quatro papéis principais. As permissões concretas permanecem sujeitas às regras de autorização implementadas na API.
+
+~~~mermaid
+flowchart LR
+    subgraph NEXA["Sistema NEXA"]
+      UC1([Autenticar e encerrar sessão])
+      UC2([Consultar cursos e turmas])
+      UC3([Gerenciar cursos, turmas e matrículas])
+      UC4([Registrar aula e chamada])
+      UC5([Lançar notas e avaliar atividades práticas])
+      UC6([Consultar dashboard e alertas])
+      UC7([Consultar próprio desempenho])
+      UC8([Realizar autoavaliação])
+      UC9([Solicitar apoio pedagógico])
+      UC10([Publicar avisos])
+      UC11([Consultar auditoria e relatórios])
+    end
+    Admin[ADMIN] --> UC1
+    Admin --> UC3
+    Admin --> UC11
+    Coord[COORDINATOR] --> UC1
+    Coord --> UC2
+    Coord --> UC3
+    Coord --> UC6
+    Coord --> UC10
+    Teacher[TEACHER] --> UC1
+    Teacher --> UC2
+    Teacher --> UC4
+    Teacher --> UC5
+    Teacher --> UC6
+    Teacher --> UC10
+    Student[STUDENT] --> UC1
+    Student --> UC7
+    Student --> UC8
+    Student --> UC9
+~~~
+
+## 8. Matriz de rastreabilidade — ator x caso de uso
+
+| Caso de uso | ADMIN | COORDINATOR | TEACHER | STUDENT |
+|---|---:|---:|---:|---:|
+| Autenticar / encerrar sessão | ✓ | ✓ | ✓ | ✓ |
+| Consultar cursos e turmas | ✓ | ✓ | ✓ (atribuídas) | Conforme portal |
+| Gerenciar cursos, turmas e matrículas | ✓ | ✓ | — | — |
+| Registrar aula e chamada | — | Consulta | ✓ (atribuídas) | — |
+| Lançar notas / avaliar prática | — | Consulta | ✓ (atribuídas) | — |
+| Consultar dashboard e alertas | Gestão | ✓ | ✓ (turmas atribuídas) | — |
+| Consultar próprio desempenho | Suporte | Suporte | — | ✓ |
+| Realizar autoavaliação | — | — | — | ✓ |
+| Solicitar apoio pedagógico | — | Atendimento autorizado | Atendimento autorizado | ✓ |
+| Publicar avisos | Gestão | ✓ | Conforme turma | — |
+| Consultar auditoria e relatórios | ✓ | Conforme autorização | — | — |
+
+## 9. Regras de modelagem e validação
+
+- O limite do sistema é a plataforma NEXA; autenticação e autorização são verificadas no back-end.
+- Os papéis não herdam automaticamente privilégios uns dos outros. A tabela é uma matriz funcional resumida, não uma implementação de herança UML.
+- O escopo de professor depende de turma/disciplina atribuída; o estudante consulta apenas seus próprios dados.
+- Os casos de uso devem ser revisados sempre que rotas, papéis ou módulos forem alterados.
