@@ -3,11 +3,6 @@
 .env.local
 .env.*.local
 *.env
-!.env.example
-
-# Database backups & local volumes
-backups/
-pgdata/
 
 # Node & package managers
 node_modules/

@@ -90,21 +90,21 @@ const studentNavGroups = [
 
 function Sidebar({ open, onClose, collapsed, onCollapse }) {
   const [location, setLocation] = useLocation();
-  const { role, setRole, activeStudent, teacherProfile, alerts, helpRequests } = useAcademicQueries();
+  const { role, setRole, activeStudent, alerts, helpRequests } = useAcademicQueries();
 
   const navGroups = role === 'student' ? studentNavGroups : teacherNavGroups;
   const openAlertsCount = (alerts?.data || []).filter((a) => !a.followed).length;
   const pendingHelpCount = (helpRequests || []).filter((h) => h.status === 'Pendente').length;
 
-  const teacherName = teacherProfile?.name || 'Mariana Costa';
-  const userInitials = (role === 'student' ? activeStudent.name : teacherName)
-    .split(' ')
-    .filter(Boolean)
-    .map((n) => n[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
-  const userName = role === 'student' ? activeStudent.name : teacherName;
+  const userInitials =
+    role === 'student'
+      ? activeStudent.name
+          .split(' ')
+          .map((n) => n[0])
+          .slice(0, 2)
+          .join('')
+      : 'MC';
+  const userName = role === 'student' ? activeStudent.name : 'Mariana Costa';
   const userSubtitle =
     role === 'student' ? `Aluno · ${activeStudent.className}` : 'Professor · SENAI';
 
@@ -269,7 +269,7 @@ function AppShell() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [location, setLocation] = useLocation();
-  const { role, setRole, activeStudent, teacherProfile } = useAcademicQueries();
+  const { role, setRole, activeStudent } = useAcademicQueries();
 
   const allNavItems = [...teacherNavGroups, ...studentNavGroups].flatMap((group) => group.items);
   const current = allNavItems.find(
@@ -286,15 +286,15 @@ function AppShell() {
     }
   };
 
-  const teacherName = teacherProfile?.name || 'Mariana Costa';
-  const userInitials = (role === 'student' ? activeStudent.name : teacherName)
-    .split(' ')
-    .filter(Boolean)
-    .map((n) => n[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
-  const userName = role === 'student' ? activeStudent.name : teacherName;
+  const userInitials =
+    role === 'student'
+      ? activeStudent.name
+          .split(' ')
+          .map((n) => n[0])
+          .slice(0, 2)
+          .join('')
+      : 'MC';
+  const userName = role === 'student' ? activeStudent.name : 'Mariana Costa';
   const userRoleLabel = role === 'student' ? 'Aluno SENAI' : 'Professor SENAI';
 
   return (
