@@ -1,105 +1,94 @@
 # Front-end — NEXA
 
-O front-end é a interface web do NEXA. Apresenta as áreas de acompanhamento acadêmico para professores e estudantes, reunindo informações sobre turmas, frequência, avaliações, atividades práticas e evolução dos alunos.
+O front-end do NEXA é a aplicação web responsável pela apresentação das informações acadêmicas e pela interação dos perfis de estudante, professor e coordenação com os recursos do sistema.
 
-## Tecnologias utilizadas
+## Tecnologias
 
-- **React 19** — construção da interface por componentes.
-- **JavaScript (JSX)** — linguagem utilizada no código.
-- **Vite 8** — servidor de desenvolvimento e ferramenta de build.
-- **Tailwind CSS 4** — estilização.
-- **Oxlint** — análise estática e padronização.
+| Tecnologia | Aplicação |
+|---|---|
+| React 19 | Componentização e construção da interface. |
+| JavaScript / JSX | Implementação dos componentes e fluxos da aplicação. |
+| Vite 8 | Ferramenta de desenvolvimento e build. |
+| Tailwind CSS 4 | Estilização da interface. |
+| Oxlint | Análise estática do código. |
 
-## Estrutura de pastas
+As dependências e scripts estão definidos em [package.json](./package.json).
+
+## Organização interna
 
 ~~~text
 frontend/
-├── public/             # Arquivos estáticos
+├── public/             # Recursos estáticos
 ├── src/
 │   ├── components/     # Componentes reutilizáveis
-│   ├── context/        # Contexto e estado compartilhado
-│   ├── data/           # Dados demonstrativos
-│   ├── hooks/          # Hooks auxiliares
-│   ├── lib/            # Roteamento, ícones e utilitários
-│   ├── pages/          # Páginas e telas do sistema
-│   ├── services/       # Comunicação com serviços e API
+│   ├── context/        # Estado compartilhado da aplicação
+│   ├── data/           # Dados de referência e demonstração
+│   ├── hooks/          # Hooks personalizados
+│   ├── lib/            # Bibliotecas e utilitários de interface
+│   ├── pages/          # Páginas e telas
+│   ├── services/       # Clientes e serviços de comunicação
 │   ├── utils/          # Funções auxiliares
-│   ├── App.jsx         # Componente principal e rotas
-│   ├── main.jsx        # Ponto de entrada
+│   ├── App.jsx         # Composição principal e rotas
+│   ├── main.jsx        # Entrada da aplicação
 │   └── index.css       # Estilos globais
-├── e2e/                # Arquivos de apoio a testes E2E
+├── e2e/                # Recursos de validação ponta a ponta
 ├── scripts/            # Scripts de validação
 ├── index.html
 ├── package.json
 └── vite.config.js
 ~~~
 
-## Áreas da aplicação
+## Áreas funcionais
 
-### Visão do professor
+### Área do professor
 
-- Dashboard com indicadores gerais da turma.
-- Consulta e acompanhamento de estudantes.
+- Painel de indicadores e acompanhamento das turmas.
+- Consulta de estudantes e informações acadêmicas.
 - Gestão de turmas e disciplinas.
-- Diário de classe e chamada rápida.
-- Acompanhamento de atividades práticas de oficina.
-- Análise de desempenho e frequência.
-- Alertas acadêmicos.
-- Mural, pedidos de ajuda e relatórios.
-- Configurações e opções relacionadas à privacidade.
+- Diário eletrônico, frequência e avaliações.
+- Registro e avaliação de atividades práticas.
+- Alertas, relatórios e acompanhamento de desempenho.
+- Comunicação por avisos e solicitações de apoio.
 
-### Portal do aluno
+### Área do estudante
 
-- Painel de desempenho individual.
-- Consulta de notas e boletim.
-- Acompanhamento de frequência.
-- Autoavaliação de competências.
-- Visualização de conquistas.
-- Mural de avisos e solicitação de ajuda.
+- Painel individual de acompanhamento.
+- Consulta de notas, frequência e progresso.
+- Visualização de tarefas pendentes e concluídas.
+- Autoavaliação de competências práticas.
+- Consulta de conquistas e marcos de aprendizagem.
+- Mural de avisos e solicitação de apoio pedagógico.
 
-## Executar localmente
+## Comunicação com a API
 
-Na pasta frontend:
+A comunicação HTTP está centralizada em `src/services/api.js`. A URL base é definida pela variável `VITE_API_URL`, com valor de referência no código para o serviço local.
 
-~~~bash
-npm install
-npm run dev
-~~~
+O front-end consome endpoints da API NEXA organizados sob o prefixo versionado `/api/v1`. A especificação dos contratos está disponível em [OpenAPI](../docs/api/openapi.json).
 
-A aplicação será disponibilizada, por padrão, em [http://localhost:5173](http://localhost:5173).
+## Configuração de ambiente
 
-## Configuração da API
-
-O cliente HTTP está em src/services/api.js. O endereço base pode ser definido pela variável VITE_API_URL.
-
-Crie um arquivo .env na pasta frontend:
-
-~~~env
-VITE_API_URL=http://127.0.0.1:8000
-~~~
-
-Se a variável não estiver definida, o cliente utiliza http://127.0.0.1:8000 como endereço padrão.
-
-A API está na pasta [backend](../backend/README.md). Consulte seu README para iniciar o servidor e acessar a documentação Swagger.
-
-## Scripts disponíveis
-
-Execute os comandos dentro de frontend/:
-
-| Comando | Finalidade |
+| Variável | Finalidade |
 |---|---|
-| npm install | Instala as dependências. |
-| npm run dev | Inicia o servidor de desenvolvimento. |
-| npm run build | Gera os arquivos para produção. |
-| npm run preview | Pré-visualiza a build. |
-| npm run lint | Executa o Oxlint. |
-| npm run test | Executa o script de validação configurado. |
-| npm run test:e2e | Executa o script de validação E2E configurado. |
+| `VITE_API_URL` | Endereço base da API utilizada pela interface. |
 
-## Integração e dados demonstrativos
+Variáveis com prefixo `VITE_` são disponibilizadas no código executado pelo navegador. Portanto, não devem conter senhas, tokens privados, chaves criptográficas ou credenciais de serviços.
 
-O projeto possui um cliente HTTP em src/services/api.js e serviços específicos para algumas áreas. Parte da interface utiliza dados demonstrativos e estado mantido no contexto React (src/context/AcademicContext.jsx).
+## Estado e integração
 
-Por isso, nem toda interação visual representa necessariamente uma operação persistida no banco de dados. A integração entre telas e endpoints deve ser conferida conforme cada funcionalidade implementada.
+O estado compartilhado da interface está organizado em `src/context/`. A aplicação também contém dados de referência e demonstração em `src/data/`.
+
+A presença de uma tela ou serviço no front-end não implica, isoladamente, persistência no banco ou integração completa com um endpoint. O nível de integração deve ser considerado conforme os serviços e fluxos implementados.
+
+## Qualidade
+
+Os scripts de build, análise estática e validação estão definidos em [package.json](./package.json):
+
+| Script | Finalidade |
+|---|---|
+| `dev` | Ambiente de desenvolvimento Vite. |
+| `build` | Geração dos artefatos de produção. |
+| `preview` | Pré-visualização da build. |
+| `lint` | Análise estática com Oxlint. |
+| `test` / `test:e2e` | Execução do script de validação E2E configurado. |
 
 ---
