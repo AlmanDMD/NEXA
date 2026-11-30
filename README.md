@@ -42,6 +42,47 @@ flowchart TD
 | Back-end | Python 3.12+, FastAPI, Pydantic 2 e SQLAlchemy 2. API, validação, autenticação e regras de negócio. |
 | Banco de dados | PostgreSQL 16, SQL, migrations versionadas e schema Prisma. Persistência e integridade dos dados. |
 
+## Início rápido
+
+Pré-requisitos: Git, Node.js 20+, Python 3.12+ e Docker.
+
+1. Clone o repositório e entre na pasta:
+   ```bash
+   git clone https://github.com/AlmanDMD/NEXA.git
+   cd NEXA
+   ```
+2. Copie os exemplos de ambiente:
+   ```bash
+   cp .env.example .env
+   cp backend/.env.example backend/.env
+   cp frontend/.env.example frontend/.env
+   ```
+   No Windows PowerShell, use `Copy-Item` no lugar de `cp`.
+3. Suba o PostgreSQL e prepare o schema:
+   ```bash
+   npm run db:up
+   npm run db:generate
+   npm run db:migrate
+   npm run db:seed
+   npm run db:check
+   ```
+4. Em um terminal, inicie a API:
+   ```bash
+   cd backend
+   python -m venv .venv
+   # Ative o ambiente virtual e instale as dependências
+   pip install -r requirements.txt
+   uvicorn app.main:app --reload
+   ```
+5. Em outro terminal, inicie a interface:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
+A API disponibiliza Swagger em `/docs` e ReDoc em `/redoc`. Para comandos completos, solução de problemas e validações, consulte o [guia de instalação](./docs/infra/setup-local.md). Não utilize valores de exemplo em produção.
+
 ## Estrutura do repositório
 
 ~~~text
@@ -62,8 +103,16 @@ NEXA/
 - [Front-end](./frontend/README.md)
 - [Banco de Dados](./BancoNexa/README.md)
 - [Visão do produto](./docs/academico/visao-produto.md)
-- [Documentação da API](./docs/api/)
-- [Infraestrutura e ambiente](./docs/infra/)
+- [Documentação da API](./docs/api/especificacao-api-openapi.md) · [OpenAPI JSON](./docs/api/openapi.json)
+- [Guia de instalação local](./docs/infra/setup-local.md)
+- [Variáveis de ambiente](./docs/infra/guia-variaveis-ambiente.md)
+- [Manual do professor](./docs/manuais/manual-professor.md)
+- [Manual do aluno](./docs/manuais/manual-aluno.md)
+- [Plano de testes e qualidade](./docs/qualidade/plano-e-relatorio-testes.md)
+- [Segurança, LGPD e backup](./docs/governanca/seguranca-lgpd-backup.md)
+- [ADRs e deploy](./docs/arquitetura/adrs-e-deploy.md)
+- [Roteiro da banca](./docs/apresentacao/roteiro-banca-final.md)
+- [Relatório final](./docs/academico/relatorio-final-nexa.md)
 - [Documentação do banco](./docs/banco/)
 
 ## Gestão do desenvolvimento
@@ -106,7 +155,7 @@ Tipos utilizados incluem `feat`, `fix`, `docs`, `refactor`, `test` e `chore`.
 
 ## Configuração e segurança
 
-As variáveis de ambiente são separadas por camada. Os arquivos de referência são `.env.example` na raiz e `backend/.env.example`.
+As variáveis de ambiente são separadas por camada. Os arquivos de referência são `.env.example` na raiz, `backend/.env.example` para a API e `frontend/.env.example` para o Vite. Consulte o [guia completo](./docs/infra/guia-variaveis-ambiente.md).
 
 | Variável | Camada | Finalidade |
 |---|---|---|
@@ -114,7 +163,7 @@ As variáveis de ambiente são separadas por camada. Os arquivos de referência 
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT` | Banco | Parâmetros da instância PostgreSQL. |
 | `JWT_ACCESS_SECRET` | Back-end | Assinatura dos tokens de acesso. |
 | `JWT_REFRESH_SECRET` | Back-end | Assinatura dos tokens de renovação. |
-| `COOKIE_SECRET` | Back-end | Segredo associado à proteção de cookies. |
+| `COOKIE_SECRET` | Raiz / automação | Exemplo legado; não é consumido pela classe Settings atual da API. |
 | `CORS_ORIGIN` / `CORS_ORIGINS` | Back-end | Origens autorizadas para comunicação com a API. |
 | `VITE_API_URL` | Front-end | URL base da API consumida pela interface. |
 | `GITHUB_TOKEN` | Automação | Autorização de operações automatizadas no GitHub. |
