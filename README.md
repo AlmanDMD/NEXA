@@ -42,46 +42,9 @@ flowchart TD
 | Back-end | Python 3.12+, FastAPI, Pydantic 2 e SQLAlchemy 2. API, validação, autenticação e regras de negócio. |
 | Banco de dados | PostgreSQL 16, SQL, migrations versionadas e schema Prisma. Persistência e integridade dos dados. |
 
-## Início rápido
+## Execução do projeto
 
-Pré-requisitos: Git, Node.js 20+, Python 3.12+ e Docker.
-
-1. Clone o repositório e entre na pasta:
-   ```bash
-   git clone https://github.com/AlmanDMD/NEXA.git
-   cd NEXA
-   ```
-2. Copie os exemplos de ambiente:
-   ```bash
-   cp .env.example .env
-   cp backend/.env.example backend/.env
-   cp frontend/.env.example frontend/.env
-   ```
-   No Windows PowerShell, use `Copy-Item` no lugar de `cp`.
-3. Suba o PostgreSQL e prepare o schema:
-   ```bash
-   npm run db:up
-   npm run db:generate
-   npm run db:migrate
-   npm run db:seed
-   npm run db:check
-   ```
-4. Em um terminal, inicie a API:
-   ```bash
-   cd backend
-   python -m venv .venv
-   # Ative o ambiente virtual e instale as dependências
-   pip install -r requirements.txt
-   uvicorn app.main:app --reload
-   ```
-5. Em outro terminal, inicie a interface:
-   ```bash
-   cd frontend
-   npm install
-   npm run dev
-   ```
-
-A API disponibiliza Swagger em `/docs` e ReDoc em `/redoc`. Para comandos completos, solução de problemas e validações, consulte o [guia de instalação](./docs/infra/setup-local.md). Não utilize valores de exemplo em produção.
+As instruções de instalação, configuração do ambiente e execução local estão disponíveis no [guia de instalação](./docs/infra/setup-local.md).
 
 ## Estrutura do repositório
 
