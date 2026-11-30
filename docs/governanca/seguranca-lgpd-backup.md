@@ -21,6 +21,19 @@ Dados de estudantes, frequência, desempenho, autoavaliação, pedidos de ajuda 
 | Retenção | DB-049 | O projeto contém política técnica de retenção e anonimização; o prazo precisa de aprovação institucional/jurídica. |
 | Backup | DB-048 | Scripts com dump, checksum SHA-256 e rotação de backups. |
 
+### Rastreabilidade com requisitos não funcionais
+
+| Requisito | Controle documentado / artefato | Evidência necessária para aceite |
+|---|---|---|
+| RNF-04 — Hash de senha | Bcrypt e parâmetro `BCRYPT_ROUNDS` em `backend/app/core/config.py`. | Inspeção da persistência e teste que confirme ausência de senha em texto puro. |
+| RNF-05 — Autenticação e autorização no servidor | JWT, dependências FastAPI e RBAC por papel. | Testes 401/403 e revisão das rotas protegidas. |
+| RNF-06 — Refresh protegido | Cookie HttpOnly com Secure/SameSite configuráveis e rotação/revogação descritas no fluxo de autenticação. | Testar rotação, logout e tentativa de reutilização do token antigo. |
+| RNF-07 — Segredos por ambiente | `.env.example` por camada e guia de variáveis. | Verificar que nenhum segredo real está versionado e que produção usa secret manager. |
+| RNF-08 — HTTPS e CORS restrito | Guia de deploy e configuração `CORS_ORIGINS`. | Testar HTTPS e rejeição de origem não autorizada em homologação. |
+| RNF-09 — Isolamento de dados / IDOR | Escopo por papel e por turma/estudante. | Testes cruzados com duas contas STUDENT e contas docentes de turmas distintas. |
+| RNF-10 — Pedidos e notas restritos | Rotas de pedidos de ajuda, observações pedagógicas, RBAC e auditoria. | Testar leitura por perfil não autorizado e revisar trilha de auditoria. |
+| RNF-11 — Finalidade, retenção e descarte | DB-049, política de anonimização e checklist institucional deste documento. | Aprovação de bases legais, prazos e procedimento pelo responsável institucional. |
+
 ## 3. Acesso e confidencialidade
 
 - ADMIN: administração e governança, com auditoria de ações sensíveis.
