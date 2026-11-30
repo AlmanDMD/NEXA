@@ -1,153 +1,102 @@
 # Back-end — NEXA
 
-API responsável por disponibilizar os serviços e regras de negócio do NEXA. Concentra operações de autenticação, gestão acadêmica, diário de classe, atividades práticas, acompanhamento de desempenho e comunicação.
+O back-end do NEXA disponibiliza a API responsável pela autenticação, validação de dados, regras de negócio e operações de persistência. Atende aos fluxos de gestão acadêmica, diário eletrônico, atividades práticas, acompanhamento de desempenho e comunicação.
 
 ## Tecnologias
 
-- **Python 3.12+**
-- **FastAPI** — criação dos endpoints REST.
-- **Uvicorn** — servidor ASGI.
-- **Pydantic 2** — validação e serialização de dados.
-- **SQLAlchemy 2** — mapeamento e acesso ao banco de dados.
-- **PyJWT e Bcrypt** — tokens e hash de senhas.
-- **Cryptography** — recursos criptográficos.
-- **Loguru e ORJSON** — logging e respostas JSON.
-- **Pytest e HTTPX** — testes automatizados.
+| Tecnologia | Aplicação |
+|---|---|
+| Python 3.12+ | Linguagem da aplicação. |
+| FastAPI | Construção da API REST. |
+| Uvicorn | Servidor ASGI. |
+| Pydantic 2 | Validação e serialização de dados. |
+| SQLAlchemy 2 | Mapeamento objeto-relacional e persistência. |
+| PyJWT | Emissão e validação de tokens JWT. |
+| Bcrypt | Hash de senhas. |
+| Cryptography | Recursos criptográficos. |
+| Loguru e ORJSON | Logging e serialização JSON. |
+| Pytest e HTTPX | Testes automatizados e cliente HTTP. |
 
-As dependências estão em [requirements.txt](./requirements.txt).
+As dependências estão declaradas em [requirements.txt](./requirements.txt).
 
-## Estrutura de pastas
+## Organização interna
 
 ~~~text
 backend/
 ├── app/
-│   ├── core/           # Configurações, banco, segurança e exceções
-│   ├── middlewares/    # Middlewares da aplicação
-│   ├── models/         # Modelos SQLAlchemy
-│   ├── repositories/   # Operações de persistência
-│   ├── routers/        # Rotas e endpoints
-│   ├── schemas/        # Schemas e validações Pydantic
-│   ├── services/       # Regras de negócio
-│   └── main.py         # Aplicação FastAPI
-├── tests/              # Testes unitários e de integração
-├── .env.example        # Exemplo de variáveis de ambiente
-├── pytest.ini          # Configuração do Pytest
-└── requirements.txt    # Dependências Python
+│   ├── core/           # Configuração, conexão com banco e segurança
+│   ├── middlewares/    # Middlewares HTTP
+│   ├── models/         # Modelos de persistência
+│   ├── repositories/   # Acesso e operações de dados
+│   ├── routers/        # Endpoints e agrupamento de rotas
+│   ├── schemas/        # Contratos e validações Pydantic
+│   ├── services/       # Regras e operações de negócio
+│   └── main.py         # Inicialização e configuração da API
+├── tests/              # Testes automatizados
+├── .env.example        # Referência de configuração
+├── pytest.ini          # Configuração dos testes
+└── requirements.txt    # Dependências
 ~~~
 
-## Principais módulos
+## Domínios funcionais
 
-- **Autenticação:** cadastro, login, renovação e encerramento de sessão.
-- **Gestão acadêmica:** cursos, turmas, disciplinas, módulos, competências, matrículas e vínculos docentes.
-- **Diário de classe:** registro de aulas, frequência e avaliações.
-- **Atividades práticas:** tarefas, entregas e avaliações por critérios.
-- **Acompanhamento:** dashboards, indicadores, alertas e relatórios.
-- **Autoavaliação e diagnóstico:** formulários e comparação entre autoavaliação e avaliação docente.
-- **Comunicação:** avisos, pedidos de ajuda e observações pedagógicas.
-- **Governança:** logs de auditoria e recursos de segurança.
+- **Autenticação e autorização:** cadastro, login, renovação e encerramento de sessão, identidade do usuário e controle de acesso por papéis.
+- **Gestão acadêmica:** cursos, turmas, disciplinas, módulos de aprendizagem, competências, matrículas e atribuições docentes.
+- **Diário eletrônico:** aulas, registros de frequência e avaliações.
+- **Atividades práticas:** tarefas, critérios, submissões e avaliações.
+- **Desempenho e diagnóstico:** indicadores, alertas acadêmicos, autoavaliações e diagnósticos explicáveis.
+- **Comunicação:** avisos, solicitações de apoio, mensagens e observações pedagógicas.
+- **Governança:** auditoria e proteção de informações acadêmicas.
 
-## Executar localmente
+## Autenticação e controle de acesso
 
-Entre na pasta backend:
+A API adota autenticação baseada em JWT e controle de acesso baseado em papéis (RBAC).
 
-~~~bash
-cd backend
-python -m venv .venv
-~~~
+| Papel | Escopo funcional |
+|---|---|
+| `ADMIN` | Administração e governança do sistema. |
+| `COORDINATOR` | Gestão acadêmica, acompanhamento e relatórios. |
+| `TEACHER` | Diário eletrônico, atividades e acompanhamento das turmas atribuídas. |
+| `STUDENT` | Consulta de desempenho, atividades, autoavaliação e solicitações de apoio. |
 
-Ative o ambiente virtual:
+O fluxo de sessão utiliza token de acesso e refresh token em cookie HttpOnly. As senhas são armazenadas com hash Bcrypt.
 
-~~~powershell
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-~~~
+## API
 
-~~~bash
-# Linux ou macOS
-source .venv/bin/activate
-~~~
+A API utiliza rotas versionadas sob o prefixo `/api/v1`. A especificação OpenAPI documenta contratos, parâmetros, respostas e mecanismos de autenticação.
 
-Instale as dependências:
+- [Especificação OpenAPI do projeto](../docs/api/openapi.json)
+- [Documentação interativa Swagger](http://localhost:8000/docs) — disponível quando a API está em execução.
+- [Documentação ReDoc](http://localhost:8000/redoc) — disponível quando a API está em execução.
 
-~~~bash
-pip install -r requirements.txt
-~~~
+## Persistência
 
-Crie o arquivo .env a partir do exemplo:
+A camada de acesso a dados utiliza SQLAlchemy e a variável `DATABASE_URL`. O arquivo [.env.example](./.env.example) define SQLite como configuração local de referência. A estrutura relacional principal do projeto é documentada para PostgreSQL 16, com schema Prisma e migrations SQL.
 
-~~~powershell
-# Windows PowerShell
-Copy-Item .env.example .env
-~~~
+A conexão efetiva depende da configuração do ambiente e do driver compatível com a URL utilizada.
 
-~~~bash
-# Linux ou macOS
-cp .env.example .env
-~~~
+Consulte a [documentação do Banco de Dados](../BancoNexa/README.md).
 
-Inicie a API a partir da pasta backend:
-
-~~~bash
-uvicorn app.main:app --reload
-~~~
-
-Servidor local: http://127.0.0.1:8000.
-
-## Documentação da API
-
-Com o servidor em execução:
-
-- [Swagger UI](http://127.0.0.1:8000/docs)
-- [ReDoc](http://127.0.0.1:8000/redoc)
-- [OpenAPI JSON](http://127.0.0.1:8000/openapi.json)
-
-A especificação é gerada pelo FastAPI a partir das rotas e schemas registrados na aplicação.
-
-## Autenticação
-
-As rotas de autenticação utilizam o prefixo /api/v1/auth:
-
-| Método | Endpoint | Finalidade |
-|---|---|---|
-| POST | /api/v1/auth/register | Registrar usuário. |
-| POST | /api/v1/auth/login | Autenticar e emitir tokens. |
-| POST | /api/v1/auth/refresh | Renovar a sessão. |
-| POST | /api/v1/auth/logout | Encerrar a sessão. |
-| GET | /api/v1/auth/me | Consultar o usuário autenticado. |
-
-O controle de acesso utiliza papéis (RBAC): ADMIN, COORDINATOR, TEACHER e STUDENT. A implementação utiliza JWT, refresh token em cookie HttpOnly e hash de senhas com Bcrypt.
-
-## Banco de dados
-
-A camada de persistência utiliza SQLAlchemy e lê a variável DATABASE_URL.
-
-O arquivo backend/.env.example define SQLite como banco local padrão (sqlite:///./nexa.db). Para utilizar PostgreSQL, configure uma URL SQLAlchemy compatível no backend/.env e instale o driver Python correspondente. A instância PostgreSQL do projeto é configurada na raiz por meio do Docker Compose.
-
-Consulte o [README do Banco de Dados](../BancoNexa/README.md).
-
-## Testes
-
-Com o ambiente virtual ativado e estando na pasta backend:
-
-~~~bash
-pytest
-~~~
-
-Os testes estão em tests/, incluindo autenticação, segurança, gestão acadêmica, frequência, avaliações, alertas, relatórios e comunicação.
-
-## Variáveis de ambiente
+## Configurações de ambiente
 
 | Variável | Finalidade |
 |---|---|
-| APP_NAME / APP_VERSION | Nome e versão da aplicação. |
-| ENVIRONMENT / DEBUG | Ambiente e modo de depuração. |
-| HOST / PORT | Endereço e porta do servidor. |
-| DATABASE_URL | URL de conexão com o banco. |
-| JWT_ACCESS_SECRET | Segredo do token de acesso. |
-| JWT_REFRESH_SECRET | Segredo do refresh token. |
-| BCRYPT_ROUNDS | Custo do hash de senha. |
-| CORS_ORIGINS | Origens autorizadas para requisições. |
+| `APP_NAME`, `APP_VERSION` | Identificação da API. |
+| `ENVIRONMENT`, `DEBUG` | Ambiente e modo de depuração. |
+| `HOST`, `PORT` | Endereço e porta do servidor. |
+| `DATABASE_URL` | Conexão com a persistência. |
+| `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | Assinatura dos tokens. |
+| `JWT_ALGORITHM` | Algoritmo de assinatura JWT. |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Duração do token de acesso. |
+| `REFRESH_TOKEN_EXPIRE_DAYS` | Duração do refresh token. |
+| `REFRESH_COOKIE_*` | Parâmetros de segurança do cookie de renovação. |
+| `BCRYPT_ROUNDS` | Custo computacional do hash de senha. |
+| `CORS_ORIGINS` | Origens autorizadas. |
 
-A lista completa está em [.env.example](./.env.example). Não utilize as chaves de exemplo em produção.
+Os valores de exemplo são destinados ao desenvolvimento. Em produção, utilize segredos fortes e exclusivos, cookies seguros sob HTTPS, origens CORS restritas e rotação imediata de credenciais expostas.
+
+## Testes e qualidade
+
+Os testes automatizados estão organizados em `tests/` e utilizam Pytest, Pytest-Asyncio e HTTPX. A configuração está em [pytest.ini](./pytest.ini).
 
 ---
