@@ -24,14 +24,18 @@ Copie o arquivo de exemplo da raiz:
 **Linux/macOS**
 ~~~bash
 cp .env.example .env
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
 ~~~
 
 **Windows PowerShell**
 ~~~powershell
 Copy-Item .env.example .env
+Copy-Item backend/.env.example backend/.env
+Copy-Item frontend/.env.example frontend/.env
 ~~~
 
-Revise as credenciais locais e gere segredos próprios conforme [Guia de variáveis de ambiente](./guia-variaveis-ambiente.md). Se executar a API separadamente, copie também backend/.env.example para backend/.env.
+Revise as credenciais locais e gere segredos próprios conforme [Guia de variáveis de ambiente](./guia-variaveis-ambiente.md). Para executar os processos separadamente, copie também backend/.env.example para backend/.env e frontend/.env.example para frontend/.env.
 
 ## 4. Subir o PostgreSQL
 
