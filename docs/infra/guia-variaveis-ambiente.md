@@ -1,10 +1,10 @@
 # Guia de variáveis de ambiente e segurança
 
-> DOC-012 · Confira os arquivos de exemplo antes de configurar: [raiz](../../.env.example) e [back-end](../../backend/.env.example). Os arquivos atuais não possuem exatamente o mesmo conjunto de variáveis porque atendem camadas diferentes.
+ > DOC-012 · Os exemplos são separados por camada: [raiz](../../.env.example), [back-end](../../backend/.env.example) e [front-end](../../frontend/.env.example). Cada arquivo contém apenas as variáveis consumidas por seu processo.
 
 ## 1. Configuração inicial
 
-Na raiz do repositório, copie .env.example para .env. Para a API, copie também backend/.env.example para backend/.env quando executar o back-end separadamente. Nunca envie arquivos .env reais ao Git.
+Na raiz do repositório, copie .env.example para .env. Para executar os processos separadamente, copie também backend/.env.example para backend/.env e frontend/.env.example para frontend/.env. Nunca envie arquivos .env reais ao Git.
 
 Gere segredos fortes individualmente:
 
@@ -59,6 +59,14 @@ O código em backend/app/core/config.py carrega configurações por Pydantic Set
 | CORS_ORIGINS | Lista de origens aceitas pela API. | localhost:5173 e 127.0.0.1:5173 | Lista explícita; nunca wildcard com credenciais. |
 | CORS_ALLOW_CREDENTIALS | Permite credenciais cross-origin. | true | Habilitar apenas se necessário. |
 | CORS_ALLOW_METHODS, CORS_ALLOW_HEADERS | Métodos e headers permitidos. | * no exemplo | Restringir ao necessário. |
+
+### Variáveis públicas do front-end
+
+| Variável | Finalidade | Padrão local | Produção |
+|---|---|---|---|
+| VITE_API_URL | URL base da API utilizada pelo Vite. | http://localhost:8000/api/v1 | URL HTTPS pública da API; não deve conter credenciais. |
+
+O front-end possui um arquivo próprio porque o Vite carrega variáveis a partir da raiz do pacote front-end. O valor também aparece no exemplo raiz para referência do monorepo.
 
 ## 4. Divergências que exigem sincronização técnica
 
