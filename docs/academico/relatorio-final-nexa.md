@@ -255,6 +255,16 @@ A tabela registra o estado atual da issue no GitHub em **30/11/2026**. "Fechada"
 **Resumo por squad:** Front-end 50 fechadas / 0 abertas; Back-end 50 fechadas / 0 abertas; Banco de Dados 30 fechadas / 20 abertas; Documentação 15 fechadas / 5 abertas. Total: 145 fechadas e 25 abertas.
 
 As issues abertas do Banco de Dados pertencem à squad responsável pela camada de persistência. As cinco issues abertas de Documentação ainda dependem de validação externa ou evidências de execução, conforme indicado no quadro de pendências.
+### Pendências de documentação para encerramento
+
+| Issue | Entrega já publicada | Evidência/ação ainda necessária |
+|---|---|---|
+| [DOC-010 — #71](https://github.com/AlmanDMD/NEXA/issues/71) | Guia de setup local em `docs/infra/setup-local.md`. | Outra pessoa deve executar o roteiro em máquina limpa e registrar o resultado. |
+| [DOC-011 — #162](https://github.com/AlmanDMD/NEXA/issues/162) | README principal com badges, arquitetura, Quick Start, links documentais, branches e commits. | Inserir os cinco links diretos dos quadros GitHub Projects; atualmente o README aponta para a página geral da organização. |
+| [DOC-016 — #167](https://github.com/AlmanDMD/NEXA/issues/167) | Plano de testes, matriz de cenários e comandos reproduzíveis. | Executar os testes e anexar logs/evidências reais por camada e integração. |
+| [DOC-019 — #170](https://github.com/AlmanDMD/NEXA/issues/170) | Estrutura de slides, roteiro cronometrado, quatro pilares e FAQ técnico. | Montar/validar a apresentação final e ensaiar a demonstração com a equipe. |
+| [DOC-020 — #171](https://github.com/AlmanDMD/NEXA/issues/171) | Relatório consolidado e matriz individual de 170 issues. | Confirmar evidências e aprovação final; 25 issues do backlog geral ainda aparecem abertas no GitHub. |
+
 ## 7. Qualidade e resultados
 
 Os comandos de verificação documentados estão em [Plano estratégico de testes](../qualidade/plano-e-relatorio-testes.md). Até que as execuções sejam registradas com data, commit, ambiente, responsável e logs, não há base para declarar aprovação integral dos testes.
