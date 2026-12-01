@@ -117,7 +117,7 @@ class TestVercelEntrypoint:
     @pytest.mark.parametrize(
         "relative_path",
         [
-            "api/[...path].py",
+            "api/index.py",
             "backend/api/index.py",
         ],
     )

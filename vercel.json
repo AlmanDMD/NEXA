@@ -4,7 +4,7 @@
   "buildCommand": "cd frontend && npm ci && npm run build",
   "outputDirectory": "frontend/dist",
   "functions": {
-    "api/[...path].py": {
+    "api/index.py": {
       "maxDuration": 30
     }
   },
@@ -33,7 +33,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!api/|assets/|favicon\\.svg$).*)",
+      "source": "/((?!api/|health$|docs$|redoc$|openapi\\.json$|assets/|favicon\\.svg$).*)",
       "destination": "/index.html"
     }
   ]
