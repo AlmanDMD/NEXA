@@ -16,6 +16,7 @@ from app.core.openapi import (
     configure_openapi,
 )
 from app.middlewares.cors import setup_cors_middleware
+from app.middlewares.security_headers import setup_security_headers_middleware
 from app.routers.announcements import router as announcements_router
 from app.routers.audit_logs import router as audit_logs_router
 from app.routers.assessments import router as assessments_router
@@ -66,9 +67,9 @@ def create_app() -> FastAPI:
         version=settings.APP_VERSION,
         debug=settings.DEBUG,
         openapi_tags=OPENAPI_TAGS_METADATA,
-        docs_url="/docs",
-        redoc_url="/redoc",
-        openapi_url="/openapi.json",
+        docs_url="/docs" if settings.EXPOSE_API_DOCS else None,
+        redoc_url="/redoc" if settings.EXPOSE_API_DOCS else None,
+        openapi_url="/openapi.json" if settings.EXPOSE_API_DOCS else None,
         contact={"name": "Equipe NEXA — Engenharia de Software SENAI"},
         license_info={"name": "Uso Acadêmico e Institucional SENAI"},
         default_response_class=ORJSONResponse,
@@ -76,6 +77,7 @@ def create_app() -> FastAPI:
     )
 
     register_exception_handlers(application)
+    setup_security_headers_middleware(application, settings)
     setup_cors_middleware(application, settings)
     application.include_router(health_router)
     application.include_router(auth_router)
