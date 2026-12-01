@@ -96,6 +96,15 @@ class AuthRepository:
         self._session.refresh(db_user)
         return db_user
 
+    def update_user_password(self, db_user: User, password_hash: str) -> User:
+        """Atualiza o hash Bcrypt de senha de um usuário institucional já cadastrado."""
+        db_user.password_hash = password_hash
+        db_user.updated_at = datetime.now(timezone.utc)
+        self._session.add(db_user)
+        self._session.commit()
+        self._session.refresh(db_user)
+        return db_user
+
     def create_auth_session(
         self,
         *,

@@ -275,7 +275,7 @@
     font: inherit;
   }
   ::selection {
-    background: hsl(187 70% 40% / 0.18);
+    background: hsl(263 70% 50% / 0.18);
     color: hsl(var(--foreground));
   }
 }
@@ -290,6 +290,26 @@
     transform: translateY(0);
   }
 }
+@keyframes auth-enter-right {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes auth-enter-left {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
 @keyframes draw-line {
   from {
     stroke-dashoffset: 1000;
@@ -300,6 +320,12 @@
 }
 .animate-rise {
   animation: rise-in 0.45s ease-out both;
+}
+.auth-enter-right {
+  animation: auth-enter-right 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.auth-enter-left {
+  animation: auth-enter-left 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .chart-line {
   stroke-dasharray: 1000;
@@ -323,6 +349,16 @@
 
 /* WCAG 2.1 AA Focus Visibility (FE-049) */
 :focus-visible {
-  outline: 2px solid hsl(198 86% 44%);
+  outline: 2px solid hsl(263 70% 50%);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .auth-enter-right,
+  .auth-enter-left,
+  .chart-line {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

@@ -1818,131 +1818,229 @@ export function SettingsPage() {
 
 export function Login() {
   const [, setLocation] = useLocation();
-  const { role, setRole, classes: classesQuery, registerAccount, loginWithCredentials, teacherProfile, activeStudent } =
-    useAcademicQueries();
+  const { role, setRole, registerAccount, loginWithCredentials } = useAcademicQueries();
   const [authMode, setAuthMode] = useState('login'); // 'login' | 'register'
-  const [fullName, setFullName] = useState('');
-  const [selectedClass, setSelectedClass] = useState('Eletrotécnica 2A');
-  const [registrationNumber, setRegistrationNumber] = useState('');
+  const [transitionStage, setTransitionStage] = useState('idle'); // 'idle' | 'exiting' | 'entering'
+  const [transitionDir, setTransitionDir] = useState('forward'); // 'forward' | 'backward'
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
   const [createdBanner, setCreatedBanner] = useState('');
+  const [errorBanner, setErrorBanner] = useState('');
 
-  const availableClasses = classesQuery?.data || [];
+  const switchAuthMode = (nextMode) => {
+    if (nextMode === authMode) return;
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    setErrorBanner('');
+    if (nextMode === 'register') {
+      setCreatedBanner('');
+    }
+
+    if (prefersReducedMotion) {
+      setAuthMode(nextMode);
+      setTransitionStage('idle');
+      return;
+    }
+
+    setTransitionDir(nextMode === 'register' ? 'forward' : 'backward');
+    setTransitionStage('exiting');
+
+    window.setTimeout(() => {
+      setAuthMode(nextMode);
+      setTransitionStage('entering');
+      window.setTimeout(() => {
+        setTransitionStage('idle');
+      }, 240);
+    }, 140);
+  };
 
   const selectProfile = (selectedRole) => {
     setRole(selectedRole);
-    if (authMode === 'login' && !createdBanner) {
-      if (selectedRole === 'teacher') {
-        setEmail(teacherProfile?.email || 'mariana.costa@senai-es.org.br');
-      } else {
-        setEmail('ana.ribeiro@aluno.senai.br');
-      }
-    }
+    setErrorBanner('');
   };
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
+    setErrorBanner('');
+
     if (authMode === 'register') {
-      const cleanName = fullName.trim() || (role === 'teacher' ? 'Prof. Carlos Silva' : 'Lucas Andrade');
-      const cleanEmail =
-        email.trim() ||
-        (role === 'teacher' ? 'carlos.silva@senai.br' : 'lucas.andrade@aluno.senai.br');
-      registerAccount({
-        name: cleanName,
-        email: cleanEmail,
-        password: password || 'Senai@2026',
+      setLoading(true);
+      const result = await registerAccount({
+        email,
+        password,
+        confirmPassword,
         accountRole: role,
-        className: selectedClass,
-        registration: registrationNumber,
       });
-      setEmail(cleanEmail);
+      setLoading(false);
+
+      if (!result.ok) {
+        setErrorBanner(result.error);
+        return;
+      }
+
+      setConfirmPassword('');
       setCreatedBanner(
-        `Conta de ${role === 'teacher' ? 'Professor' : 'Aluno'} criada para ${cleanName}! Faça o login abaixo para entrar.`,
+        `Cadastro institucional de ${result.role === 'teacher' ? 'Professor' : 'Aluno'} validado com sucesso! Faça o login abaixo para acessar.`,
       );
-      setAuthMode('login');
+      switchAuthMode('login');
       return;
     }
 
     setLoading(true);
-    const resolvedRole = loginWithCredentials({ email, accountRole: role });
+    const result = await loginWithCredentials({
+      email,
+      password,
+      accountRole: role,
+    });
+
+    if (!result.ok) {
+      setLoading(false);
+      setErrorBanner(result.error);
+      return;
+    }
+
     window.setTimeout(() => {
-      setLocation(resolvedRole === 'student' ? '/aluno/painel' : '/dashboard');
-    }, 300);
+      setLoading(false);
+      setLocation(result.role === 'student' ? '/aluno/painel' : '/dashboard');
+    }, 220);
   };
 
+  const panelMotionClass =
+    transitionStage === 'exiting'
+      ? cx(
+          'opacity-0 transition-all duration-150 ease-out pointer-events-none',
+          transitionDir === 'forward' ? '-translate-x-3' : 'translate-x-3',
+        )
+      : transitionStage === 'entering'
+        ? transitionDir === 'forward'
+          ? 'auth-enter-right'
+          : 'auth-enter-left'
+        : 'opacity-100 translate-x-0 transition-all duration-200';
+
   return (
-    <div className="min-h-[100dvh] overflow-hidden bg-[#f4f7fa]">
-      <div className="grid min-h-[100dvh] lg:grid-cols-[minmax(390px,.83fr)_1.17fr]">
-        <section className="relative hidden overflow-hidden bg-[#142e4a] px-12 py-12 text-white lg:flex lg:flex-col lg:justify-between xl:px-20">
-          <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full border border-white/10" />
-          <div className="absolute -bottom-32 -left-28 h-96 w-96 rounded-full border border-white/10" />
-          <div className="relative flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1a91a6]">
-              <Activity size={23} />
-            </span>
-            <div>
-              <p className="font-[var(--app-font-serif)] text-lg font-bold">Monitoramento</p>
-              <p className="text-[10px] font-semibold uppercase tracking-[.16em] text-sky-200/70">Acadêmico</p>
+    <div className="min-h-[100dvh] overflow-hidden bg-[#f8f6fc]">
+      <div className="grid min-h-[100dvh] lg:grid-cols-[minmax(390px,.84fr)_1.16fr]">
+        <section className="relative hidden overflow-hidden bg-gradient-to-br from-[#1b0f36] via-[#2b1557] to-[#150a29] px-12 py-12 text-white lg:flex lg:flex-col lg:justify-between xl:px-20">
+          <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full border border-violet-300/15 bg-violet-500/10 blur-xs" />
+          <div className="pointer-events-none absolute -bottom-32 -left-28 h-96 w-96 rounded-full border border-violet-300/10 bg-purple-600/10 blur-xs" />
+
+          <div className="relative">
+            <p className="text-[11px] font-bold uppercase tracking-[.22em] text-violet-200/80">
+              Monitoramento Acadêmico
+            </p>
+            <div className="mt-3 inline-flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-2.5 backdrop-blur-xs">
+              <span className="font-[var(--app-font-serif)] text-2xl font-bold tracking-[.06em] text-white">
+                NEXA
+              </span>
+              <span className="h-5 w-px bg-white/15" />
+              <img
+                src="/favicon.svg"
+                alt="Logo NEXA"
+                className="h-7 w-7 object-contain drop-shadow-[0_2px_10px_rgba(134,59,255,0.45)]"
+              />
             </div>
           </div>
-          <div className="relative max-w-lg pb-14">
-            <div className="mb-7 flex items-center gap-2 text-xs font-bold uppercase tracking-[.18em] text-sky-200">
-              <span className="h-px w-7 bg-sky-300" />
-              SENAI · Espírito Santo
+
+          <div className="relative max-w-lg pb-10">
+            <div className="mb-6 flex items-center gap-2 text-xs font-bold uppercase tracking-[.18em] text-violet-200/90">
+              <span className="h-px w-7 bg-violet-400" />
+              Plataforma de Gestão Educacional
             </div>
-            <h1 className="font-[var(--app-font-serif)] text-5xl font-bold leading-[1.05] tracking-[-.05em] xl:text-6xl">
+            <h1 className="font-[var(--app-font-serif)] text-5xl font-bold leading-[1.06] tracking-[-.045em] xl:text-6xl">
               Dados que
               <br />
-              <span className="text-[#62c6c9]">orientam.</span>
+              <span className="text-[#c4b5fd]">orientam.</span>
             </h1>
-            <p className="mt-7 max-w-md text-base leading-7 text-slate-300">
-              Transformar dados acadêmicos em informações úteis para apoiar decisões pedagógicas e a evolução do estudante.
+            <p className="mt-6 max-w-md text-base leading-7 text-violet-100/75">
+              Centralize o acompanhamento acadêmico, a frequência e a evolução de cada estudante com clareza, autonomia e confiabilidade.
             </p>
-            <div className="mt-12 grid max-w-md grid-cols-3 gap-4 border-t border-white/10 pt-5">
-              <div>
-                <b className="block font-[var(--app-font-serif)] text-2xl">154</b>
-                <span className="text-[11px] text-slate-400">alunos ativos</span>
+
+            <div className="mt-10 max-w-md rounded-2xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-xs">
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-violet-200/70">
+                    Alunos ativos
+                  </span>
+                  <strong className="mt-1 block font-[var(--app-font-serif)] text-sm font-semibold text-white/90">
+                    —
+                  </strong>
+                  <span className="mt-0.5 block text-[10px] leading-4 text-violet-200/60">
+                    Aguardando registros
+                  </span>
+                </div>
+                <div className="border-l border-white/10 pl-3">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-violet-200/70">
+                    Média geral
+                  </span>
+                  <strong className="mt-1 block font-[var(--app-font-serif)] text-sm font-semibold text-white/90">
+                    —
+                  </strong>
+                  <span className="mt-0.5 block text-[10px] leading-4 text-violet-200/60">
+                    Nenhum dado disponível
+                  </span>
+                </div>
+                <div className="border-l border-white/10 pl-3">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-violet-200/70">
+                    Frequência
+                  </span>
+                  <strong className="mt-1 block font-[var(--app-font-serif)] text-sm font-semibold text-white/90">
+                    —
+                  </strong>
+                  <span className="mt-0.5 block text-[10px] leading-4 text-violet-200/60">
+                    Dados ainda não cadastrados
+                  </span>
+                </div>
               </div>
-              <div>
-                <b className="block font-[var(--app-font-serif)] text-2xl">7,6</b>
-                <span className="text-[11px] text-slate-400">média geral</span>
-              </div>
-              <div>
-                <b className="block font-[var(--app-font-serif)] text-2xl">89,4%</b>
-                <span className="text-[11px] text-slate-400">frequência</span>
-              </div>
+              <p className="mt-3 border-t border-white/10 pt-2.5 text-[11px] text-violet-200/60">
+                Os indicadores reais serão exibidos automaticamente após a conexão com a base de dados.
+              </p>
             </div>
           </div>
-          <p className="relative text-[11px] text-slate-400">
-            SENAI – CEP Áureo Vianna Mameri
-            <br />
-            Cachoeiro de Itapemirim – ES
+
+          <p className="relative text-[11px] text-violet-200/55">
+            NEXA · Sistema Independente de Monitoramento Acadêmico
           </p>
         </section>
 
         <section className="flex items-center justify-center px-5 py-10 sm:px-10">
-          <div className="w-full max-w-[420px]">
-            <div className="mb-10 flex items-center gap-3 lg:hidden">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#142e4a] text-white">
-                <Activity size={20} />
-              </span>
-              <div>
-                <p className="font-[var(--app-font-serif)] text-base font-bold text-slate-800">Monitoramento</p>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-sky-700">Acadêmico</p>
+          <div className="w-full max-w-[430px]">
+            <div className="mb-8 flex flex-col items-start lg:hidden">
+              <p className="text-[11px] font-bold uppercase tracking-[.2em] text-violet-700">
+                Monitoramento Acadêmico
+              </p>
+              <div className="mt-2 inline-flex items-center gap-2.5 rounded-xl border border-violet-200/80 bg-white px-3.5 py-2 shadow-xs">
+                <span className="font-[var(--app-font-serif)] text-xl font-bold tracking-[.05em] text-[#1f113a]">
+                  NEXA
+                </span>
+                <span className="h-4 w-px bg-violet-200" />
+                <img src="/favicon.svg" alt="Logo NEXA" className="h-6 w-6 object-contain" />
               </div>
             </div>
+
             <div className="mb-5">
-              <div className="mb-4 inline-flex rounded-xl border border-slate-200 bg-white p-1">
+              <div className="relative mb-5 grid grid-cols-2 rounded-xl border border-violet-200/80 bg-white p-1 shadow-[0_2px_10px_rgba(109,40,217,0.06)]">
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: 'calc(50% - 4px)',
+                    transform: authMode === 'register' ? 'translateX(100%)' : 'translateX(0%)',
+                  }}
+                  className="pointer-events-none absolute bottom-1 left-1 top-1 rounded-lg bg-[#6d28d9] shadow-xs transition-transform duration-200 ease-out"
+                />
                 <button
                   type="button"
-                  onClick={() => setAuthMode('login')}
+                  onClick={() => switchAuthMode('login')}
                   className={cx(
-                    'rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer',
-                    authMode === 'login' ? 'bg-sky-700 text-white' : 'text-slate-600 hover:bg-slate-50',
+                    'relative z-10 rounded-lg px-3.5 py-2 text-xs font-bold transition-all duration-200 active:scale-[0.97] cursor-pointer',
+                    authMode === 'login' ? 'text-white' : 'text-slate-600 hover:text-violet-700',
                   )}
                   data-testid="tab-auth-login"
                 >
@@ -1950,203 +2048,266 @@ export function Login() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setAuthMode('register');
-                    setCreatedBanner('');
-                  }}
+                  onClick={() => switchAuthMode('register')}
                   className={cx(
-                    'rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer',
-                    authMode === 'register' ? 'bg-sky-700 text-white' : 'text-slate-600 hover:bg-slate-50',
+                    'relative z-10 rounded-lg px-3.5 py-2 text-xs font-bold transition-all duration-200 active:scale-[0.97] cursor-pointer',
+                    authMode === 'register' ? 'text-white' : 'text-slate-600 hover:text-violet-700',
                   )}
                   data-testid="tab-auth-register"
                 >
                   Criar Conta
                 </button>
               </div>
-              <p className="mb-2 text-[11px] font-bold uppercase tracking-[.16em] text-sky-700">
-                {authMode === 'register' ? 'Cadastro Institucional NEXA' : 'Acesso institucional'}
-              </p>
-              <h2 className="font-[var(--app-font-serif)] text-3xl font-bold tracking-tight text-slate-800">
-                {authMode === 'register'
-                  ? role === 'teacher'
-                    ? 'Criar conta de Professor'
-                    : 'Criar conta de Aluno'
-                  : role === 'teacher'
-                    ? `Bem-vindo(a), ${(teacherProfile?.name || 'Mariana').split(' ')[0]}.`
-                    : `Olá, ${(activeStudent?.name || 'Ana Luísa').split(' ')[0]}.`}
-              </h2>
-              <p className="mt-2 text-sm text-slate-500">
-                {authMode === 'register'
-                  ? 'Cadastre seus dados institucionais para acessar a plataforma NEXA.'
-                  : role === 'teacher'
-                    ? 'Entre para continuar acompanhando seus estudantes.'
-                    : 'Entre para acompanhar suas notas, frequência, conquistas e oficinas.'}
-              </p>
             </div>
 
-            {createdBanner && (
-              <div
-                className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-xs font-semibold text-emerald-800"
-                data-testid="banner-account-created"
-              >
-                <CheckCircle2 size={16} className="shrink-0 text-emerald-600" />
-                <span>{createdBanner}</span>
+            <div className={panelMotionClass}>
+              <div className="mb-5">
+                <p className="mb-2 text-[11px] font-bold uppercase tracking-[.16em] text-violet-700">
+                  {authMode === 'register' ? 'Cadastro de Acesso · NEXA' : 'Autenticação · NEXA'}
+                </p>
+                <h2 className="font-[var(--app-font-serif)] text-3xl font-bold tracking-tight text-slate-900">
+                  {authMode === 'register' ? 'Criar conta no NEXA' : 'Acesse sua conta'}
+                </h2>
+                <p className="mt-2 text-sm text-slate-500">
+                  {authMode === 'register'
+                    ? 'Selecione seu perfil e valide suas credenciais institucionais para ativar seu acesso.'
+                    : 'Selecione seu perfil e informe suas credenciais institucionais para entrar.'}
+                </p>
               </div>
-            )}
 
-            <div className="mb-6 grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-white p-1.5">
-              <button
-                type="button"
-                onClick={() => selectProfile('teacher')}
-                className={cx(
-                  'flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold transition-colors cursor-pointer',
-                  role === 'teacher'
-                    ? 'bg-[#214d75] text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-50',
-                )}
-                data-testid="button-role-teacher"
-              >
-                <UserRound size={15} />
-                Visão do Professor
-              </button>
-              <button
-                type="button"
-                onClick={() => selectProfile('student')}
-                className={cx(
-                  'flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold transition-colors cursor-pointer',
-                  role === 'student'
-                    ? 'bg-[#214d75] text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-50',
-                )}
-                data-testid="button-role-student"
-              >
-                <GraduationCap size={15} />
-                Visão do Aluno
-              </button>
-            </div>
-
-            <form onSubmit={submit} className="space-y-4">
-              {authMode === 'register' && (
-                <>
-                  <label className="block text-xs font-bold text-slate-700">
-                    Nome completo
-                    <input
-                      type="text"
-                      required
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      placeholder={role === 'teacher' ? 'Ex: Prof. Carlos Silva' : 'Ex: Lucas Andrade'}
-                      className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm font-normal text-slate-700 outline-none transition-colors placeholder:text-slate-400 focus:border-sky-600 focus:ring-4 focus:ring-sky-100"
-                      data-testid="input-register-name"
-                    />
-                  </label>
-                  {role === 'student' && (
-                    <div className="grid grid-cols-2 gap-3">
-                      <label className="block text-xs font-bold text-slate-700">
-                        Turma SENAI
-                        <select
-                          value={selectedClass}
-                          onChange={(e) => setSelectedClass(e.target.value)}
-                          className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal text-slate-700 outline-none focus:border-sky-600"
-                          data-testid="select-register-class"
-                        >
-                          {availableClasses.map((c) => (
-                            <option key={c.id} value={c.name}>
-                              {c.name}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label className="block text-xs font-bold text-slate-700">
-                        Matrícula / RA
-                        <input
-                          type="text"
-                          value={registrationNumber}
-                          onChange={(e) => setRegistrationNumber(e.target.value)}
-                          placeholder="Ex: 2026.1045"
-                          className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal text-slate-700 outline-none focus:border-sky-600"
-                          data-testid="input-register-ra"
-                        />
-                      </label>
-                    </div>
-                  )}
-                </>
-              )}
-              <label className="block text-xs font-bold text-slate-700">
-                E-mail institucional
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={role === 'teacher' ? 'seu.nome@senai-es.org.br' : 'aluno@senai-es.org.br'}
-                  className="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm font-normal text-slate-700 outline-none transition-colors placeholder:text-slate-400 focus:border-sky-600 focus:ring-4 focus:ring-sky-100"
-                  data-testid="input-email"
-                />
-              </label>
-              <label className="block text-xs font-bold text-slate-700">
-                Senha
-                <div className="relative mt-2">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Digite sua senha"
-                    className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 pr-12 text-sm font-normal text-slate-700 outline-none transition-colors placeholder:text-slate-400 focus:border-sky-600 focus:ring-4 focus:ring-sky-100"
-                    data-testid="input-password"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-3 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                    data-testid="button-toggle-password"
-                  >
-                    {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-                  </button>
+              {createdBanner && (
+                <div
+                  role="status"
+                  className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-xs font-semibold text-emerald-800"
+                  data-testid="banner-account-created"
+                >
+                  <CheckCircle2 size={16} className="shrink-0 text-emerald-600" />
+                  <span>{createdBanner}</span>
                 </div>
-              </label>
-              <div className="flex items-center justify-between">
-                <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-600">
+              )}
+
+              {errorBanner && (
+                <div
+                  role="alert"
+                  className="mb-5 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-xs font-semibold text-red-800"
+                  data-testid="banner-auth-error"
+                >
+                  <AlertCircle size={16} className="mt-0.5 shrink-0 text-red-600" />
+                  <span>{errorBanner}</span>
+                </div>
+              )}
+
+              {authMode === 'register' ? (
+                <div className="mb-6">
+                  <p className="mb-2 text-xs font-bold text-slate-700">Selecione como deseja criar sua conta</p>
+                  <div className="grid grid-cols-2 gap-2.5 rounded-2xl border border-violet-200/70 bg-white p-1.5 shadow-[0_1px_6px_rgba(109,40,217,0.04)]">
+                    <button
+                      type="button"
+                      onClick={() => selectProfile('student')}
+                      className={cx(
+                        'flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold transition-all duration-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 cursor-pointer',
+                        role === 'student'
+                          ? 'bg-[#6d28d9] text-white shadow-xs'
+                          : 'text-slate-600 hover:bg-violet-50 hover:text-violet-800',
+                      )}
+                      data-testid="button-register-role-student"
+                    >
+                      <GraduationCap size={15} />
+                      Criar como aluno
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => selectProfile('teacher')}
+                      className={cx(
+                        'flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold transition-all duration-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 cursor-pointer',
+                        role === 'teacher'
+                          ? 'bg-[#6d28d9] text-white shadow-xs'
+                          : 'text-slate-600 hover:bg-violet-50 hover:text-violet-800',
+                      )}
+                      data-testid="button-register-role-teacher"
+                    >
+                      <UserRound size={15} />
+                      Criar como professor
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="mb-6">
+                  <p className="mb-2 text-xs font-bold text-slate-700">Perfil de acesso</p>
+                  <div className="grid grid-cols-2 gap-2 rounded-2xl border border-violet-200/70 bg-white p-1.5 shadow-[0_1px_6px_rgba(109,40,217,0.04)]">
+                    <button
+                      type="button"
+                      onClick={() => selectProfile('student')}
+                      className={cx(
+                        'flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold transition-all duration-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 cursor-pointer',
+                        role === 'student'
+                          ? 'bg-[#6d28d9] text-white shadow-xs'
+                          : 'text-slate-600 hover:bg-violet-50 hover:text-violet-800',
+                      )}
+                      data-testid="button-role-student"
+                    >
+                      <GraduationCap size={15} />
+                      Acesso de Aluno
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => selectProfile('teacher')}
+                      className={cx(
+                        'flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-bold transition-all duration-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 cursor-pointer',
+                        role === 'teacher'
+                          ? 'bg-[#6d28d9] text-white shadow-xs'
+                          : 'text-slate-600 hover:bg-violet-50 hover:text-violet-800',
+                      )}
+                      data-testid="button-role-teacher"
+                    >
+                      <UserRound size={15} />
+                      Acesso de Professor
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <form onSubmit={submit} className="space-y-4">
+                <label className="block text-xs font-bold text-slate-700">
+                  E-mail institucional
                   <input
-                    type="checkbox"
-                    checked={remember}
-                    onChange={(e) => setRemember(e.target.checked)}
-                    className="h-4 w-4 accent-[#214d75]"
-                    data-testid="checkbox-remember"
+                    required
+                    id="auth-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (errorBanner) setErrorBanner('');
+                    }}
+                    placeholder={role === 'teacher' ? 'professor@nexa.edu.br' : 'aluno@nexa.edu.br'}
+                    className="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm font-normal text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-violet-600 focus:ring-4 focus:ring-violet-100"
+                    data-testid="input-email"
                   />
-                  Manter acesso
                 </label>
+
+                <label className="block text-xs font-bold text-slate-700">
+                  Senha institucional
+                  <div className="relative mt-2">
+                    <input
+                      required
+                      id="auth-password"
+                      name="password"
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete={authMode === 'register' ? 'new-password' : 'current-password'}
+                      value={password}
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        if (errorBanner) setErrorBanner('');
+                      }}
+                      placeholder="Digite sua senha institucional"
+                      className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 pr-12 text-sm font-normal text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-violet-600 focus:ring-4 focus:ring-violet-100"
+                      data-testid="input-password"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-3 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-violet-50 hover:text-violet-700"
+                      data-testid="button-toggle-password"
+                    >
+                      {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                    </button>
+                  </div>
+                </label>
+
+                {authMode === 'register' && (
+                  <label className="block text-xs font-bold text-slate-700">
+                    Confirmar senha
+                    <div className="relative mt-2">
+                      <input
+                        required
+                        id="auth-confirm-password"
+                        name="confirmPassword"
+                        type={showConfirmPassword ? 'text' : 'password'}
+                        autoComplete="new-password"
+                        value={confirmPassword}
+                        onChange={(e) => {
+                          setConfirmPassword(e.target.value);
+                          if (errorBanner) setErrorBanner('');
+                        }}
+                        placeholder="Confirme sua senha institucional"
+                        className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 pr-12 text-sm font-normal text-slate-800 outline-none transition-all placeholder:text-slate-400 focus:border-violet-600 focus:ring-4 focus:ring-violet-100"
+                        data-testid="input-confirm-password"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        className="absolute right-3 top-3 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-violet-50 hover:text-violet-700"
+                        data-testid="button-toggle-confirm-password"
+                      >
+                        {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                      </button>
+                    </div>
+                  </label>
+                )}
+
+                {authMode === 'login' && (
+                  <div className="flex items-center justify-between">
+                    <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-600">
+                      <input
+                        type="checkbox"
+                        checked={remember}
+                        onChange={(e) => setRemember(e.target.checked)}
+                        className="h-4 w-4 accent-[#6d28d9]"
+                        data-testid="checkbox-remember"
+                      />
+                      Manter acesso
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => window.alert('Instruções de recuperação enviadas para o e-mail institucional.')}
+                      className="text-xs font-bold text-violet-700 transition-colors hover:text-violet-900 cursor-pointer"
+                      data-testid="button-forgot-password"
+                    >
+                      Esqueci minha senha
+                    </button>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#6d28d9] text-sm font-bold text-white shadow-[0_6px_18px_rgba(109,40,217,0.22)] transition-all duration-200 hover:bg-[#5b21b6] active:scale-[0.99] active:bg-[#4c1d95] disabled:cursor-wait disabled:opacity-70 cursor-pointer"
+                  data-testid="button-login"
+                >
+                  {loading
+                    ? 'Validando...'
+                    : authMode === 'register'
+                      ? role === 'teacher'
+                        ? 'Criar como professor'
+                        : 'Criar como aluno'
+                      : role === 'teacher'
+                        ? 'Entrar como professor'
+                        : 'Entrar como aluno'}{' '}
+                  {!loading && <ChevronRight size={17} />}
+                </button>
+              </form>
+
+              <p className="mt-5 text-center text-xs text-slate-500">
+                {authMode === 'login' ? 'Primeiro acesso institucional?' : 'Já possui acesso ativado?'}{' '}
                 <button
                   type="button"
-                  onClick={() => window.alert('Link de recuperação enviado para o e-mail institucional.')}
-                  className="text-xs font-bold text-sky-700 hover:text-sky-900"
-                  data-testid="button-forgot-password"
+                  onClick={() => switchAuthMode(authMode === 'login' ? 'register' : 'login')}
+                  className="font-bold text-violet-700 transition-colors hover:text-violet-900 cursor-pointer"
                 >
-                  Esqueci minha senha
+                  {authMode === 'login' ? 'Criar conta agora' : 'Voltar para o login'}
                 </button>
-              </div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#214d75] text-sm font-bold text-white shadow-[0_5px_15px_rgba(33,77,117,.2)] transition-colors hover:bg-[#173d60] disabled:cursor-wait disabled:opacity-70 cursor-pointer"
-                data-testid="button-login"
-              >
-                {loading
-                  ? 'Entrando...'
-                  : authMode === 'register'
-                    ? role === 'teacher'
-                      ? 'Criar Conta de Professor'
-                      : 'Criar Conta de Aluno'
-                    : role === 'teacher'
-                      ? 'Entrar como Professor'
-                      : 'Entrar como Aluno'}{' '}
-                {!loading && <ChevronRight size={17} />}
-              </button>
-            </form>
-            <div className="mt-8 flex items-start gap-2 rounded-xl border border-slate-200 bg-white/70 p-3 text-[11px] leading-5 text-slate-500">
-              <ShieldCheck size={15} className="mt-0.5 shrink-0 text-sky-700" />
-              Ambiente seguro para uso institucional. Este demonstrador utiliza exclusivamente dados fictícios locais.
+              </p>
             </div>
-            <p className="mt-10 text-center text-[10px] text-slate-400">© 2024 SENAI Espírito Santo · Uso interno</p>
+
+            <div className="mt-7 flex items-start gap-2.5 rounded-xl border border-violet-200/70 bg-white/80 p-3 text-[11px] leading-5 text-slate-500">
+              <ShieldCheck size={15} className="mt-0.5 shrink-0 text-violet-700" />
+              O acesso é validado diretamente contra o registro institucional e o perfil associado (Aluno ou Professor).
+            </div>
+            <p className="mt-8 text-center text-[10px] text-slate-400">
+              © 2026 NEXA · Monitoramento Acadêmico
+            </p>
           </div>
         </section>
       </div>

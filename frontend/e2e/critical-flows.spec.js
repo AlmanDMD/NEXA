@@ -23,10 +23,11 @@ export const CRITICAL_E2E_FLOWS = [
     requiredTestIds: [
       'tab-auth-login',
       'tab-auth-register',
-      'input-register-name',
-      'select-register-class',
-      'input-register-ra',
+      'button-register-role-student',
+      'button-register-role-teacher',
+      'input-confirm-password',
       'banner-account-created',
+      'banner-auth-error',
       'button-role-teacher',
       'button-role-student',
       'input-email',
@@ -103,6 +104,8 @@ export async function runPlaywrightSuite(test, expect) {
       await page.goto('/');
       await expect(page.getByTestId('button-role-teacher')).toBeVisible();
       await page.getByTestId('button-role-teacher').click();
+      await page.getByTestId('input-email').fill('mariana.costa@nexa.edu.br');
+      await page.getByTestId('input-password').fill('Nexa@2026');
       await page.locator('button[type="submit"]').click();
       await expect(page).toHaveURL(/\/dashboard/);
     });
