@@ -31,4 +31,4 @@ services:
       - key: REFRESH_COOKIE_SAMESITE
         value: none
       - key: CORS_ORIGINS
-        value: "https://nexa-six-puce.vercel.app,http://localhost:5173"
+        value: '["https://nexa-six-puce.vercel.app","http://localhost:5173"]'

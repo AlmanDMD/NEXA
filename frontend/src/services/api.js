@@ -21,8 +21,9 @@ export async function apiRequest(endpoint, options = {}) {
     throw new Error('API_OFFLINE');
   }
 
+  const timeoutMs = CONFIGURED_API_URL ? 20000 : 2500;
   const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timeoutId = controller ? setTimeout(() => controller.abort(), 2500) : null;
+  const timeoutId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
 
   try {
     const response = await fetch(`${baseUrl}${endpoint}`, {
