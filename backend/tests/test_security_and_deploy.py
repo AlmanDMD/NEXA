@@ -3,6 +3,7 @@
 from collections.abc import AsyncIterator
 import importlib.util
 from pathlib import Path
+import tomllib
 
 from fastapi import FastAPI, status
 from httpx import ASGITransport, AsyncClient
@@ -140,3 +141,11 @@ class TestVercelEntrypoint:
         assert "-r " not in content
         assert "fastapi" in content
         assert "psycopg2-binary" in content
+
+    def test_pyproject_toml_declares_vercel_entrypoint_and_dependencies(self) -> None:
+        repo_root = Path(__file__).resolve().parents[2]
+        data = tomllib.loads((repo_root / "pyproject.toml").read_text(encoding="utf-8"))
+        assert data["tool"]["vercel"]["entrypoint"] == "api.index:app"
+        deps = "\n".join(data["project"]["dependencies"])
+        assert "fastapi" in deps
+        assert "psycopg2-binary" in deps
