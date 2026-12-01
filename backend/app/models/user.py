@@ -10,7 +10,11 @@ from app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 from app.schemas.enums import UserRole
 
 if TYPE_CHECKING:
+    from app.models.audit_log import AuditLog
     from app.models.auth_session import AuthSession
+    from app.models.class_lesson import ClassLesson
+    from app.models.enrollment import Enrollment
+    from app.models.teacher_assignment import TeacherAssignment
 
 
 class User(Base, UUIDPrimaryKeyMixin, TimestampMixin):
@@ -50,6 +54,26 @@ class User(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         "AuthSession",
         back_populates="user",
         cascade="all, delete-orphan",
+    )
+    enrollments: Mapped[list["Enrollment"]] = relationship(
+        "Enrollment",
+        back_populates="student",
+        passive_deletes=True,
+    )
+    teacher_assignments: Mapped[list["TeacherAssignment"]] = relationship(
+        "TeacherAssignment",
+        back_populates="teacher",
+        passive_deletes=True,
+    )
+    audit_logs: Mapped[list["AuditLog"]] = relationship(
+        "AuditLog",
+        back_populates="user",
+        passive_deletes=True,
+    )
+    lessons_taught: Mapped[list["ClassLesson"]] = relationship(
+        "ClassLesson",
+        back_populates="teacher",
+        passive_deletes=True,
     )
 
 
