@@ -1,220 +1,143 @@
-# 🎭 Diagrama de Casos de Uso Formal — Sistema NEXA (SENAI)
+# Diagrama de Casos de Uso — NEXA (Monitoramento Acadêmico SENAI)
 
-> **ID do Card**: `DOC-005` | **Epic**: `EPIC-01: Autenticação, Perfis (RBAC) & Segurança`  
-> **Sprint / Lote**: `Lote 1 (S1)` | **Prioridade**: `P0` | **Estimativa**: `2 SP`  
-> **Rastreabilidade**: ⬅️ Anterior: [`DOC-004` — Histórias de Usuário](../docs/academico/historias-usuario.md) | ➡️ Próximo: [`DOC-006` — Diagrama de Atividades](../docs/diagramas/atividades.md)  
-> **Desbloqueia**: `DOC-006`, `DOC-020`  
-> **Última Revisão**: Novembro/2026
+Este documento especifica os **Atores**, os **Diagramas de Casos de Uso** (visão macro e visão detalhada de funcionalidades) e a **Matriz de Permissões e Especificações** da plataforma **NEXA**.
 
 ---
 
-## 📌 Sumário
+## 1. Atores do Sistema
 
-1. [Atores do Sistema e Hierarquia de Herança](#1-atores-do-sistema-e-hierarquia-de-herança)
-2. [Diagrama Macro de Casos de Uso (Visão Executiva)](#2-diagrama-macro-de-casos-de-uso-visão-executiva)
-3. [Diagrama Formal de Casos de Uso Completo (Fronteiras & Relacionamentos)](#3-diagrama-formal-de-casos-de-uso-completo-fronteiras--relacionamentos)
-4. [Especificação dos Casos de Uso (`UC-01` a `UC-20`)](#4-especificação-dos-casos-de-uso-uc-01-a-uc-20)
-5. [Matriz de Rastreabilidade Ator × Caso de Uso](#5-matriz-de-rastreabilidade-ator--caso-de-uso)
-
----
-
-## 1. Atores do Sistema e Hierarquia de Herança
-
-O modelo RBAC implementado no Back-end (`UserRole` em `backend/app/schemas/enums.py`) define uma **generalização comum (`Usuário Autenticado`)** especializada em **4 atores operacionais**:
-
-```mermaid
-flowchart TB
-    Base["👤 Usuário Autenticado<br/>(E-mail institucional + JWT + HttpOnly Refresh)"]
-    Aluno["🎓 Aluno (STUDENT)<br/>Estudante Técnico SENAI"]
-    Prof["👔 Professor (TEACHER)<br/>Instrutor de Oficina e Teoria"]
-    Coord["🏛️ Coordenador (COORDINATOR)<br/>Supervisão Pedagógica"]
-    Admin["🛡️ Administrador (ADMIN)<br/>TI & Governança LGPD"]
-
-    Aluno -->|"herda autenticação"| Base
-    Prof -->|"herda autenticação"| Base
-    Coord -->|"herda permissões docentes + gestão"| Prof
-    Admin -->|"herda administração + auditoria"| Coord
-```
-
-| Ator | Papel RBAC | Fronteira de Responsabilidade |
-|---|---|---|
-| **Aluno** | `STUDENT` | Consulta apenas os próprios dados: desempenho, boletim, frequência (meta 75%), pendências práticas, autoavaliação, conquistas/badges, mural da turma e pedidos de ajuda confidenciais. |
-| **Professor** | `TEACHER` | Atua nas turmas/disciplinas alocadas (`teacher_assignments`): registra aulas, realiza chamada rápida em 1 clique, cria/avalia atividades práticas por rubricas, lança notas formativas, monitora Dashboard 360° e alertas explicáveis, registra notas pedagógicas restritas e responde chamados de ajuda. |
-| **Coordenador** | `COORDINATOR` | Gerencia cursos, turmas, disciplinas, matrizes de competência, matrículas e alocações docentes; supervisiona alertas e pareceres restritos (`TEACHERS_AND_COORD` / `COORDINATION_ONLY`) e exporta relatórios para Conselhos de Classe. |
-| **Administrador** | `ADMIN` | Responsável por governança técnica, gestão global de contas, auditoria imutável (`audit_logs`), backup/restauração (`DB-048`) e execução de retenção/anonimização LGPD (`DB-049`). |
+| Ator | Perfil no Sistema | Responsabilidades Principais |
+| :--- | :--- | :--- |
+| **Professor (Gestor Docente)** | `TEACHER` | Gerenciar turmas, disciplinas, matrículas e usuários; realizar chamada rápida em 1 clique; cadastrar e validar atividades práticas de oficina (NR-10/NR-12); acompanhar alertas de risco (< 75% de frequência ou média < 6,0); registrar histórico pedagógico; responder pedidos de ajuda; publicar avisos no mural e exportar relatórios. |
+| **Aluno (Estudante SENAI)** | `STUDENT` | Consultar seu painel de desempenho, notas por etapa (`AV1`, `AV2`, `Oficina Prática`), frequência acumulada (limite regimental de 75%) e boletim individual; preencher autoavaliação de competências; acompanhar conquistas/insígnias; visualizar o mural da turma e enviar pedidos de ajuda técnica ao professor. |
 
 ---
 
-## 2. Diagrama Macro de Casos de Uso (Visão Executiva)
+## 2. Visão Macro (Operações Fundamentais)
 
-Evolução formal do diagrama preliminar original ([`image.png`](./image.png)), substituindo verbos genéricos por ações concretas do domínio acadêmico SENAI:
+Representação geral das operações de manipulação e consulta de dados no sistema:
+
+![Diagrama Macro de Casos de Uso](./image.png)
 
 ```mermaid
 flowchart LR
-    Aluno["🎓 Aluno SENAI<br/>(STUDENT)"]
-    Prof["👔 Professor<br/>(TEACHER)"]
-    Coord["🏛️ Coordenação<br/>(COORDINATOR)"]
-    Admin["🛡️ Admin TI<br/>(ADMIN)"]
+    G["Professor / Gestor Docente"]
+    A["Aluno SENAI"]
 
-    subgraph NEXA["Sistema NEXA — Fronteira da Plataforma"]
+    subgraph S["Sistema NEXA — Operações Macro"]
         direction TB
-        M1(["Autenticar Sessão e Renovar JWT"])
-        M2(["Gerenciar Estrutura Curricular e Matrículas"])
-        M3(["Registrar Aulas, Chamada e Avaliar Rubricas de Oficina"])
-        M4(["Monitorar Dashboard 360° e Alertas Explicáveis"])
-        M5(["Consultar Portal do Aluno, Autoavaliação e Conquistas"])
-        M6(["Comunicar Avisos, Pedidos de Ajuda e Notas Criptografadas"])
-        M7(["Exportar Relatórios, Auditar Ações e Anonimizar LGPD"])
+        UC1(["Editar registros acadêmicos"])
+        UC2(["Atualizar notas, chamada e práticas"])
+        UC3(["Excluir / Desativar registros"])
+        UC4(["Enviar avisos, autoavaliação e pedidos de ajuda"])
+        UC5(["Visualizar dashboards, boletim e indicadores"])
+        UC6(["Receber alertas, feedbacks e comunicados"])
     end
 
-    Aluno --> M1
-    Aluno --> M5
-    Aluno --> M6
+    G --- UC1
+    G --- UC2
+    G --- UC3
+    G --- UC4
+    G --- UC5
+    G --- UC6
 
-    Prof --> M1
-    Prof --> M3
-    Prof --> M4
-    Prof --> M6
-    Prof --> M7
-
-    Coord --> M1
-    Coord --> M2
-    Coord --> M4
-    Coord --> M6
-    Coord --> M7
-
-    Admin --> M1
-    Admin --> M2
-    Admin --> M7
+    A --- UC4
+    A --- UC5
+    A --- UC6
 ```
 
 ---
 
-## 3. Diagrama Formal de Casos de Uso Completo (Fronteiras & Relacionamentos)
+## 3. Diagrama de Casos de Uso Detalhado (Funcionalidades do NEXA)
 
-Mapeamento completo cobrindo autenticação, gestão curricular, diário eletrônico, oficina prática, diagnóstico explicável, comunicação segura, gamificação e governança LGPD:
+Mapeamento completo de todos os casos de uso implementados nas **15 telas** da plataforma:
 
 ```mermaid
 flowchart LR
-    Aluno["🎓 Aluno<br/>(STUDENT)"]
-    Prof["👔 Professor<br/>(TEACHER)"]
-    Coord["🏛️ Coordenação<br/>(COORDINATOR)"]
-    Admin["🛡️ Admin<br/>(ADMIN)"]
+    Prof["👔 Professor<br/>(Gestor Docente SENAI)"]
+    Aluno["🎓 Aluno<br/>(Estudante Técnico)"]
 
-    subgraph Fronteira["Fronteira do Sistema NEXA (SPA React + API FastAPI)"]
+    subgraph NEXA["Plataforma NEXA — Monitoramento Acadêmico SENAI"]
         direction TB
 
-        subgraph Auth["EPIC-01: Autenticação & RBAC"]
-            UC01(["UC-01: Autenticar com JWT e HttpOnly Cookie"])
-            UC02(["UC-02: Renovar ou Encerrar Sessão"])
-            UC03(["UC-03: Gerenciar Usuários e Perfis RBAC"])
+        subgraph Acesso["Autenticação & Governança"]
+            UC01(["UC-01: Efetuar Login Institucional (Professor / Aluno)"])
+            UC02(["UC-02: Gerenciar Perfil, Usuários e Parâmetros LGPD"])
         end
 
-        subgraph Academico["EPIC-02: Estrutura Curricular SENAI"]
-            UC04(["UC-04: Gerenciar Cursos, Turmas e Disciplinas"])
-            UC05(["UC-05: Estruturar Módulos Práticos e Competências"])
-            UC06(["UC-06: Matricular Estudantes e Alocar Docentes"])
+        subgraph Gestao["Gestão Acadêmica & Oficina Prática"]
+            UC03(["UC-03: Gerenciar Turmas e Disciplinas"])
+            UC04(["UC-04: Cadastrar e Matricular Alunos"])
+            UC05(["UC-05: Realizar Chamada Rápida em 1 Clique (P / F / J)"])
+            UC06(["UC-06: Cadastrar e Validar Práticas de Oficina na Bancada"])
         end
 
-        subgraph DiarioOficina["EPIC-03 & EPIC-04: Diário & Oficina Prática"]
-            UC07(["UC-07: Registrar Aula Ministrada em Oficina"])
-            UC08(["UC-08: Realizar Chamada Rápida em 1 Clique (P/F/A/J)"])
-            UC09(["UC-09: Cadastrar Tarefas e Rubricas Industriais"])
-            UC10(["UC-10: Avaliar Entrega Prática e Gerar Evidências"])
-            UC11(["UC-11: Lançar Notas Formativas e Consolidar Médias"])
+        subgraph Monitoramento["Análise, Alertas & Relatórios"]
+            UC07(["UC-07: Monitorar Dashboard Docente, Médias e Frequência"])
+            UC08(["UC-08: Gerenciar Alertas Acadêmicos e Risco (< 75%)"])
+            UC09(["UC-09: Registrar Acompanhamento no Histórico 360° do Aluno"])
+            UC10(["UC-10: Gerar e Exportar Relatórios Pedagógicos"])
         end
 
-        subgraph Inteligencia["EPIC-05 & EPIC-07: Dashboards & Diagnóstico"]
-            UC12(["UC-12: Monitorar Dashboard 360° e Ficha do Aluno"])
-            UC13(["UC-13: Executar Motor Explicável de Risco e Alertas"])
-            UC14(["UC-14: Gerir Formulários e Cruzar Autoavaliação x Evidência"])
+        subgraph PortalAluno["Portal de Autonomia do Aluno"]
+            UC11(["UC-11: Consultar Meu Desempenho, Notas e Boletim PDF"])
+            UC12(["UC-12: Preencher Autoavaliação de Competências (1 a 5)"])
+            UC13(["UC-13: Acompanhar Insígnias e Conquistas (Gamificação)"])
         end
 
-        subgraph Portal["EPIC-06 & EPIC-09: Portal do Aluno & Gamificação"]
-            UC15(["UC-15: Consultar Desempenho, Pendências e Boletim"])
-            UC16(["UC-16: Submeter Autoavaliação Reflexiva (1 a 5)"])
-            UC17(["UC-17: Acompanhar Insígnias e Nível de Habilidade"])
-        end
-
-        subgraph ComunicacaoGov["EPIC-08 & EPIC-10: Comunicação & Governança"]
-            UC18(["UC-18: Solicitar Ajuda Confidencial e Responder Chamados"])
-            UC19(["UC-19: Publicar Avisos no Mural e Registrar Nota AES-256"])
-            UC20(["UC-20: Exportar Relatórios, Auditar Logs e Anonimizar LGPD"])
+        subgraph Comunicacao["Comunicação & Suporte de Bancada"]
+            UC14(["UC-14: Solicitar Ajuda Técnica ao Professor"])
+            UC15(["UC-15: Responder Chamados e Publicar Avisos no Mural"])
         end
     end
-
-    Aluno --> UC01
-    Aluno --> UC02
-    Aluno --> UC15
-    Aluno --> UC16
-    Aluno --> UC17
-    Aluno --> UC18
 
     Prof --> UC01
     Prof --> UC02
+    Prof --> UC03
+    Prof --> UC04
+    Prof --> UC05
+    Prof --> UC06
     Prof --> UC07
     Prof --> UC08
     Prof --> UC09
     Prof --> UC10
-    Prof --> UC11
-    Prof --> UC12
-    Prof --> UC13
-    Prof --> UC14
-    Prof --> UC18
-    Prof --> UC19
-    Prof --> UC20
+    Prof --> UC15
 
-    Coord --> UC01
-    Coord --> UC04
-    Coord --> UC05
-    Coord --> UC06
-    Coord --> UC12
-    Coord --> UC13
-    Coord --> UC19
-    Coord --> UC20
+    Aluno --> UC01
+    Aluno --> UC11
+    Aluno --> UC12
+    Aluno --> UC13
+    Aluno --> UC14
 
-    Admin --> UC01
-    Admin --> UC03
-    Admin --> UC04
-    Admin --> UC06
-    Admin --> UC20
-
-    UC08 -.->|"<<include>> recálculo de frequência"| UC13
-    UC10 -.->|"<<include>> registra skill_evidences"| UC14
-    UC10 -.->|"<<extend>> desbloqueia badge"| UC17
-    UC16 -.->|"<<include>> dispara cruzamento"| UC14
+    UC05 -.->|"dispara alerta se freq < 75%"| UC08
+    UC14 -.->|"notifica fila docente"| UC15
 ```
 
 ---
 
-## 4. Especificação dos Casos de Uso (`UC-01` a `UC-20`)
+## 4. Especificação dos Casos de Uso (`UC-01` a `UC-15`)
 
-| Código | Caso de Uso | Atores | Regra de Negócio / Endpoint & Rota |
-|---|---|---|---|
-| **`UC-01`** | Autenticar com JWT e HttpOnly Cookie | Todos | Valida e-mail e hash Bcrypt; emite `access_token` (15m) + `refresh_token` (`HttpOnly`). Rota FE: `/` e `/login`; API: `POST /api/v1/auth/login`. |
-| **`UC-02`** | Renovar ou Encerrar Sessão | Todos | Rotaciona `refresh_token` com detecção de reuso (`/auth/refresh`) ou revoga sessão (`/auth/logout`). |
-| **`UC-03`** | Gerenciar Usuários e Perfis RBAC | Admin, Coordenação | Cadastra usuários com `UserRole` (`POST /api/v1/auth/register`) e configura parâmetros em `/configuracoes`. |
-| **`UC-04`** | Gerenciar Cursos, Turmas e Disciplinas | Admin, Coordenação | CRUD de `courses`, `classes` (com transição de status) e `subjects`. Rotas FE: `/turmas`, `/disciplinas`. |
-| **`UC-05`** | Estruturar Módulos Práticos e Competências | Admin, Coordenação, Professor | Define módulos sequenciais (`learning_modules`), competências (`TECHNICAL`, `SAFETY`, `PROCEDURAL`) e pesos (`module_competencies`). |
-| **`UC-06`** | Matricular Estudantes e Alocar Docentes | Admin, Coordenação | Valida capacidade `max_students` da turma (`/api/v1/enrollments`) e vincula docentes (`/api/v1/teacher-assignments`). Rota FE: `/alunos`. |
-| **`UC-07`** | Registrar Aula Ministrada em Oficina | Professor, Coordenação | Registra encontro letivo (`1..8h`), módulo e ambiente de laboratório (`POST /api/v1/lessons`). Rota FE: `/oficina`. |
-| **`UC-08`** | Realizar Chamada Rápida em 1 Clique | Professor, Coordenação | Lança `PRESENT`, `ABSENT`, `LATE` ou `JUSTIFIED` em lote (`POST /lessons/{id}/attendance`), atualiza `attendance_rate` e alerta abaixo de `78%`/`75%`. |
-| **`UC-09`** | Cadastrar Tarefas e Rubricas Industriais | Professor, Coordenação | Cria atividade prática com critérios de tolerância/NR-10/NR-12 (`POST /api/v1/practical-tasks`) e gera entregas `PENDING`. |
-| **`UC-10`** | Avaliar Entrega Prática e Gerar Evidências | Professor, Coordenação | Pontua rubricas na escala `1..5` (`POST /tasks/{id}/evaluations`), gera `skill_evidences` e atualiza conquistas. |
-| **`UC-11`** | Lançar Notas Formativas e Consolidar Médias | Professor, Coordenação | Cria avaliações (`/assessments`), lança notas em lote (`/assessments/{id}/grades`) e consolida médias (`/classes/{id}/calculate-averages`) respeitando bloqueio de turma fechada. |
-| **`UC-12`** | Monitorar Dashboard 360° e Ficha do Aluno | Professor, Coordenação, Admin | Exibe KPIs da turma (`/dashboard/teacher/classes/{id}`), evolução por módulo (`/desempenho`, `/frequencia`) e ficha individual (`/alunos/:id`). |
-| **`UC-13`** | Executar Motor Explicável de Risco e Alertas | Professor, Coordenação, Admin | Avalia frequência (`<75%` / `<78%`), tarefas atrasadas (`>=2` / `>=3`) e médias, gerando alertas com justificativa e resolução auditada (`/alerts/{id}/resolve`, `/alertas`). |
-| **`UC-14`** | Gerir Formulários e Cruzar Autoavaliação × Evidência | Professor, Coordenação | Cria formulários (`/self-assessments/forms`) e executa diagnóstico explicável (`ALIGNED`, `OVERCONFIDENCE_RISK`, `UNDERCONFIDENCE_SUPPORT`, `INSUFFICIENT_EVIDENCE`). |
-| **`UC-15`** | Consultar Desempenho, Pendências e Boletim | Aluno | Acessa `/aluno/painel` (`/dashboard/student/me`), `/aluno/notas` (`/students/{id}/attendance`), pendências (`/students/{id}/pending-tasks`) e exportação de boletim. |
-| **`UC-16`** | Submeter Autoavaliação Reflexiva (1 a 5) | Aluno | Registra nível percebido e confiança por competência dentro da janela do módulo (`POST /self-assessments/submit`). Rota FE: `/aluno/autoavaliacao`. |
-| **`UC-17`** | Acompanhar Insígnias e Nível de Habilidade | Aluno | Consulta XP, níveis e badges desbloqueadas sem rankings competitivos (`GET /gamification/badges`). |
-| **`UC-18`** | Solicitar Ajuda Confidencial e Responder Chamados | Aluno, Professor, Coordenação | Aluno abre chamado privado (`/aluno/ajuda`); docente/coordenação atende e responde na thread (`/comunicacao`, `/api/v1/help-requests`). |
-| **`UC-19`** | Publicar Avisos no Mural e Registrar Nota AES-256 | Professor, Coordenação | Publica avisos em `/announcements` e registra observações restritas criptografadas em `/pedagogical-notes` (bloqueado para `STUDENT`). |
-| **`UC-20`** | Exportar Relatórios, Auditar Logs e Anonimizar LGPD | Professor, Coordenação, Admin | Exporta relatórios CSV/JSON (`/reports/performance`), consulta `audit_logs` (`/admin/audit-logs`, Admin/Coord) e executa backup/anonimização LGPD (`DB-048`/`DB-049`, Admin). |
+| Código | Caso de Uso | Ator Principal | Descrição e Regra de Negócio | Rota no Front-end |
+| :--- | :--- | :--- | :--- | :--- |
+| **`UC-01`** | Efetuar Login Institucional | Professor / Aluno | Autentica o usuário com e-mail institucional SENAI e direciona para a visão de Professor ou Aluno. | `/` |
+| **`UC-02`** | Gerenciar Configurações, Usuários e LGPD | Professor | Permite cadastrar/editar contas de usuários, ativar/desativar acessos e definir parâmetros regimentais (75% frequência e média 6,0). | `/configuracoes` |
+| **`UC-03`** | Gerenciar Turmas e Disciplinas | Professor | Consulta a saúde acadêmica das turmas, cria novas turmas e vincula professores às unidades curriculares. | `/turmas` e `/disciplinas` |
+| **`UC-04`** | Cadastrar e Matricular Alunos | Professor | Lista estudantes com busca/filtros por situação (`Regular`, `Atenção`, `Crítico`) e matricula novos alunos. | `/alunos` |
+| **`UC-05`** | Realizar Chamada Rápida em 1 Clique | Professor | Registra presença (`P`), falta (`F`) ou justificativa (`J`) individualmente ou em lote (*"Marcar todos presentes"*), exibindo alerta se a frequência cair abaixo de **75%**. | `/oficina` |
+| **`UC-06`** | Cadastrar e Validar Práticas de Oficina | Professor | Cria atividades práticas com rubricas técnicas e normas `NR-10`/`NR-12` e valida a conclusão por aluno em 1 clique na bancada. | `/oficina` |
+| **`UC-07`** | Monitorar Dashboard e Análises | Professor | Visualiza KPIs gerais, gráfico de evolução mensal da média, distribuição de notas e evolução da frequência. | `/dashboard`, `/desempenho`, `/frequencia` |
+| **`UC-08`** | Gerenciar Alertas Acadêmicos | Professor | Filtra sinais críticos por prioridade (`Alta`, `Média`, `Baixa`) e marca os casos que já estão em acompanhamento. | `/alertas` |
+| **`UC-09`** | Registrar Acompanhamento Pedagógico 360° | Professor | Consulta a ficha individual do estudante e adiciona novos registros na linha do tempo de histórico pedagógico. | `/alunos/:id` |
+| **`UC-10`** | Gerar e Exportar Relatórios | Professor | Gera relatórios consolidados de desempenho, frequência e mapa de atenção para reuniões pedagógicas. | `/relatorios` |
+| **`UC-11`** | Consultar Desempenho, Notas e Boletim | Aluno | Exibe média geral, termômetro regimental de 75%, notas por etapa (`AV1`, `AV2`, `Oficina Prática`) e exporta o boletim individual em PDF. | `/aluno/painel` e `/aluno/notas` |
+| **`UC-12`** | Preencher Autoavaliação de Competências | Aluno | Permite ao estudante avaliar seu domínio (escala 1 a 5) nas competências técnicas e socioemocionais, comparando com a nota docente. | `/aluno/autoavaliacao` |
+| **`UC-13`** | Acompanhar Insígnias e Conquistas | Aluno | Exibe medalhas e barras de progresso desbloqueadas por assiduidade exemplar, segurança em laboratório e desempenho prático. | `/aluno/autoavaliacao` |
+| **`UC-14`** | Solicitar Ajuda Técnica ao Professor | Aluno | Envia um pedido de apoio informando disciplina, bancada/laboratório, nível de urgência e descrição da dúvida. | `/aluno/ajuda` |
+| **`UC-15`** | Responder Chamados e Publicar no Mural | Professor | Responde às dúvidas enviadas pelos alunos nas bancadas e publica comunicados oficiais no mural das turmas. | `/comunicacao` |
 
 ---
 
-## 5. Matriz de Rastreabilidade Ator × Caso de Uso
+## 5. Matriz Ator × Caso de Uso
 
 | Caso de Uso | Professor (Gestor Docente) | Aluno SENAI |
 | :--- | :---: | :---: |
