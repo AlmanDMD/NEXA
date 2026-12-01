@@ -1,4 +1,4 @@
-"""Entrypoint Serverless da Vercel para a API FastAPI do projeto NEXA."""
+"""Entrypoint Serverless catch-all da Vercel (/api/*) para a API FastAPI do projeto NEXA."""
 
 from pathlib import Path
 import sys
