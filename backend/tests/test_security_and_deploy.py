@@ -117,7 +117,7 @@ class TestVercelEntrypoint:
     @pytest.mark.parametrize(
         "relative_path",
         [
-            "api/index.py",
+            "api/[...path].py",
             "backend/api/index.py",
         ],
     )
@@ -131,3 +131,12 @@ class TestVercelEntrypoint:
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         assert isinstance(module.app, FastAPI)
+
+    def test_root_requirements_has_no_include_flag_or_bom(self) -> None:
+        repo_root = Path(__file__).resolve().parents[2]
+        raw = (repo_root / "requirements.txt").read_bytes()
+        assert not raw.startswith(b"\xef\xbb\xbf")
+        content = raw.decode("utf-8")
+        assert "-r " not in content
+        assert "fastapi" in content
+        assert "psycopg2-binary" in content
