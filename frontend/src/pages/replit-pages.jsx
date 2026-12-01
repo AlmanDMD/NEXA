@@ -35,6 +35,7 @@ import { Link, useLocation, useParams } from '../lib/router';
 import { useAcademicQueries } from '../context/AcademicContext';
 import { INITIAL_PLATFORM_USERS, UsersManagementPanel } from '../components/domain/UsersManagementPanel';
 import { UserFormModal } from '../components/domain/UserFormModal';
+import { ClassSkillsEvolutionChart } from '../components/domain/ClassSkillsEvolutionChart';
 import {
   cx,
   EmptyState,
@@ -49,8 +50,9 @@ import {
 } from '../components/ui-primitives';
 
 export function Dashboard() {
-  const { dashboard, subjects, alerts } = useAcademicQueries();
+  const { dashboard, subjects, alerts, teacherProfile } = useAcademicQueries();
   const [period, setPeriod] = useState('1º semestre 2024');
+  const teacherFirstName = (teacherProfile?.name || 'Mariana').split(' ')[0];
   const blocked = dashboard.isPending || subjects.isPending || alerts.isPending;
   const failed = dashboard.isError || subjects.isError || alerts.isError;
   if (blocked || failed || !dashboard.data || !subjects.data || !alerts.data) {
@@ -90,7 +92,7 @@ export function Dashboard() {
     <main className="animate-rise">
       <PageHeader
         eyebrow="Visão geral · Professor"
-        title="Bom dia, Prof. Mariana."
+        title={`Bom dia, Prof. ${teacherFirstName}.`}
         description="Acompanhe os sinais das suas turmas que pedem atenção e transforme dados em ação pedagógica."
         actions={
           <>
@@ -310,6 +312,7 @@ export function Dashboard() {
           </div>
         </section>
       </div>
+      <ClassSkillsEvolutionChart />
       <div className="mt-5 rounded-2xl border border-sky-100 bg-[linear-gradient(100deg,#eaf7f8,#f7fbfc)] p-5">
         <div className="flex items-start gap-3">
           <span className="rounded-xl bg-sky-700 p-2 text-white">
@@ -1815,28 +1818,60 @@ export function SettingsPage() {
 
 export function Login() {
   const [, setLocation] = useLocation();
-  const { role, setRole } = useAcademicQueries();
+  const { role, setRole, classes: classesQuery, registerAccount, loginWithCredentials, teacherProfile, activeStudent } =
+    useAcademicQueries();
+  const [authMode, setAuthMode] = useState('login'); // 'login' | 'register'
+  const [fullName, setFullName] = useState('');
+  const [selectedClass, setSelectedClass] = useState('Eletrotécnica 2A');
+  const [registrationNumber, setRegistrationNumber] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [createdBanner, setCreatedBanner] = useState('');
+
+  const availableClasses = classesQuery?.data || [];
 
   const selectProfile = (selectedRole) => {
     setRole(selectedRole);
-    if (selectedRole === 'teacher') {
-      setEmail('mariana.costa@senai-es.org.br');
-    } else {
-      setEmail('ana.ribeiro@aluno.senai.br');
+    if (authMode === 'login' && !createdBanner) {
+      if (selectedRole === 'teacher') {
+        setEmail(teacherProfile?.email || 'mariana.costa@senai-es.org.br');
+      } else {
+        setEmail('ana.ribeiro@aluno.senai.br');
+      }
     }
   };
 
   const submit = (event) => {
     event.preventDefault();
+    if (authMode === 'register') {
+      const cleanName = fullName.trim() || (role === 'teacher' ? 'Prof. Carlos Silva' : 'Lucas Andrade');
+      const cleanEmail =
+        email.trim() ||
+        (role === 'teacher' ? 'carlos.silva@senai.br' : 'lucas.andrade@aluno.senai.br');
+      registerAccount({
+        name: cleanName,
+        email: cleanEmail,
+        password: password || 'Senai@2026',
+        accountRole: role,
+        className: selectedClass,
+        registration: registrationNumber,
+      });
+      setEmail(cleanEmail);
+      setCreatedBanner(
+        `Conta de ${role === 'teacher' ? 'Professor' : 'Aluno'} criada para ${cleanName}! Faça o login abaixo para entrar.`,
+      );
+      setAuthMode('login');
+      return;
+    }
+
     setLoading(true);
+    const resolvedRole = loginWithCredentials({ email, accountRole: role });
     window.setTimeout(() => {
-      setLocation(role === 'student' ? '/aluno/painel' : '/dashboard');
-    }, 350);
+      setLocation(resolvedRole === 'student' ? '/aluno/painel' : '/dashboard');
+    }, 300);
   };
 
   return (
@@ -1900,17 +1935,64 @@ export function Login() {
                 <p className="text-[10px] font-bold uppercase tracking-widest text-sky-700">Acadêmico</p>
               </div>
             </div>
-            <div className="mb-6">
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-[.16em] text-sky-700">Acesso institucional</p>
+            <div className="mb-5">
+              <div className="mb-4 inline-flex rounded-xl border border-slate-200 bg-white p-1">
+                <button
+                  type="button"
+                  onClick={() => setAuthMode('login')}
+                  className={cx(
+                    'rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer',
+                    authMode === 'login' ? 'bg-sky-700 text-white' : 'text-slate-600 hover:bg-slate-50',
+                  )}
+                  data-testid="tab-auth-login"
+                >
+                  Fazer Login
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode('register');
+                    setCreatedBanner('');
+                  }}
+                  className={cx(
+                    'rounded-lg px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer',
+                    authMode === 'register' ? 'bg-sky-700 text-white' : 'text-slate-600 hover:bg-slate-50',
+                  )}
+                  data-testid="tab-auth-register"
+                >
+                  Criar Conta
+                </button>
+              </div>
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-[.16em] text-sky-700">
+                {authMode === 'register' ? 'Cadastro Institucional NEXA' : 'Acesso institucional'}
+              </p>
               <h2 className="font-[var(--app-font-serif)] text-3xl font-bold tracking-tight text-slate-800">
-                {role === 'teacher' ? 'Bem-vinda, Mariana.' : 'Olá, Ana Luísa.'}
+                {authMode === 'register'
+                  ? role === 'teacher'
+                    ? 'Criar conta de Professor'
+                    : 'Criar conta de Aluno'
+                  : role === 'teacher'
+                    ? `Bem-vindo(a), ${(teacherProfile?.name || 'Mariana').split(' ')[0]}.`
+                    : `Olá, ${(activeStudent?.name || 'Ana Luísa').split(' ')[0]}.`}
               </h2>
               <p className="mt-2 text-sm text-slate-500">
-                {role === 'teacher'
-                  ? 'Entre para continuar acompanhando seus estudantes.'
-                  : 'Entre para acompanhar suas notas, frequência, conquistas e oficinas.'}
+                {authMode === 'register'
+                  ? 'Cadastre seus dados institucionais para acessar a plataforma NEXA.'
+                  : role === 'teacher'
+                    ? 'Entre para continuar acompanhando seus estudantes.'
+                    : 'Entre para acompanhar suas notas, frequência, conquistas e oficinas.'}
               </p>
             </div>
+
+            {createdBanner && (
+              <div
+                className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-xs font-semibold text-emerald-800"
+                data-testid="banner-account-created"
+              >
+                <CheckCircle2 size={16} className="shrink-0 text-emerald-600" />
+                <span>{createdBanner}</span>
+              </div>
+            )}
 
             <div className="mb-6 grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-white p-1.5">
               <button
@@ -1943,7 +2025,53 @@ export function Login() {
               </button>
             </div>
 
-            <form onSubmit={submit} className="space-y-5">
+            <form onSubmit={submit} className="space-y-4">
+              {authMode === 'register' && (
+                <>
+                  <label className="block text-xs font-bold text-slate-700">
+                    Nome completo
+                    <input
+                      type="text"
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder={role === 'teacher' ? 'Ex: Prof. Carlos Silva' : 'Ex: Lucas Andrade'}
+                      className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm font-normal text-slate-700 outline-none transition-colors placeholder:text-slate-400 focus:border-sky-600 focus:ring-4 focus:ring-sky-100"
+                      data-testid="input-register-name"
+                    />
+                  </label>
+                  {role === 'student' && (
+                    <div className="grid grid-cols-2 gap-3">
+                      <label className="block text-xs font-bold text-slate-700">
+                        Turma SENAI
+                        <select
+                          value={selectedClass}
+                          onChange={(e) => setSelectedClass(e.target.value)}
+                          className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal text-slate-700 outline-none focus:border-sky-600"
+                          data-testid="select-register-class"
+                        >
+                          {availableClasses.map((c) => (
+                            <option key={c.id} value={c.name}>
+                              {c.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="block text-xs font-bold text-slate-700">
+                        Matrícula / RA
+                        <input
+                          type="text"
+                          value={registrationNumber}
+                          onChange={(e) => setRegistrationNumber(e.target.value)}
+                          placeholder="Ex: 2026.1045"
+                          className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal text-slate-700 outline-none focus:border-sky-600"
+                          data-testid="input-register-ra"
+                        />
+                      </label>
+                    </div>
+                  )}
+                </>
+              )}
               <label className="block text-xs font-bold text-slate-700">
                 E-mail institucional
                 <input
@@ -2004,9 +2132,13 @@ export function Login() {
               >
                 {loading
                   ? 'Entrando...'
-                  : role === 'teacher'
-                    ? 'Entrar como Professor'
-                    : 'Entrar como Aluno'}{' '}
+                  : authMode === 'register'
+                    ? role === 'teacher'
+                      ? 'Criar Conta de Professor'
+                      : 'Criar Conta de Aluno'
+                    : role === 'teacher'
+                      ? 'Entrar como Professor'
+                      : 'Entrar como Aluno'}{' '}
                 {!loading && <ChevronRight size={17} />}
               </button>
             </form>
