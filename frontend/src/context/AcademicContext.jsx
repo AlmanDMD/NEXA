@@ -33,6 +33,29 @@ function slugifyNameToEmail(fullName) {
 }
 
 function buildInstitutionalDirectory() {
+  const defaultInstitutionalAccounts = [
+    {
+      id: 'inst-default-student',
+      studentId: academicStudents[0]?.id || 's-01',
+      name: 'Aluno Institucional NEXA',
+      email: 'aluno@nexa.edu.br',
+      role: 'student',
+      registration: 'ALU-NEXA-001',
+      className: academicStudents[0]?.className || 'Eletrotécnica 2A',
+      status: 'ACTIVE',
+      password: 'Aluno@2026',
+    },
+    {
+      id: 'inst-default-teacher',
+      name: 'Professor Institucional NEXA',
+      email: 'professor@nexa.edu.br',
+      role: 'teacher',
+      registration: 'DOC-NEXA-001',
+      status: 'ACTIVE',
+      password: 'Professor@2026',
+    },
+  ];
+
   const teacherRecords = [
     {
       id: 'inst-t-01',
@@ -67,7 +90,7 @@ function buildInstitutionalDirectory() {
   }));
 
   const uniqueByEmail = new Map();
-  for (const record of [...teacherRecords, ...studentRecords]) {
+  for (const record of [...defaultInstitutionalAccounts, ...teacherRecords, ...studentRecords]) {
     if (!uniqueByEmail.has(record.email)) {
       uniqueByEmail.set(record.email, record);
     }

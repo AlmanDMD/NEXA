@@ -1,25 +1,51 @@
-const API_BASE_URL =
-  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_URL) ||
-  'http://127.0.0.1:8000';
+const CONFIGURED_API_URL =
+  typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_URL
+    ? String(import.meta.env.VITE_API_URL).replace(/\/+$/, '')
+    : '';
+
+function resolveApiBaseUrl() {
+  if (CONFIGURED_API_URL) return CONFIGURED_API_URL;
+  if (
+    typeof window !== 'undefined' &&
+    window.location &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+  ) {
+    return 'http://127.0.0.1:8000';
+  }
+  return '';
+}
 
 export async function apiRequest(endpoint, options = {}) {
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options.headers || {}),
-    },
-    ...options,
-  });
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const err = new Error(payload.message || `Erro HTTP ${response.status}`);
-    err.status = response.status;
-    err.code = payload.error || 'HTTP_ERROR';
-    err.payload = payload;
-    throw err;
+  const baseUrl = resolveApiBaseUrl();
+  if (!baseUrl) {
+    throw new Error('API_OFFLINE');
   }
-  return payload;
+
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timeoutId = controller ? setTimeout(() => controller.abort(), 2500) : null;
+
+  try {
+    const response = await fetch(`${baseUrl}${endpoint}`, {
+      credentials: 'include',
+      signal: controller ? controller.signal : undefined,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(options.headers || {}),
+      },
+      ...options,
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const err = new Error(payload.message || `Erro HTTP ${response.status}`);
+      err.status = response.status;
+      err.code = payload.error || 'HTTP_ERROR';
+      err.payload = payload;
+      throw err;
+    }
+    return payload;
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+  }
 }
 
 export async function loginInstitutionalApi({ email, password, expectedRole }) {
