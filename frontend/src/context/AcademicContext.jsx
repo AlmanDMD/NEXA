@@ -98,12 +98,50 @@ function buildInstitutionalDirectory() {
   return Array.from(uniqueByEmail.values());
 }
 
+const AUTH_STORAGE_KEY = 'nexa_authenticated_user';
+
+function loadStoredAuthUser() {
+  try {
+    if (typeof window === 'undefined' || !window.sessionStorage) return null;
+    const raw = window.sessionStorage.getItem(AUTH_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function AcademicDataProvider({ children }) {
-  const [role, setRole] = useState('student'); // 'teacher' | 'student'
-  const [teacherProfile, setTeacherProfile] = useState({
-    name: 'Mariana Costa',
-    email: 'mariana.costa@nexa.edu.br',
+  const [authenticatedUser, setAuthenticatedUser] = useState(() => loadStoredAuthUser());
+  const [role, setRole] = useState(() => loadStoredAuthUser()?.role || 'student'); // 'teacher' | 'student'
+  const [teacherProfile, setTeacherProfile] = useState(() => {
+    const stored = loadStoredAuthUser();
+    if (stored?.role === 'teacher') {
+      return { name: stored.fullName || 'Professor', email: stored.email || '' };
+    }
+    return {
+      name: 'Professor',
+      email: 'professor@nexa.edu.br',
+    };
   });
+
+  const persistAuthUser = (nextUser) => {
+    setAuthenticatedUser(nextUser);
+    try {
+      if (typeof window !== 'undefined' && window.sessionStorage) {
+        if (nextUser) {
+          window.sessionStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
+        } else {
+          window.sessionStorage.removeItem(AUTH_STORAGE_KEY);
+        }
+      }
+    } catch {
+      // Ignora indisponibilidade de sessionStorage
+    }
+  };
+
+  const logout = () => {
+    persistAuthUser(null);
+  };
   const [institutionalDirectory, setInstitutionalDirectory] = useState(() =>
     buildInstitutionalDirectory(),
   );
@@ -383,11 +421,22 @@ export function AcademicDataProvider({ children }) {
         expectedRole: accountRole,
       });
       const serverRole = tokenPayload.user?.role === 'TEACHER' ? 'teacher' : 'student';
+      const resolvedFullName = (tokenPayload.user?.profile?.full_name || '').trim();
+      const resolvedClassName = (tokenPayload.user?.profile?.class_name || '').trim();
+      const sessionUser = {
+        id: tokenPayload.user?.id || null,
+        email: tokenPayload.user?.email || cleanEmail,
+        role: serverRole,
+        fullName: resolvedFullName,
+        registrationNumber: tokenPayload.user?.profile?.registration_number || '',
+        className: resolvedClassName,
+      };
       setRole(serverRole);
+      persistAuthUser(sessionUser);
       if (serverRole === 'teacher') {
         setTeacherProfile({
-          name: tokenPayload.user?.profile?.full_name || 'Professor',
-          email: tokenPayload.user?.email || cleanEmail,
+          name: resolvedFullName || 'Professor',
+          email: sessionUser.email,
         });
       }
       return { ok: true, role: serverRole, user: tokenPayload.user };
@@ -414,6 +463,14 @@ export function AcademicDataProvider({ children }) {
     }
 
     setRole(matched.role);
+    persistAuthUser({
+      id: matched.id,
+      email: matched.email,
+      role: matched.role,
+      fullName: matched.name || '',
+      registrationNumber: matched.registration || '',
+      className: matched.className || '',
+    });
     if (matched.role === 'student' && matched.studentId) {
       setActiveStudentId(matched.studentId);
     } else if (matched.role === 'teacher') {
@@ -431,6 +488,8 @@ export function AcademicDataProvider({ children }) {
     () => ({
       role,
       setRole,
+      authenticatedUser,
+      logout,
       teacherProfile,
       setTeacherProfile,
       institutionalDirectory,
@@ -475,6 +534,7 @@ export function AcademicDataProvider({ children }) {
     }),
     [
       role,
+      authenticatedUser,
       teacherProfile,
       institutionalDirectory,
       activeStudentId,

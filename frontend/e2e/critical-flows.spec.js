@@ -32,8 +32,8 @@ export const CRITICAL_E2E_FLOWS = [
       'button-role-student',
       'input-email',
       'input-password',
-      'header-switch-teacher',
-      'header-switch-student',
+      'sidebar-user-identity',
+      'sidebar-user-name',
     ],
   },
   {
@@ -79,7 +79,7 @@ export const CRITICAL_E2E_FLOWS = [
       'Verificar comparativo visual entre Autoavaliação do Aluno e Avaliação Docente e galeria de conquistas',
     ],
     requiredTestIds: [
-      'select-preview-student',
+      'sidebar-user-subtitle',
     ],
   },
   {
