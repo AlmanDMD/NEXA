@@ -1,0 +1,27 @@
+# Ignorar artefatos pesados e não necessários para o runtime na Vercel
+.git/
+.github/
+.vscode/
+.kilo/
+.pytest_cache/
+backend/.venv/
+backend/.pytest_cache/
+backend/.coverage
+backend/tests/
+tests/
+frontend/node_modules/
+frontend/e2e/
+BancoNexa/
+Diagrama_caso_de_uso/
+docs/
+prisma/
+scripts/
+backups/
+pgdata/
+*.sqlite
+*.sqlite3
+*.db
+*.log
+*.pptx
+docker-compose.yml
+Roteiro_Apresentacao_NEXA.md

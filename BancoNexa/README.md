@@ -1,100 +1,105 @@
-# 🗄️ Workspace de Banco de Dados — Projeto NEXA (SENAI)
+# Banco de Dados — NEXA
 
-Este diretório concentra os artefatos, modelos, scripts **SQL nativos (PostgreSQL 16)**, configuração **Docker**, **Migrations SQL versionadas**, contratos de **Tipos Enum** e validações da trilha de **Banco de Dados (`DB-001` a `DB-050`)** do **Sistema Inteligente de Monitoramento do Desempenho Acadêmico — SENAI (NEXA)**.
+A camada de dados do NEXA é responsável pela persistência das informações acadêmicas, relacionamentos entre entidades, integridade referencial, consultas analíticas e governança dos dados.
 
-> **Diretriz Arquitetural de Banco de Dados**: Todo o desenvolvimento de banco de dados do projeto NEXA é construído sobre **Docker + PostgreSQL 16 + SQL Nativo (DDL/DML/PLpgSQL)**.
+A estrutura relacional está especificada para **PostgreSQL 16**. O repositório mantém documentação de modelagem, scripts SQL, migrations versionadas e um schema Prisma.
+
+## Tecnologias
+
+| Tecnologia | Responsabilidade |
+|---|---|
+| PostgreSQL 16 | Sistema gerenciador de banco de dados relacional. |
+| SQL / PL/pgSQL | Definição de estruturas, restrições, funções e consultas. |
+| Docker Compose | Definição do serviço PostgreSQL e persistência em volume. |
+| Prisma Schema | Representação declarativa dos modelos, enums e relacionamentos. |
+| Migrations SQL | Versionamento das alterações estruturais do banco. |
+
+## Organização dos arquivos
+
+~~~text
+BancoNexa/
+├── docker/
+│   └── initdb/         # Scripts de inicialização do PostgreSQL
+├── migrations/         # Migrations SQL versionadas
+├── sql/                # DDL, DML, seeds e consultas
+├── types/              # Tipos e documentação de dados
+├── 01-*.md             # Modelo conceitual
+├── 02-*.md             # Modelo lógico em 3FN
+├── ...                 # Especificações DB-001 a DB-050
+└── README.md
+
+prisma/
+├── schema.prisma       # Modelos, enums e relações
+└── migrations/         # Histórico de migrations Prisma
+~~~
+
+## Organização lógica dos dados
+
+| Domínio | Entidades e estruturas |
+|---|---|
+| Usuários e segurança | Usuários, perfis, sessões, papéis e logs de auditoria. |
+| Estrutura acadêmica | Cursos, turmas, disciplinas, módulos, competências e matrículas. |
+| Diário eletrônico | Aulas ministradas, registros de presença e avaliações. |
+| Atividades práticas | Tarefas, critérios, submissões e avaliações por rubrica. |
+| Desempenho | Notas, autoavaliações, evidências, alertas e diagnósticos explicáveis. |
+| Comunicação | Avisos, solicitações confidenciais, observações pedagógicas e mensagens. |
+| Gamificação | Conquistas, distintivos e histórico de marcos do estudante. |
+| Governança | Auditoria, índices, retenção, anonimização e rotinas de backup. |
+
+A modelagem documenta chaves primárias e estrangeiras, restrições, tipos, enumerações e regras de integridade. O modelo lógico é organizado em terceira forma normal (3FN).
+
+## Views analíticas
+
+| View | Finalidade |
+|---|---|
+| `vw_student_360_performance` | Visão consolidada de desempenho do estudante. |
+| `vw_module_attendance_risk` | Indicadores de frequência e risco por módulo. |
+| `vw_self_eval_discrepancy` | Comparação entre autoavaliação e avaliação docente. |
+
+## Persistência e infraestrutura
+
+O serviço PostgreSQL é definido em [docker-compose.yml](../docker-compose.yml), utiliza a imagem `postgres:16-alpine` e mantém os dados no volume `nexa_postgres_data`. Os scripts de inicialização são montados a partir de `BancoNexa/docker/initdb`.
+
+O schema Prisma está em [prisma/schema.prisma](../prisma/schema.prisma). As migrations SQL e Prisma mantêm o histórico de evolução da estrutura.
+
+## Configurações de ambiente
+
+| Variável | Finalidade |
+|---|---|
+| `POSTGRES_CONTAINER_NAME` | Identificação do container. |
+| `POSTGRES_HOST` | Host da instância PostgreSQL. |
+| `POSTGRES_PORT` | Porta publicada para conexão. |
+| `POSTGRES_USER` | Usuário da instância. |
+| `POSTGRES_PASSWORD` | Credencial do usuário do banco. |
+| `POSTGRES_DB` | Nome do banco de dados. |
+| `POSTGRES_TZ` | Fuso horário da instância. |
+| `DATABASE_URL` | String de conexão utilizada pelas aplicações e ferramentas. |
+
+As credenciais devem ser mantidas em variáveis protegidas e nunca incluídas em commits. O valor de `DATABASE_URL` deve corresponder ao ambiente e ao driver utilizado pela aplicação.
+
+## Migrations e integridade
+
+As migrations registram alterações no schema de forma versionada. Os scripts de validação verificam estruturas e requisitos de banco associados aos itens DB-001 a DB-050.
+
+As alterações devem preservar integridade referencial, restrições, índices e compatibilidade com os modelos utilizados pelo back-end.
+
+## Backup, retenção e privacidade
+
+A documentação do banco contempla:
+
+- Rotinas de backup e restauração com ferramentas PostgreSQL.
+- Políticas de retenção e anonimização de dados.
+- Registro de operações sensíveis em estruturas de auditoria.
+- Proteção de informações pessoais e acadêmicas.
+- Índices e otimizações para consultas analíticas.
+
+## Documentação complementar
+
+- [Modelo conceitual](./01-modelo-conceitual.md)
+- [Modelo lógico relacional — 3FN](./02-modelo-logico-3fn.md)
+- [Instância PostgreSQL e Docker](./03-instancia-postgresql-docker.md)
+- [Estrutura de migrations](./04-estrutura-migrations-versionadas.md)
+- [Enumerações globais](./05-enumeracoes-globais-sistema.md)
+- [Documentação detalhada dos itens DB-001 a DB-050](./)
 
 ---
-
-## 📂 Estrutura de Entregáveis (Sprint 1 / Lote 1)
-
-| Card | Entregável | Caminho no Repositório | Status |
-|---|---|---|---|
-| **`DB-001`** | Modelo Conceitual e Entidades do Domínio Acadêmico SENAI | [`docs/banco/01-modelo-conceitual.md`](../docs/banco/01-modelo-conceitual.md) e [`BancoNexa/01-modelo-conceitual.md`](./01-modelo-conceitual.md) | ✅ Concluído |
-| **`DB-002`** | Modelo Lógico Relacional Normalizado (3FN) + Script DDL SQL | [`docs/banco/02-modelo-logico-3fn.md`](../docs/banco/02-modelo-logico-3fn.md) e [`BancoNexa/sql/02_modelo_logico_3fn.sql`](./sql/02_modelo_logico_3fn.sql) | ✅ Concluído |
-| **`DB-003`** | Instância PostgreSQL 16 e Ambiente Docker Compose | [`docker-compose.yml`](../docker-compose.yml), [`.env.example`](../.env.example), [`BancoNexa/docker/initdb/`](./docker/initdb/) e [`docs/banco/03-instancia-postgresql-docker.md`](../docs/banco/03-instancia-postgresql-docker.md) | ✅ Concluído |
-| **`DB-004`** | Estrutura de Esquema e Migrations SQL Versionadas | [`prisma/schema.prisma`](../prisma/schema.prisma), [`prisma/migrations/`](../prisma/migrations/), [`BancoNexa/migrations/`](./migrations/), [`scripts/db-migrate.js`](../scripts/db-migrate.js) e [`docs/banco/04-estrutura-migrations-versionadas.md`](../docs/banco/04-estrutura-migrations-versionadas.md) | ✅ Concluído |
-| **`DB-005`** | Enumerações Globais de Sistema (Roles, Status, Graus de Risco) | [`BancoNexa/sql/05_enums_globais.sql`](./sql/05_enums_globais.sql), [`BancoNexa/types/`](./types/) e [`docs/banco/05-enumeracoes-globais-sistema.md`](../docs/banco/05-enumeracoes-globais-sistema.md) | ✅ Concluído |
-| **`DB-006`** | Tabela de Usuários (`users`) com Hash Seguro de Senha | [`BancoNexa/sql/06_tabela_users.sql`](./sql/06_tabela_users.sql), [`prisma/migrations/20261105000000_create_users_table/`](../prisma/migrations/20261105000000_create_users_table/) e [`docs/banco/06-tabela-usuarios-hash-senha.md`](../docs/banco/06-tabela-usuarios-hash-senha.md) | ✅ Concluído |
-| **`DB-007`** | Tabela de Perfis de Usuário (`user_profiles`) e Dados de Contato | [`BancoNexa/sql/07_tabela_user_profiles.sql`](./sql/07_tabela_user_profiles.sql), [`prisma/migrations/20261105010000_create_user_profiles_table/`](../prisma/migrations/20261105010000_create_user_profiles_table/) e [`docs/banco/07-tabela-perfis-usuario-lgpd.md`](../docs/banco/07-tabela-perfis-usuario-lgpd.md) | ✅ Concluído |
-| **`DB-008`** | Tabela de Sessões e Refresh Tokens com Revogação (`auth_sessions`) | [`BancoNexa/sql/08_tabela_auth_sessions.sql`](./sql/08_tabela_auth_sessions.sql), [`prisma/migrations/20261105020000_create_auth_sessions_table/`](../prisma/migrations/20261105020000_create_auth_sessions_table/) e [`docs/banco/08-tabela-sessoes-refresh-tokens.md`](../docs/banco/08-tabela-sessoes-refresh-tokens.md) | ✅ Concluído |
-| **`DB-009`** | Tabela de Registro de Atividades e Auditoria (`audit_logs`) | [`BancoNexa/sql/09_tabela_audit_logs.sql`](./sql/09_tabela_audit_logs.sql), [`prisma/migrations/20261105030000_create_audit_logs_table/`](../prisma/migrations/20261105030000_create_audit_logs_table/) e [`docs/banco/09-tabela-auditoria-logs-jsonb.md`](../docs/banco/09-tabela-auditoria-logs-jsonb.md) | ✅ Concluído |
-| **`DB-010`** | Script Base de Migração Inicial e Verificação de Conexão | [`prisma/check-connection.ts`](../prisma/check-connection.ts), [`BancoNexa/sql/10_migracao_inicial_lote1_e_sanidade.sql`](./sql/10_migracao_inicial_lote1_e_sanidade.sql), [`README.md`](../README.md) e [`docs/banco/10-migracao-inicial-verificacao-conexao.md`](../docs/banco/10-migracao-inicial-verificacao-conexao.md) | ✅ Concluído (Lote 1 Finalizado) |
-
----
-
-## 📂 Estrutura de Entregáveis (Sprint 2 / Lote 2 — Gestão Acadêmica & Estrutura SENAI)
-
-| Card | Entregável | Caminho no Repositório | Status |
-|---|---|---|---|
-| **`DB-011`** | Tabela de Cursos Técnicos (`courses`) | [`BancoNexa/sql/11_tabela_courses.sql`](./sql/11_tabela_courses.sql), [`prisma/migrations/20261118000000_create_courses_table/`](../prisma/migrations/20261118000000_create_courses_table/), [`BancoNexa/types/schema-models.ts`](./types/schema-models.ts) e [`docs/banco/11-tabela-cursos-tecnicos-senai.md`](../docs/banco/11-tabela-cursos-tecnicos-senai.md) | ✅ Concluído |
-| **`DB-012`** | Tabela de Turmas Acadêmicas (`classes`) | [`BancoNexa/sql/12_tabela_classes.sql`](./sql/12_tabela_classes.sql), [`prisma/migrations/20261118010000_create_classes_table/`](../prisma/migrations/20261118010000_create_classes_table/), [`BancoNexa/types/schema-models.ts`](./types/schema-models.ts) e [`docs/banco/12-tabela-turmas-academicas-classes.md`](../docs/banco/12-tabela-turmas-academicas-classes.md) | ✅ Concluído |
-| **`DB-013`** | Tabela de Disciplinas Teórico-Práticas (`subjects`) | [`BancoNexa/sql/13_tabela_subjects.sql`](./sql/13_tabela_subjects.sql), [`prisma/migrations/20261118020000_create_subjects_table/`](../prisma/migrations/20261118020000_create_subjects_table/), [`BancoNexa/types/schema-models.ts`](./types/schema-models.ts) e [`docs/banco/13-tabela-disciplinas-subjects.md`](../docs/banco/13-tabela-disciplinas-subjects.md) | ✅ Concluído |
-| **`DB-014`** | Tabela de Módulos de Aprendizagem Prática SENAI (`learning_modules`) | [`BancoNexa/sql/14_tabela_learning_modules.sql`](./sql/14_tabela_learning_modules.sql), [`prisma/migrations/20261118030000_create_learning_modules_table/`](../prisma/migrations/20261118030000_create_learning_modules_table/), [`BancoNexa/types/schema-models.ts`](./types/schema-models.ts) e [`docs/banco/14-tabela-modulos-aprendizagem-pratica-learning-modules.md`](../docs/banco/14-tabela-modulos-aprendizagem-pratica-learning-modules.md) | ✅ Concluído |
-| **`DB-015`** | Tabela de Competências e Habilidades Técnicas (`competencies`) | [`BancoNexa/sql/15_tabela_competencies.sql`](./sql/15_tabela_competencies.sql), [`prisma/migrations/20261118040000_create_competencies_table/`](../prisma/migrations/20261118040000_create_competencies_table/), [`BancoNexa/types/schema-models.ts`](./types/schema-models.ts) e [`docs/banco/15-tabela-competencias-habilidades-competencies.md`](../docs/banco/15-tabela-competencias-habilidades-competencies.md) | ✅ Concluído |
-| **`DB-016`** | Relacionamento Módulo-Competência (`module_competencies`) + Seed Preliminar | [`BancoNexa/sql/16_tabela_module_competencies.sql`](./sql/16_tabela_module_competencies.sql), [`BancoNexa/sql/16_seed_preliminar_module_competencies.sql`](./sql/16_seed_preliminar_module_competencies.sql), [`prisma/migrations/20261118050000_create_module_competencies_table/`](../prisma/migrations/20261118050000_create_module_competencies_table/) e [`docs/banco/16-tabela-relacionamento-modulo-competencia-module-competencies.md`](../docs/banco/16-tabela-relacionamento-modulo-competencia-module-competencies.md) | ✅ Concluído |
-| **`DB-017`** | Tabela de Matrículas de Estudantes (`enrollments`) | [`BancoNexa/sql/17_tabela_enrollments.sql`](./sql/17_tabela_enrollments.sql), [`prisma/migrations/20261118060000_create_enrollments_table/`](../prisma/migrations/20261118060000_create_enrollments_table/), [`BancoNexa/types/schema-models.ts`](./types/schema-models.ts) e [`docs/banco/17-tabela-matriculas-estudantes-enrollments.md`](../docs/banco/17-tabela-matriculas-estudantes-enrollments.md) | ✅ Concluído |
-| **`DB-018`** | Associação de Professores a Disciplinas e Turmas (`teacher_assignments`) | [`BancoNexa/sql/18_tabela_teacher_assignments.sql`](./sql/18_tabela_teacher_assignments.sql), [`prisma/migrations/20261118070000_create_teacher_assignments_table/`](../prisma/migrations/20261118070000_create_teacher_assignments_table/), [`BancoNexa/types/schema-models.ts`](./types/schema-models.ts) e [`docs/banco/18-tabela-associacao-professores-teacher-assignments.md`](../docs/banco/18-tabela-associacao-professores-teacher-assignments.md) | ✅ Concluído |
-| **`DB-019`** | Constraints de Unicidade e Integridade Acadêmica em Matrículas | [`BancoNexa/sql/19_constraints_integridade_academica_matriculas.sql`](./sql/19_constraints_integridade_academica_matriculas.sql), [`BancoNexa/sql/19_testes_violacao_constraints.sql`](./sql/19_testes_violacao_constraints.sql), [`prisma/migrations/20261118080000_enforce_academic_integrity_constraints/`](../prisma/migrations/20261118080000_enforce_academic_integrity_constraints/) e [`docs/banco/19-constraints-integridade-academica-matriculas.md`](../docs/banco/19-constraints-integridade-academica-matriculas.md) | ✅ Concluído |
-| **`DB-020`** | Seed de Estrutura Curricular SENAI (Mecânica e Metrologia) | [`prisma/seed.ts`](../prisma/seed.ts), [`BancoNexa/sql/20_seed_estrutura_curricular_senai.sql`](./sql/20_seed_estrutura_curricular_senai.sql) e [`docs/banco/20-seed-estrutura-curricular-senai.md`](../docs/banco/20-seed-estrutura-curricular-senai.md) | ✅ Concluído (Lote 2 Finalizado) |
-
----
-
-## 📂 Estrutura de Entregáveis (Sprint 3 / Lote 3 — Diário de Classe: Notas & Frequência)
-
-| Card | Entregável | Caminho no Repositório | Status |
-|---|---|---|---|
-| **`DB-021`** | Tabela de Aulas Ministradas e Diário de Bordo (`class_lessons`) | [`BancoNexa/sql/21_tabela_class_lessons.sql`](./sql/21_tabela_class_lessons.sql), [`prisma/migrations/20261123000000_create_class_lessons_table/`](../prisma/migrations/20261123000000_create_class_lessons_table/), [`BancoNexa/types/schema-models.ts`](./types/schema-models.ts) e [`docs/banco/21-tabela-aulas-ministradas-class-lessons.md`](../docs/banco/21-tabela-aulas-ministradas-class-lessons.md) | ✅ Concluído |
-| **`DB-022`** | Tabela de Registros de Presença e Faltas (`attendance_records`) | [`BancoNexa/sql/22_tabela_attendance_records.sql`](./sql/22_tabela_attendance_records.sql), [`prisma/migrations/20261123010000_create_attendance_records_table/`](../prisma/migrations/20261123010000_create_attendance_records_table/), [`BancoNexa/types/schema-models.ts`](./types/schema-models.ts) e [`docs/banco/22-tabela-registros-presenca-attendance-records.md`](../docs/banco/22-tabela-registros-presenca-attendance-records.md) | ✅ Concluído |
-| **`DB-023`** | Tabela de Tarefas e Atividades Práticas (`practical_tasks`) | [`BancoNexa/sql/23_tabela_practical_tasks.sql`](./sql/23_tabela_practical_tasks.sql), [`prisma/migrations/20261123020000_create_practical_tasks_table/`](../prisma/migrations/20261123020000_create_practical_tasks_table/), [`BancoNexa/types/schema-models.ts`](./types/schema-models.ts) e [`docs/banco/23-tabela-tarefas-praticas-practical-tasks.md`](../docs/banco/23-tabela-tarefas-praticas-practical-tasks.md) | ✅ Concluído |
-| **`DB-024`** | Tabela de Critérios de Avaliação Prática / Rubricas (`task_criteria`) | [`BancoNexa/sql/24_tabela_task_criteria.sql`](./sql/24_tabela_task_criteria.sql), [`prisma/migrations/20261123030000_create_task_criteria_table/`](../prisma/migrations/20261123030000_create_task_criteria_table/), [`BancoNexa/types/schema-models.ts`](./types/schema-models.ts) e [`docs/banco/24-tabela-criterios-avaliacao-pratica-task-criteria.md`](../docs/banco/24-tabela-criterios-avaliacao-pratica-task-criteria.md) | ✅ Concluído |
-| **`DB-025`** | Tabela de Submissões e Entregas Práticas (`task_submissions`) | [`BancoNexa/sql/25_tabela_task_submissions.sql`](./sql/25_tabela_task_submissions.sql), [`prisma/migrations/20261123040000_create_task_submissions_table/`](../prisma/migrations/20261123040000_create_task_submissions_table/), [`BancoNexa/types/schema-models.ts`](./types/schema-models.ts) e [`docs/banco/25-tabela-submissoes-entregas-praticas-task-submissions.md`](../docs/banco/25-tabela-submissoes-entregas-praticas-task-submissions.md) | ✅ Concluído |
-| **`DB-026`** | Tabela de Avaliações por Rubrica dos Professores (`submission_evaluations`) | [`BancoNexa/sql/26_tabela_submission_evaluations.sql`](./sql/26_tabela_submission_evaluations.sql), [`prisma/migrations/20261123050000_create_submission_evaluations_table/`](../prisma/migrations/20261123050000_create_submission_evaluations_table/), [`BancoNexa/types/schema-models.ts`](./types/schema-models.ts) e [`docs/banco/26-tabela-avaliacoes-rubrica-submission-evaluations.md`](../docs/banco/26-tabela-avaliacoes-rubrica-submission-evaluations.md) | ✅ Concluído |
-| **`DB-027`** | Tabela de Avaliações Formativas e Provas (`academic_assessments`) | [`BancoNexa/sql/27_tabela_academic_assessments.sql`](./sql/27_tabela_academic_assessments.sql), [`prisma/migrations/20261123060000_create_academic_assessments_table/`](../prisma/migrations/20261123060000_create_academic_assessments_table/), [`BancoNexa/types/schema-models.ts`](./types/schema-models.ts) e [`docs/banco/27-tabela-avaliacoes-formativas-provas-academic-assessments.md`](../docs/banco/27-tabela-avaliacoes-formativas-provas-academic-assessments.md) | ✅ Concluído |
-| **`DB-028`** | Tabela de Notas e Menções Finais (`student_grades`) | [`BancoNexa/sql/28_tabela_student_grades.sql`](./sql/28_tabela_student_grades.sql), [`prisma/migrations/20261123070000_create_student_grades_table/`](../prisma/migrations/20261123070000_create_student_grades_table/), [`BancoNexa/types/schema-models.ts`](./types/schema-models.ts) e [`docs/banco/28-tabela-notas-mencoes-finais-student-grades.md`](../docs/banco/28-tabela-notas-mencoes-finais-student-grades.md) | ✅ Concluído |
-| **`DB-029`** | Triggers / Funções para Validação de Período Letivo Fechado | [`BancoNexa/sql/29_triggers_periodo_letivo_fechado.sql`](./sql/29_triggers_periodo_letivo_fechado.sql), [`prisma/migrations/20261123080000_enforce_closed_class_period_triggers/`](../prisma/migrations/20261123080000_enforce_closed_class_period_triggers/), [`prisma/schema.prisma`](../prisma/schema.prisma) e [`docs/banco/29-triggers-validacao-periodo-letivo-fechado.md`](../docs/banco/29-triggers-validacao-periodo-letivo-fechado.md) | ✅ Concluído |
-| **`DB-030`** | Seed com Registro Realista de Frequências e Notas Parciais (30 Alunos) | [`prisma/seed.ts`](../prisma/seed.ts), [`BancoNexa/sql/30_seed_frequencias_notas_parciais.sql`](./sql/30_seed_frequencias_notas_parciais.sql) e [`docs/banco/30-seed-frequencias-notas-parciais.md`](../docs/banco/30-seed-frequencias-notas-parciais.md) | ✅ Concluído (Lote 3 Finalizado) |
-
----
-
-## 📂 Estrutura de Entregáveis (Sprint 4 / Lote 4 — Autoavaliação, Evidências, Alertas & Diagnóstico 360°)
-
-| Card | Entregável | Caminho no Repositório | Status |
-|---|---|---|---|
-| **`DB-031`** | Tabela de Formulários de Autoavaliação (`self_assessment_forms`) | [`BancoNexa/sql/31_tabela_self_assessment_forms.sql`](./sql/31_tabela_self_assessment_forms.sql), [`prisma/migrations/20261123090000_create_self_assessment_forms_table/`](../prisma/migrations/20261123090000_create_self_assessment_forms_table/), [`BancoNexa/types/schema-models.ts`](./types/schema-models.ts) e [`docs/banco/31-tabela-formularios-autoavaliacao-self-assessment-forms.md`](../docs/banco/31-tabela-formularios-autoavaliacao-self-assessment-forms.md) | ✅ Concluído |
-| **`DB-032`** | Tabela de Respostas de Autoavaliação do Aluno (`student_self_assessments`) | [`BancoNexa/sql/32_tabela_student_self_assessments.sql`](./sql/32_tabela_student_self_assessments.sql), [`prisma/migrations/20261123100000_create_student_self_assessments_table/`](../prisma/migrations/20261123100000_create_student_self_assessments_table/), [`BancoNexa/types/schema-models.ts`](./types/schema-models.ts) e [`docs/banco/32-tabela-respostas-autoavaliacao-student-self-assessments.md`](../docs/banco/32-tabela-respostas-autoavaliacao-student-self-assessments.md) | ✅ Concluído |
-| **`DB-033`** | Tabela de Evidências Práticas de Habilidades (`skill_evidences`) | [`BancoNexa/sql/33_tabela_skill_evidences.sql`](./sql/33_tabela_skill_evidences.sql), [`prisma/migrations/20261126000000_create_skill_evidences_table/`](../prisma/migrations/20261126000000_create_skill_evidences_table/), [`BancoNexa/types/schema-models.ts`](./types/schema-models.ts) e [`docs/banco/33-tabela-evidencias-praticas-skill-evidences.md`](../docs/banco/33-tabela-evidencias-praticas-skill-evidences.md) | ✅ Concluído |
-| **`DB-034`** | Tabela de Alertas e Indicadores de Risco (`academic_alerts`) | [`BancoNexa/sql/34_tabela_academic_alerts.sql`](./sql/34_tabela_academic_alerts.sql), [`prisma/migrations/20261126010000_create_academic_alerts_table/`](../prisma/migrations/20261126010000_create_academic_alerts_table/), [`BancoNexa/types/schema-models.ts`](./types/schema-models.ts) e [`docs/banco/34-tabela-alertas-indicadores-risco-academic-alerts.md`](../docs/banco/34-tabela-alertas-indicadores-risco-academic-alerts.md) | ✅ Concluído |
-| **`DB-035`** | Tabela de Diagnósticos Explicáveis de Turma (`explainable_diagnostics`) | [`BancoNexa/sql/35_tabela_explainable_diagnostics.sql`](./sql/35_tabela_explainable_diagnostics.sql), [`prisma/migrations/20261126020000_create_explainable_diagnostics_table/`](../prisma/migrations/20261126020000_create_explainable_diagnostics_table/), [`BancoNexa/types/schema-models.ts`](./types/schema-models.ts) e [`docs/banco/35-tabela-diagnosticos-explicaveis-explainable-diagnostics.md`](../docs/banco/35-tabela-diagnosticos-explicaveis-explainable-diagnostics.md) | ✅ Concluído |
-| **`DB-036`** | View Analítica Consolidada de Desempenho 360° (`vw_student_360_performance`) | [`BancoNexa/sql/36_view_vw_student_360_performance.sql`](./sql/36_view_vw_student_360_performance.sql), [`prisma/migrations/20261126030000_create_vw_student_360_performance/`](../prisma/migrations/20261126030000_create_vw_student_360_performance/) e [`docs/banco/36-view-desempenho-360-vw-student-360-performance.md`](../docs/banco/36-view-desempenho-360-vw-student-360-performance.md) | ✅ Concluído |
-| **`DB-037`** | View Analítica de Frequência e Evasão por Módulo (`vw_module_attendance_risk`) | [`BancoNexa/sql/37_view_vw_module_attendance_risk.sql`](./sql/37_view_vw_module_attendance_risk.sql), [`prisma/migrations/20261126040000_create_vw_module_attendance_risk/`](../prisma/migrations/20261126040000_create_vw_module_attendance_risk/) e [`docs/banco/37-view-frequencia-evasao-vw-module-attendance-risk.md`](../docs/banco/37-view-frequencia-evasao-vw-module-attendance-risk.md) | ✅ Concluído |
-| **`DB-038`** | View de Discrepância Autoavaliação vs. Professor (`vw_self_eval_discrepancy`) | [`BancoNexa/sql/38_view_vw_self_eval_discrepancy.sql`](./sql/38_view_vw_self_eval_discrepancy.sql), [`prisma/migrations/20261126050000_create_vw_self_eval_discrepancy/`](../prisma/migrations/20261126050000_create_vw_self_eval_discrepancy/) e [`docs/banco/38-view-discrepancia-autoavaliacao-vw-self-eval-discrepancy.md`](../docs/banco/38-view-discrepancia-autoavaliacao-vw-self-eval-discrepancy.md) | ✅ Concluído |
-| **`DB-039`** | Tabela de Histórico e Linha do Tempo Acadêmica (`student_milestone_history`) | [`BancoNexa/sql/39_tabela_student_milestone_history.sql`](./sql/39_tabela_student_milestone_history.sql), [`prisma/migrations/20261126060000_create_student_milestone_history_table/`](../prisma/migrations/20261126060000_create_student_milestone_history_table/), [`BancoNexa/types/schema-models.ts`](./types/schema-models.ts) e [`docs/banco/39-tabela-historico-linha-tempo-student-milestone-history.md`](../docs/banco/39-tabela-historico-linha-tempo-student-milestone-history.md) | ✅ Concluído |
-| **`DB-040`** | Seed de Diagnósticos, Alertas, Evidências e Marcos (Lote 4) | [`prisma/seed.ts`](../prisma/seed.ts), [`BancoNexa/sql/40_seed_diagnosticos_alertas_lote4.sql`](./sql/40_seed_diagnosticos_alertas_lote4.sql) e [`docs/banco/40-seed-diagnosticos-alertas-lote4.md`](../docs/banco/40-seed-diagnosticos-alertas-lote4.md) | ✅ Concluído (Lote 4 Finalizado) |
-
----
-
-## 📂 Estrutura de Entregáveis (Sprint 5 / Lote 5 — Comunicação, Gamificação, Performance, Backup, LGPD & Encerramento)
-
-| Card | Entregável | Caminho no Repositório | Status |
-|---|---|---|---|
-| **`DB-041`** | Tabela de Mural de Avisos da Turma (`class_announcements`) | [`BancoNexa/sql/41_tabela_class_announcements.sql`](./sql/41_tabela_class_announcements.sql), [`prisma/migrations/20261127000000_create_class_announcements_table/`](../prisma/migrations/20261127000000_create_class_announcements_table/) e [`docs/banco/41-tabela-mural-avisos-class-announcements.md`](../docs/banco/41-tabela-mural-avisos-class-announcements.md) | ✅ Concluído |
-| **`DB-042`** | Tabela de Solicitações de Apoio Confidenciais (`help_requests`) | [`BancoNexa/sql/42_tabela_help_requests.sql`](./sql/42_tabela_help_requests.sql), [`prisma/migrations/20261127010000_create_help_requests_table/`](../prisma/migrations/20261127010000_create_help_requests_table/) e [`docs/banco/42-tabela-solicitacoes-apoio-confidenciais-help-requests.md`](../docs/banco/42-tabela-solicitacoes-apoio-confidenciais-help-requests.md) | ✅ Concluído |
-| **`DB-043`** | Tabela de Observações Pedagógicas Restritas (`pedagogical_notes`) | [`BancoNexa/sql/43_tabela_pedagogical_notes.sql`](./sql/43_tabela_pedagogical_notes.sql), [`prisma/migrations/20261127020000_create_pedagogical_notes_table/`](../prisma/migrations/20261127020000_create_pedagogical_notes_table/) e [`docs/banco/43-tabela-observacoes-pedagogicas-restritas-pedagogical-notes.md`](../docs/banco/43-tabela-observacoes-pedagogicas-restritas-pedagogical-notes.md) | ✅ Concluído |
-| **`DB-044`** | Tabela de Conversações e Mensagens Internas (`chat_messages`) | [`BancoNexa/sql/44_tabela_chat_messages.sql`](./sql/44_tabela_chat_messages.sql), [`prisma/migrations/20261127030000_create_chat_messages_table/`](../prisma/migrations/20261127030000_create_chat_messages_table/) e [`docs/banco/44-tabela-conversacoes-mensagens-chat-messages.md`](../docs/banco/44-tabela-conversacoes-mensagens-chat-messages.md) | ✅ Concluído |
-| **`DB-045`** | Tabela de Conquistas e Gamificação (`gamification_badges`) + Seed | [`BancoNexa/sql/45_tabela_gamification_badges.sql`](./sql/45_tabela_gamification_badges.sql), [`BancoNexa/sql/45_seed_gamification_badges.sql`](./sql/45_seed_gamification_badges.sql), [`prisma/migrations/20261127040000_create_gamification_badges_table/`](../prisma/migrations/20261127040000_create_gamification_badges_table/) e [`docs/banco/45-tabela-conquistas-gamificacao-gamification-badges.md`](../docs/banco/45-tabela-conquistas-gamificacao-gamification-badges.md) | ✅ Concluído |
-| **`DB-046`** | Tabela de Conquistas dos Estudantes (`student_achievements`) | [`BancoNexa/sql/46_tabela_student_achievements.sql`](./sql/46_tabela_student_achievements.sql), [`prisma/migrations/20261127050000_create_student_achievements_table/`](../prisma/migrations/20261127050000_create_student_achievements_table/) e [`docs/banco/46-tabela-conquistas-estudantes-student-achievements.md`](../docs/banco/46-tabela-conquistas-estudantes-student-achievements.md) | ✅ Concluído |
-| **`DB-047`** | Otimização de Índices B-Tree, Compostos e Parciais | [`BancoNexa/sql/47_indices_otimizacao_performance.sql`](./sql/47_indices_otimizacao_performance.sql), [`prisma/migrations/20261127060000_optimize_composite_and_partial_indexes/`](../prisma/migrations/20261127060000_optimize_composite_and_partial_indexes/) e [`docs/banco/47-otimizacao-indices-btree-compostos-performance.md`](../docs/banco/47-otimizacao-indices-btree-compostos-performance.md) | ✅ Concluído |
-| **`DB-048`** | Rotina de Backup Comprimido (`pg_dump`) e Restauração (`pg_restore`) | [`scripts/db-backup.sh`](../scripts/db-backup.sh), [`scripts/db-restore.sh`](../scripts/db-restore.sh), [`scripts/db-backup.js`](../scripts/db-backup.js), [`scripts/db-restore.js`](../scripts/db-restore.js) e [`docs/banco/48-rotina-backup-restore-pg-dump.md`](../docs/banco/48-rotina-backup-restore-pg-dump.md) | ✅ Concluído |
-| **`DB-049`** | Políticas de Retenção de Dados e Anonimização LGPD | [`BancoNexa/sql/49_politicas_retencao_anonimizacao_lgpd.sql`](./sql/49_politicas_retencao_anonimizacao_lgpd.sql), [`prisma/migrations/20261127070000_create_lgpd_retention_and_anonymization/`](../prisma/migrations/20261127070000_create_lgpd_retention_and_anonymization/), [`scripts/db-lgpd-anonymize.js`](../scripts/db-lgpd-anonymize.js) e [`docs/banco/49-politicas-retencao-anonimizacao-lgpd.md`](../docs/banco/49-politicas-retencao-anonimizacao-lgpd.md) | ✅ Concluído |
-| **`DB-050`** | Dicionário de Dados Automatizado & Validação Final de Integridade (50/50) | [`prisma/verify-schema-integrity.ts`](../prisma/verify-schema-integrity.ts), [`BancoNexa/types/data-dictionary.json`](./types/data-dictionary.json) e [`docs/banco/50-dicionario-dados-validacao-final.md`](../docs/banco/50-dicionario-dados-validacao-final.md) | ✅ Concluído (Lote 5 & Trilha DB 50/50 Finalizados) |
-
----
-
-## 🧪 Validação Automatizada dos Cards Concluídos
-
-Para executar todos os testes de validação de conformidade dos cards de Banco de Dados na raiz do repositório:
-
-```bash
-npm.cmd run db:validate
-```
