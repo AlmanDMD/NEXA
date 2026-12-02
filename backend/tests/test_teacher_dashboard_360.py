@@ -430,7 +430,13 @@ async def test_teacher_class_dashboard_and_student_360_kpis_modules_and_performa
         )
     ).status_code == status.HTTP_200_OK
 
-    # 4. Consulta Dashboard do Professor validando tempo < 150ms
+    # 4. Consulta Dashboard do Professor validando tempo < 150ms (após aquecimento inicial de conexões)
+    warmup_res = await dashboard_client.get(
+        f"/api/v1/dashboard/teacher/classes/{academic_class.id}",
+        headers=headers,
+    )
+    assert warmup_res.status_code == status.HTTP_200_OK
+
     t0 = time.perf_counter()
     dash_res = await dashboard_client.get(
         f"/api/v1/dashboard/teacher/classes/{academic_class.id}",

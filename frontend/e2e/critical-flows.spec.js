@@ -23,16 +23,17 @@ export const CRITICAL_E2E_FLOWS = [
     requiredTestIds: [
       'tab-auth-login',
       'tab-auth-register',
-      'input-register-name',
-      'select-register-class',
-      'input-register-ra',
+      'button-register-role-student',
+      'button-register-role-teacher',
+      'input-confirm-password',
       'banner-account-created',
+      'banner-auth-error',
       'button-role-teacher',
       'button-role-student',
       'input-email',
       'input-password',
-      'header-switch-teacher',
-      'header-switch-student',
+      'sidebar-user-identity',
+      'sidebar-user-name',
     ],
   },
   {
@@ -78,7 +79,7 @@ export const CRITICAL_E2E_FLOWS = [
       'Verificar comparativo visual entre Autoavaliação do Aluno e Avaliação Docente e galeria de conquistas',
     ],
     requiredTestIds: [
-      'select-preview-student',
+      'sidebar-user-subtitle',
     ],
   },
   {
@@ -103,6 +104,8 @@ export async function runPlaywrightSuite(test, expect) {
       await page.goto('/');
       await expect(page.getByTestId('button-role-teacher')).toBeVisible();
       await page.getByTestId('button-role-teacher').click();
+      await page.getByTestId('input-email').fill('mariana.costa@nexa.edu.br');
+      await page.getByTestId('input-password').fill('Nexa@2026');
       await page.locator('button[type="submit"]').click();
       await expect(page).toHaveURL(/\/dashboard/);
     });

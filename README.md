@@ -11,6 +11,43 @@ O **NEXA** é um sistema de monitoramento e acompanhamento acadêmico voltado à
 
 O sistema apoia o acompanhamento contínuo do desenvolvimento acadêmico e de competências práticas, facilitando a identificação de dificuldades, a consulta de indicadores e a comunicação entre os participantes do processo educacional.
 
+## 🚀 Projeto Integrador II — Ambiente em Nuvem, Evidências e Demonstração
+
+### 1. Links de Produção e Acesso para Demonstração
+| Camada | Plataforma | URL / Acesso | Diagnóstico |
+|---|---|---|---|
+| **Front-end Web** | Vercel (React 19 + Vite 8 + Tailwind v4) | https://nexa-six-puce.vercel.app | SPA com `VITE_API_URL` apontando para o Render |
+| **Back-end API** | Render (FastAPI + Python 3.12 + SQLAlchemy 2.0) | https://nexa-backend-api-qtjm.onrender.com | [Health Check (`/health`)](https://nexa-backend-api-qtjm.onrender.com/health) · [Swagger (`/docs`)](https://nexa-backend-api-qtjm.onrender.com/docs) |
+| **Banco de Dados** | Supabase (PostgreSQL 16 + `pgcrypto`) | Projeto `NEXA-Monitoramento Academico` (`us-west-2`) | Session Pooler IPv4 + `sslmode=require` + **RLS ativo** |
+
+**Credenciais institucionais de demonstração (cadastradas no Supabase com Bcrypt cost 12):**
+- **Perfil Aluno:** `aluno@nexa.edu.br` | Senha: `Aluno@2026` → redireciona para `/aluno/painel`
+- **Perfil Professor:** `professor@nexa.edu.br` | Senha: `Professor@2026` → redireciona para `/dashboard`
+- *(Tentativas cruzadas, como Aluno tentando logar como Professor, são bloqueadas no back-end com `HTTP 403 PROFILE_MISMATCH`.)*
+
+### 2. Indicadores Calculados (Fórmula, Fonte e Interpretação)
+| Indicador | Fórmula | Fonte (SQL / API) | Interpretação |
+|---|---|---|---|
+| **Taxa de Frequência Acadêmica** | `(Aulas com Presença ou Justificada ÷ Total de Aulas Ministradas) × 100` | `attendance_records`, `class_lessons`, `vw_module_attendance_risk` | **≥ 75%:** regular · **< 75%:** alerta de risco de evasão/reprovação |
+| **Média de Desempenho Consolidada** | `Σ(Nota_i × Peso_i) ÷ Σ(Peso_i)` | `student_grades`, `submission_evaluations`, `vw_student_360_performance` | **≥ 7,0:** meta atingida · **5,5–6,9:** atenção · **< 5,5:** crítico |
+| **Índice de Discrepância (Autoavaliação vs. Docente)** | `Nível Autoavaliado − Nível Avaliado pelo Docente` | `student_self_assessments`, `skill_evidences`, `vw_self_eval_discrepancy` | **≥ +1,5:** excesso de confiança · **≤ −1,5:** baixa autoconfiança |
+
+### 3. Observabilidade, Logs e Procedimento de Rollback / Recuperação
+- **Logs e Saúde:** a API registra logs estruturados em JSON via **Loguru** (`LOG_JSON=true`, visíveis em *Render → nexa-backend-api → Logs*), expõe `GET /health` (`HTTP 200 {"status":"ok"}`) e mantém auditoria imutável em `audit_logs` no Supabase.
+- **Rollback do Back-end (Render):** *Render → nexa-backend-api → Events* → **Rollback** para o último deploy `Live` (ou `git revert <commit>` + push).
+- **Rollback do Front-end (Vercel):** *Vercel → Deployments* → **Instant Rollback** para a versão anterior estável.
+- **Recuperação do Banco (Supabase):** restauração via snapshot do Supabase ou rotina `pg_dump` / `pg_restore` em [`scripts/db-backup.js`](scripts/db-backup.js) e [`scripts/db-restore.js`](scripts/db-restore.js) ([documentação](docs/banco/48-rotina-backup-restore-pg-dump.md)).
+
+### 4. Mapa Direto das Evidências Obrigatórias (PI II)
+- **Plano Final Obrigatório (PDF):** [`docs/plano-projeto-integrador-ii.pdf`](docs/plano-projeto-integrador-ii.pdf)
+- **Fonte Editável do Plano (Markdown):** [`docs/plano-projeto-integrador-ii.md`](docs/plano-projeto-integrador-ii.md)
+- **Pipeline CI/CD (Build, Lint, Pytest, E2E e Segurança):** [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
+- **Infraestrutura Reproduzível (Nuvem e Local):** [`render.yaml`](render.yaml), [`frontend/vercel.json`](frontend/vercel.json) e [`docker-compose.yml`](docker-compose.yml)
+- **Migrations SQL, Views Analíticas e Bootstrap RLS (Supabase):** [`prisma/migrations/`](prisma/migrations/) e [`BancoNexa/sql/52_supabase_full_bootstrap.sql`](BancoNexa/sql/52_supabase_full_bootstrap.sql)
+- **Testes Automatizados:** [`backend/tests/`](backend/tests/) (`37` arquivos `pytest`) e [`frontend/scripts/verify-e2e-flows.js`](frontend/scripts/verify-e2e-flows.js) (`29/29` verificações E2E)
+
+---
+
 ## Principais módulos
 
 | Módulo | Responsabilidade |

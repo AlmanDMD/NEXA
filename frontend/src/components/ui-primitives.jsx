@@ -20,7 +20,7 @@ export function StatusBadge({ status }) {
     Regular: 'bg-emerald-50 text-emerald-700 border-emerald-100',
     Atenção: 'bg-amber-50 text-amber-700 border-amber-100',
     Crítico: 'bg-red-50 text-red-700 border-red-100',
-    'Em andamento': 'bg-sky-50 text-sky-700 border-sky-100',
+    'Em andamento': 'bg-violet-50 text-violet-700 border-violet-100',
     Concluída: 'bg-slate-100 text-slate-600 border-slate-200',
     Respondido: 'bg-emerald-50 text-emerald-700 border-emerald-100',
     Pendente: 'bg-amber-50 text-amber-700 border-amber-100',
@@ -42,7 +42,7 @@ export function PriorityBadge({ priority }) {
   const styles = {
     Alta: 'bg-red-50 text-red-700',
     Média: 'bg-amber-50 text-amber-700',
-    Baixa: 'bg-sky-50 text-sky-700',
+    Baixa: 'bg-violet-50 text-violet-700',
   };
   return (
     <span className={cx('inline-flex rounded-md px-2 py-1 text-[11px] font-bold', styles[priority] || 'bg-slate-100 text-slate-700')}>
@@ -53,14 +53,14 @@ export function PriorityBadge({ priority }) {
 
 export function MetricCard({ label, value, detail, tone = 'blue', icon: Icon, trend }) {
   const toneStyles = {
-    blue: 'bg-sky-50 text-sky-700',
+    blue: 'bg-violet-50 text-violet-700',
     green: 'bg-emerald-50 text-emerald-700',
     amber: 'bg-amber-50 text-amber-700',
     red: 'bg-red-50 text-red-700',
   };
   return (
     <div
-      className="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_8px_rgba(34,64,99,.035)] transition-transform duration-200 hover:-translate-y-0.5"
+      className="group rounded-2xl border border-violet-200/70 bg-white p-5 shadow-[0_2px_10px_rgba(109,40,217,.04)] transition-transform duration-200 hover:-translate-y-0.5"
       data-testid={`metric-${String(label).toLowerCase().replaceAll(' ', '-')}`}
     >
       <div className="flex items-start justify-between gap-3">
@@ -93,7 +93,7 @@ export function PageHeader({ eyebrow, title, description, actions }) {
   return (
     <div className="mb-7 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
       <div>
-        <p className="mb-2 text-[11px] font-bold uppercase tracking-[.16em] text-sky-700">
+        <p className="mb-2 text-[11px] font-bold uppercase tracking-[.16em] text-violet-700">
           {eyebrow || 'Monitoramento acadêmico'}
         </p>
         <h1 className="font-[var(--app-font-serif)] text-[30px] font-bold tracking-[-.035em] text-slate-800 md:text-[34px]">
@@ -114,8 +114,8 @@ export function OutlineButton({ children, onClick, icon: Icon, tone = 'default',
       className={cx(
         'inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-3.5 text-sm font-semibold transition-colors cursor-pointer',
         tone === 'primary'
-          ? 'border-sky-700 bg-sky-700 text-white shadow-sm hover:bg-sky-800'
-          : 'border-slate-200 bg-white text-slate-700 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-800',
+          ? 'border-[#6d28d9] bg-[#6d28d9] text-white shadow-sm hover:bg-[#5b21b6]'
+          : 'border-violet-200/80 bg-white text-slate-700 hover:border-violet-300 hover:bg-violet-50 hover:text-violet-800',
       )}
       data-testid={testId}
     >

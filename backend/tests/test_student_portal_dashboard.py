@@ -532,13 +532,20 @@ async def test_student_portal_dashboard_me_returns_full_progress_radar_and_timel
     assert body["upcoming_tasks"][0]["status"] == SubmissionStatus.PENDING.value
 
     # Linha do tempo (student_milestone_history) ordenada da mais recente para a mais antiga
+    # Inclui os 2 marcos semeados manualmente + marcos automáticos de gamificação do próprio aluno
     timeline = body["timeline"]
-    assert len(timeline) == 2
-    assert timeline[0]["milestone_type"] == MilestoneType.SKILL_LEVEL_UP.value
-    assert timeline[0]["title"] == "Nível 5 Alcançado em Leitura com Micrômetro"
-    assert timeline[0]["module_title"] == "Metrologia Dimensional"
-    assert timeline[0]["subject_code"] == "USI-034"
-    assert timeline[1]["milestone_type"] == MilestoneType.MODULE_COMPLETED.value
+    assert len(timeline) >= 2
+    seeded_titles = {
+        "Nível 5 Alcançado em Leitura com Micrômetro",
+        "Módulo de Metrologia Dimensional Concluído",
+    }
+    seeded_items = [item for item in timeline if item["title"] in seeded_titles]
+    assert len(seeded_items) == 2
+    assert seeded_items[0]["milestone_type"] == MilestoneType.SKILL_LEVEL_UP.value
+    assert seeded_items[0]["title"] == "Nível 5 Alcançado em Leitura com Micrômetro"
+    assert seeded_items[0]["module_title"] == "Metrologia Dimensional"
+    assert seeded_items[0]["subject_code"] == "USI-034"
+    assert seeded_items[1]["milestone_type"] == MilestoneType.MODULE_COMPLETED.value
     assert body["milestone_history"] == timeline
 
     # Garantia de privacidade: nunca expõe observações pedagógicas restritas ou dados de terceiros

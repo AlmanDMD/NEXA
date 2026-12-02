@@ -5,6 +5,7 @@ from fastapi import APIRouter, Request, Response, status
 from app.core.config import SettingsDep
 from app.core.security import CurrentUserDep
 from app.schemas.auth import (
+    InstitutionalRegisterRequestSchema,
     LoginRequestSchema,
     LogoutResponseSchema,
     RefreshTokenResponseSchema,
@@ -41,6 +42,20 @@ async def register(
 ) -> UserResponseSchema:
     """Registra um novo usuário com hash Bcrypt seguro e perfil opcional."""
     return auth_service.register_user(payload)
+
+
+@router.post(
+    "/institutional-register",
+    response_model=UserResponseSchema,
+    status_code=status.HTTP_200_OK,
+    summary="Ativar cadastro institucional por perfil (Aluno ou Professor)",
+)
+async def institutional_register(
+    payload: InstitutionalRegisterRequestSchema,
+    auth_service: AuthServiceDep,
+) -> UserResponseSchema:
+    """Valida vínculo na base institucional e perfil (STUDENT/TEACHER) sem solicitar nome completo."""
+    return auth_service.activate_institutional_account(payload)
 
 
 @router.post(

@@ -12,12 +12,25 @@ from app.core.config import get_settings
 
 
 def _normalize_database_url(database_url: str) -> str:
-    """Remove parâmetros específicos do Prisma (ex: ?schema=public) incompatíveis com drivers Python."""
-    if "?schema=" in database_url:
-        base_url, _, query = database_url.partition("?")
-        remaining = [p for p in query.split("&") if not p.startswith("schema=")]
-        return f"{base_url}?{'&'.join(remaining)}" if remaining else base_url
-    return database_url
+    """Normaliza URLs PostgreSQL (Prisma/Supabase/Render) para o driver psycopg v3 + SSL."""
+    normalized = database_url.strip()
+
+    if normalized.startswith("postgres://"):
+        normalized = "postgresql+psycopg://" + normalized[len("postgres://") :]
+    elif normalized.startswith("postgresql://"):
+        normalized = "postgresql+psycopg://" + normalized[len("postgresql://") :]
+
+    if "?" in normalized:
+        base_url, _, query = normalized.partition("?")
+        remaining = [p for p in query.split("&") if p and not p.startswith("schema=")]
+        normalized = f"{base_url}?{'&'.join(remaining)}" if remaining else base_url
+
+    is_supabase = "supabase.co" in normalized or "supabase.com" in normalized
+    if is_supabase and "sslmode=" not in normalized:
+        sep = "&" if "?" in normalized else "?"
+        normalized = f"{normalized}{sep}sslmode=require"
+
+    return normalized
 
 
 @lru_cache
@@ -33,6 +46,7 @@ def get_engine(database_url: str | None = None) -> Engine:
         normalized_url,
         connect_args=connect_args,
         pool_pre_ping=True,
+        pool_recycle=300,
     )
 
 

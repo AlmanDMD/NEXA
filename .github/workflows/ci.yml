@@ -1,0 +1,114 @@
+name: NEXA CI — Qualidade, Testes e Evidências PI II
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - dev-frontend
+      - dev-backend
+      - dev-banco-dados
+      - dev-documentacao
+  pull_request:
+    branches:
+      - main
+      - develop
+      - dev-frontend
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-tests:
+    name: Backend (FastAPI + Pytest + Syntax)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Instalar dependências do back-end
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verificar compilação e sintaxe Python
+        run: python -m compileall -q app
+
+      - name: Executar suíte de testes automatizados (Pytest)
+        env:
+          ENVIRONMENT: test
+          DATABASE_URL: sqlite:///./test_ci.db
+          JWT_ACCESS_SECRET: nexa-ci-jwt-access-secret-key-min-32-bytes-2026
+          JWT_REFRESH_SECRET: nexa-ci-jwt-refresh-secret-key-min-32-bytes-2026
+          PEDAGOGICAL_NOTE_ENCRYPTION_KEY: nexa-ci-pedagogical-notes-encryption-key-2026
+        run: pytest -q
+
+  frontend-build-and-e2e:
+    name: Frontend (Lint + Vite Build + E2E)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependências do front-end
+        run: npm ci
+
+      - name: Executar análise estática (Oxlint)
+        run: npm run lint
+
+      - name: Executar build de produção (Vite)
+        run: npm run build
+
+      - name: Executar validação E2E dos fluxos críticos
+        run: npm run test:e2e
+
+  security-and-deliverables:
+    name: Segurança, Secrets e Evidências Obrigatórias (PI II)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Garantir ausência de arquivos .env versionados
+        run: |
+          if git ls-files | grep -Eq '(^|/)\.env($|\.)' | grep -v '\.example$'; then
+            echo "ERRO: Arquivo .env encontrado no versionamento!"
+            exit 1
+          fi
+          echo "OK: Nenhum arquivo .env sensível versionado."
+
+      - name: Verificar presença do PDF obrigatório e fonte editável
+        run: |
+          test -s docs/plano-projeto-integrador-ii.md
+          test -s docs/plano-projeto-integrador-ii.pdf
+          head -c 5 docs/plano-projeto-integrador-ii.pdf | grep -q "%PDF-"
+          echo "OK: PDF obrigatório e fonte editável presentes e válidos."
+
+      - name: Verificar artefatos de infraestrutura e banco
+        run: |
+          test -s render.yaml
+          test -s docker-compose.yml
+          test -s frontend/vercel.json
+          test -s BancoNexa/sql/52_supabase_full_bootstrap.sql
+          echo "OK: Artefatos de nuvem e banco verificados."

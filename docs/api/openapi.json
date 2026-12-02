@@ -77,6 +77,48 @@
         }
       }
     },
+    "/api/v1/auth/institutional-register": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Ativar cadastro institucional por perfil (Aluno ou Professor)",
+        "description": "Valida vínculo na base institucional e perfil (STUDENT/TEACHER) sem solicitar nome completo.",
+        "operationId": "institutional_register_api_v1_auth_institutional_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstitutionalRegisterRequestSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseSchema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "tags": [
@@ -6361,20 +6403,20 @@
           },
           "total": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total",
             "description": "Total de avaliações encontradas"
           },
           "page": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Page",
             "description": "Página atual"
           },
           "limit": {
             "type": "integer",
-            "maximum": 100.0,
-            "minimum": 1.0,
+            "maximum": 100,
+            "minimum": 1,
             "title": "Limit",
             "description": "Limite de registros por página"
           }
@@ -6463,7 +6505,7 @@
           },
           "graded_students_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Graded Students Count",
             "description": "Quantidade de alunos da turma com nota já lançada nesta avaliação",
             "default": 0
@@ -6575,7 +6617,7 @@
           },
           "total": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total",
             "description": "Total geral de turmas encontradas",
             "examples": [
@@ -6584,7 +6626,7 @@
           },
           "page": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Page",
             "description": "Página atual",
             "examples": [
@@ -6593,8 +6635,8 @@
           },
           "limit": {
             "type": "integer",
-            "maximum": 100.0,
-            "minimum": 1.0,
+            "maximum": 100,
+            "minimum": 1,
             "title": "Limit",
             "description": "Quantidade máxima de registros por página",
             "examples": [
@@ -6665,8 +6707,8 @@
           },
           "max_students": {
             "type": "integer",
-            "maximum": 100.0,
-            "minimum": 1.0,
+            "maximum": 100,
+            "minimum": 1,
             "title": "Max Students",
             "description": "Capacidade máxima de estudantes na turma",
             "examples": [
@@ -6675,7 +6717,7 @@
           },
           "enrolled_students_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Enrolled Students Count",
             "description": "Quantidade atual de estudantes com matrícula ativa na turma",
             "examples": [
@@ -6684,7 +6726,7 @@
           },
           "available_slots": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Available Slots",
             "description": "Quantidade de vagas disponíveis (max_students - enrolled_students_count)",
             "examples": [
@@ -7093,7 +7135,7 @@
           },
           "order_index": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Order Index",
             "description": "Ordem didática do módulo"
           },
@@ -7314,25 +7356,25 @@
           },
           "pending_tasks_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Pending Tasks Count",
             "description": "Quantidade atual de tarefas práticas pendentes dentro do prazo"
           },
           "late_tasks_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Late Tasks Count",
             "description": "Quantidade atual de tarefas práticas em atraso (LATE)"
           },
           "completed_tasks_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Completed Tasks Count",
             "description": "Quantidade atual de tarefas práticas concluídas/avaliadas"
           },
           "active_alerts_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Active Alerts Count",
             "description": "Total de alertas ativos abertos para esta matrícula"
           }
@@ -7360,47 +7402,47 @@
           },
           "total": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total",
             "description": "Total de alertas ativos encontrados para os filtros"
           },
           "page": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Page",
             "description": "Página atual"
           },
           "limit": {
             "type": "integer",
-            "maximum": 100.0,
-            "minimum": 1.0,
+            "maximum": 100,
+            "minimum": 1,
             "title": "Limit",
             "description": "Limite máximo de itens por página"
           },
           "critical_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Critical Count",
             "description": "Total de alertas ativos com severidade CRITICAL no escopo filtrado",
             "default": 0
           },
           "high_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "High Count",
             "description": "Total de alertas ativos com severidade HIGH no escopo filtrado",
             "default": 0
           },
           "moderate_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Moderate Count",
             "description": "Total de alertas ativos com severidade MODERATE no escopo filtrado",
             "default": 0
           },
           "low_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Low Count",
             "description": "Total de alertas ativos com severidade LOW no escopo filtrado",
             "default": 0
@@ -7486,7 +7528,7 @@
           },
           "total": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total",
             "description": "Total geral de registros encontrados",
             "examples": [
@@ -7495,7 +7537,7 @@
           },
           "page": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Page",
             "description": "Página atual",
             "examples": [
@@ -7504,8 +7546,8 @@
           },
           "page_size": {
             "type": "integer",
-            "maximum": 100.0,
-            "minimum": 1.0,
+            "maximum": 100,
+            "minimum": 1,
             "title": "Page Size",
             "description": "Quantidade de itens por página",
             "examples": [
@@ -7514,7 +7556,7 @@
           },
           "total_pages": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Pages",
             "description": "Quantidade total de páginas disponíveis",
             "examples": [
@@ -7676,25 +7718,25 @@
           },
           "total_processed": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Processed",
             "description": "Total de registros processados no lote"
           },
           "present_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Present Count",
             "description": "Quantidade de alunos com presença contabilizada (PRESENT, LATE, JUSTIFIED)"
           },
           "absent_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Absent Count",
             "description": "Quantidade de alunos registrados com falta integral (ABSENT)"
           },
           "at_risk_students_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "At Risk Students Count",
             "description": "Quantidade de alunos com frequência abaixo de 78% após o recálculo"
           },
@@ -7780,19 +7822,19 @@
           },
           "total_processed": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Processed",
             "description": "Total de notas processadas no lote"
           },
           "created_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Created Count",
             "description": "Quantidade de novos lançamentos de notas criados"
           },
           "rectified_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Rectified Count",
             "description": "Quantidade de notas já existentes que sofreram retificação (registradas em audit_logs)"
           },
@@ -7881,26 +7923,26 @@
           },
           "total": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total",
             "description": "Total de comunicados encontrados para os filtros"
           },
           "page": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Page",
             "description": "Página atual"
           },
           "limit": {
             "type": "integer",
-            "maximum": 100.0,
-            "minimum": 1.0,
+            "maximum": 100,
+            "minimum": 1,
             "title": "Limit",
             "description": "Limite máximo de itens por página"
           },
           "total_pages": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Pages",
             "description": "Quantidade total de páginas disponíveis"
           }
@@ -8231,31 +8273,31 @@
           },
           "updated_enrollments_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Updated Enrollments Count",
             "description": "Quantidade de matrículas atualizadas em enrollments.final_grade nesta operação"
           },
           "total_students": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Students",
             "description": "Total de estudantes incluídos no boletim da turma"
           },
           "approved_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Approved Count",
             "description": "Quantidade de estudantes com situação APPROVED"
           },
           "in_recovery_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "In Recovery Count",
             "description": "Quantidade de estudantes com situação IN_RECOVERY"
           },
           "at_risk_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "At Risk Count",
             "description": "Quantidade de estudantes com situação AT_RISK"
           },
@@ -8382,20 +8424,20 @@
           },
           "total": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total",
             "description": "Total geral de aulas encontradas"
           },
           "page": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Page",
             "description": "Página atual"
           },
           "limit": {
             "type": "integer",
-            "maximum": 100.0,
-            "minimum": 1.0,
+            "maximum": 100,
+            "minimum": 1,
             "title": "Limit",
             "description": "Limite máximo de registros por página"
           }
@@ -8459,8 +8501,8 @@
           },
           "workload_hours": {
             "type": "integer",
-            "maximum": 8.0,
-            "minimum": 1.0,
+            "maximum": 8,
+            "minimum": 1,
             "title": "Workload Hours",
             "description": "Carga horária ministrada na aula em horas (1 a 8h)"
           },
@@ -8483,7 +8525,7 @@
           },
           "initialized_attendance_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Initialized Attendance Count",
             "description": "Quantidade de registros de chamada pré-inicializados para alunos ativos da turma"
           },
@@ -8546,55 +8588,55 @@
           },
           "total_students_evaluated": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Students Evaluated",
             "description": "Total de estudantes ativos avaliados na turma"
           },
           "at_risk_students_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "At Risk Students Count",
             "description": "Quantidade de estudantes classificados em MODERATE, HIGH ou CRITICAL"
           },
           "low_risk_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Low Risk Count",
             "description": "Estudantes em situação regular (LOW)"
           },
           "moderate_risk_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Moderate Risk Count",
             "description": "Estudantes em atenção moderada (MODERATE)"
           },
           "high_risk_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "High Risk Count",
             "description": "Estudantes em atenção alta (HIGH)"
           },
           "critical_risk_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Critical Risk Count",
             "description": "Estudantes em atenção crítica (CRITICAL)"
           },
           "created_alerts_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Created Alerts Count",
             "description": "Total de novos alertas criados em academic_alerts"
           },
           "updated_alerts_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Updated Alerts Count",
             "description": "Total de alertas já abertos atualizados sem duplicidade"
           },
           "auto_resolved_alerts_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Auto Resolved Alerts Count",
             "description": "Total de alertas resolvidos automaticamente por melhoria dos indicadores"
           },
@@ -8644,13 +8686,13 @@
           },
           "total": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total",
             "description": "Total de formulários retornados na consulta"
           },
           "pending_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Pending Count",
             "description": "Total de formulários abertos e pendentes de resposta (para o aluno logado) ou ativos na janela (para docente/gestão)"
           },
@@ -8742,7 +8784,7 @@
           },
           "total": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total",
             "description": "Quantidade total de estudantes retornados na pauta",
             "examples": [
@@ -8836,7 +8878,7 @@
           },
           "total": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total",
             "description": "Total geral de competências encontradas",
             "examples": [
@@ -8845,7 +8887,7 @@
           },
           "page": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Page",
             "description": "Página atual",
             "examples": [
@@ -8854,8 +8896,8 @@
           },
           "limit": {
             "type": "integer",
-            "maximum": 100.0,
-            "minimum": 1.0,
+            "maximum": 100,
+            "minimum": 1,
             "title": "Limit",
             "description": "Quantidade máxima de registros por página",
             "examples": [
@@ -9043,7 +9085,7 @@
           },
           "total": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total",
             "description": "Total geral de cursos encontrados",
             "examples": [
@@ -9052,7 +9094,7 @@
           },
           "page": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Page",
             "description": "Página atual",
             "examples": [
@@ -9061,8 +9103,8 @@
           },
           "limit": {
             "type": "integer",
-            "maximum": 100.0,
-            "minimum": 1.0,
+            "maximum": 100,
+            "minimum": 1,
             "title": "Limit",
             "description": "Quantidade máxima de registros por página",
             "examples": [
@@ -9420,43 +9462,43 @@
           },
           "total_tasks_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Tasks Count",
             "description": "Total de atividades práticas atribuídas ao estudante"
           },
           "pending_tasks_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Pending Tasks Count",
             "description": "Quantidade de atividades práticas pendentes dentro do prazo"
           },
           "late_tasks_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Late Tasks Count",
             "description": "Quantidade de atividades práticas em atraso (LATE)"
           },
           "submitted_tasks_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Submitted Tasks Count",
             "description": "Quantidade de atividades práticas entregues aguardando avaliação"
           },
           "evaluated_tasks_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Evaluated Tasks Count",
             "description": "Quantidade de atividades práticas avaliadas pelo docente"
           },
           "completed_tasks_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Completed Tasks Count",
             "description": "Total de atividades práticas concluídas (SUBMITTED + EVALUATED)"
           },
           "on_time_completed_tasks_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "On Time Completed Tasks Count",
             "description": "Total de atividades práticas concluídas dentro do prazo"
           },
@@ -9467,7 +9509,7 @@
           },
           "active_alerts_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Active Alerts Count",
             "description": "Quantidade de alertas acadêmicos ativos para o estudante"
           },
@@ -9644,25 +9686,25 @@
         "properties": {
           "total": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total",
             "description": "Total de registros que atendem aos filtros"
           },
           "page": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Page",
             "description": "Página atual da listagem"
           },
           "page_size": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Page Size",
             "description": "Tamanho de página utilizado"
           },
           "total_pages": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Pages",
             "description": "Total de páginas calculadas"
           },
@@ -9705,37 +9747,37 @@
         "properties": {
           "total_discrepancies": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Discrepancies",
             "description": "Total geral de diagnósticos explicáveis no conjunto filtrado"
           },
           "aligned_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Aligned Count",
             "description": "Total de competências com autoavaliação e prática alinhadas (ALIGNED)"
           },
           "overconfidence_risk_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Overconfidence Risk Count",
             "description": "Total de competências com percepção acima das evidências de oficina (OVERCONFIDENCE_RISK)"
           },
           "underconfidence_support_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Underconfidence Support Count",
             "description": "Total de competências em que o estudante domina a prática mas está inseguro (UNDERCONFIDENCE_SUPPORT)"
           },
           "insufficient_evidence_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Insufficient Evidence Count",
             "description": "Total de competências ainda sem entregas práticas avaliadas (INSUFFICIENT_EVIDENCE)"
           },
           "critical_alerts_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Critical Alerts Count",
             "description": "Total de diagnósticos com alertas pedagógicos críticos ativos (SELF_EVAL_GAP)"
           }
@@ -9794,37 +9836,37 @@
           },
           "total_diagnostics_generated": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Diagnostics Generated",
             "description": "Total de diagnósticos por competência processados a partir de vw_self_eval_discrepancy"
           },
           "aligned_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Aligned Count",
             "description": "Quantidade de competências classificadas como ALIGNED"
           },
           "overconfidence_risk_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Overconfidence Risk Count",
             "description": "Quantidade de competências classificadas como OVERCONFIDENCE_RISK"
           },
           "underconfidence_support_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Underconfidence Support Count",
             "description": "Quantidade de competências classificadas como UNDERCONFIDENCE_SUPPORT"
           },
           "insufficient_evidence_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Insufficient Evidence Count",
             "description": "Quantidade de competências classificadas como INSUFFICIENT_EVIDENCE"
           },
           "pedagogical_alerts_triggered_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Pedagogical Alerts Triggered Count",
             "description": "Quantidade de alertas pedagógicos (SELF_EVAL_GAP) gerados/atualizados em competências de segurança ou precisão"
           },
@@ -10397,7 +10439,7 @@
           },
           "evidence_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Evidence Count",
             "description": "Quantidade de evidências práticas (skill_evidences) consideradas no cruzamento",
             "default": 0
@@ -10510,8 +10552,8 @@
         "properties": {
           "level_number": {
             "type": "integer",
-            "maximum": 4.0,
-            "minimum": 1.0,
+            "maximum": 4,
+            "minimum": 1,
             "title": "Level Number",
             "description": "Número sequencial do nível de habilidade (1 a 4)"
           },
@@ -10526,7 +10568,7 @@
           },
           "min_xp": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Min Xp",
             "description": "Pontuação mínima de XP para ingressar neste nível"
           },
@@ -10808,26 +10850,26 @@
           },
           "total": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total",
             "description": "Total de solicitações encontradas para os filtros e escopo do usuário"
           },
           "page": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Page",
             "description": "Página atual"
           },
           "limit": {
             "type": "integer",
-            "maximum": 100.0,
-            "minimum": 1.0,
+            "maximum": 100,
+            "minimum": 1,
             "title": "Limit",
             "description": "Limite máximo de itens por página"
           },
           "total_pages": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Pages",
             "description": "Quantidade total de páginas disponíveis"
           }
@@ -10996,7 +11038,7 @@
           },
           "unread_messages_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Unread Messages Count",
             "description": "Quantidade de mensagens não lidas enviadas pela outra parte na thread",
             "default": 0
@@ -11150,15 +11192,15 @@
           },
           "perceived_level": {
             "type": "integer",
-            "maximum": 2.0,
-            "minimum": 1.0,
+            "maximum": 2,
+            "minimum": 1,
             "title": "Perceived Level",
             "description": "Nível percebido declarado (<= 2)"
           },
           "confidence_score": {
             "type": "integer",
-            "maximum": 5.0,
-            "minimum": 1.0,
+            "maximum": 5,
+            "minimum": 1,
             "title": "Confidence Score",
             "description": "Grau de confiança declarado"
           },
@@ -11195,7 +11237,7 @@
           },
           "high_difficulty_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "High Difficulty Count",
             "description": "Quantidade de competências com dificuldade alta relatada (perceived_level <= 2)"
           },
@@ -11335,6 +11377,57 @@
           "2026-02-02"
         ]
       },
+      "InstitutionalRegisterRequestSchema": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email",
+            "description": "Endereço de e-mail institucional previamente cadastrado pela instituição",
+            "examples": [
+              "aluno@nexa.edu.br"
+            ]
+          },
+          "password": {
+            "type": "string",
+            "title": "Password",
+            "description": "Senha institucional de acesso (mínimo 8 caracteres com maiúscula, minúscula, número e símbolo)",
+            "examples": [
+              "Nexa@2026"
+            ]
+          },
+          "confirm_password": {
+            "type": "string",
+            "title": "Confirm Password",
+            "description": "Confirmação da senha institucional",
+            "examples": [
+              "Nexa@2026"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "STUDENT",
+              "TEACHER"
+            ],
+            "title": "Role",
+            "description": "Perfil selecionado para o cadastro (STUDENT/ALUNO ou TEACHER/PROFESSOR)",
+            "examples": [
+              "STUDENT"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "password",
+          "confirm_password",
+          "role"
+        ],
+        "title": "InstitutionalRegisterRequestSchema",
+        "description": "Schema de cadastro/ativação institucional sem campo Nome Completo (dados recuperados da base)."
+      },
       "LearningModuleCreateSchema": {
         "properties": {
           "subject_id": {
@@ -11415,7 +11508,7 @@
           },
           "total": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total",
             "description": "Total geral de módulos práticos encontrados",
             "examples": [
@@ -11424,7 +11517,7 @@
           },
           "page": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Page",
             "description": "Página atual",
             "examples": [
@@ -11433,8 +11526,8 @@
           },
           "limit": {
             "type": "integer",
-            "maximum": 100.0,
-            "minimum": 1.0,
+            "maximum": 100,
+            "minimum": 1,
             "title": "Limit",
             "description": "Quantidade máxima de registros por página",
             "examples": [
@@ -11490,7 +11583,7 @@
           },
           "order_index": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Order Index",
             "description": "Posição na sequência didática recomendada da disciplina",
             "examples": [
@@ -11511,7 +11604,7 @@
           },
           "practical_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Practical Hours",
             "description": "Carga horária prática do módulo em horas de oficina",
             "examples": [
@@ -11584,13 +11677,13 @@
           },
           "order_index": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Order Index",
             "description": "Posição didática do módulo na disciplina"
           },
           "practical_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Practical Hours",
             "description": "Carga horária prática do módulo em horas"
           },
@@ -11634,13 +11727,13 @@
           },
           "order_index": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Order Index",
             "description": "Ordem didática do módulo"
           },
           "practical_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Practical Hours",
             "description": "Carga horária prática do módulo em horas"
           }
@@ -11757,7 +11850,7 @@
             "title": "Email",
             "description": "Endereço de e-mail institucional do usuário",
             "examples": [
-              "maria.oliveira@senai.br"
+              "docente@nexa.edu.br"
             ]
           },
           "password": {
@@ -11765,7 +11858,21 @@
             "title": "Password",
             "description": "Senha de acesso (mínimo de 8 caracteres)",
             "examples": [
-              "Senai@2026"
+              "Nexa@2026"
+            ]
+          },
+          "expected_role": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserRole"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Perfil selecionado na interface (STUDENT/ALUNO ou TEACHER/PROFESSOR) validado contra a base oficial",
+            "examples": [
+              "STUDENT"
             ]
           }
         },
@@ -11865,37 +11972,37 @@
           },
           "order_index": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Order Index",
             "description": "Ordem didática do módulo na disciplina"
           },
           "planned_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Planned Hours",
             "description": "Carga horária prática prevista para o módulo"
           },
           "total_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Hours",
             "description": "Total de horas-aula ministradas no módulo até o momento"
           },
           "attended_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Attended Hours",
             "description": "Total de horas com presença computada para o estudante no módulo"
           },
           "absent_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Absent Hours",
             "description": "Total de horas de faltas não justificadas no módulo"
           },
           "justified_absent_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Justified Absent Hours",
             "description": "Total de horas de ausências justificadas (JUSTIFIED) no módulo"
           },
@@ -12009,7 +12116,7 @@
           },
           "total_competencies": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Competencies",
             "description": "Quantidade total de competências vinculadas ao módulo",
             "examples": [
@@ -12118,8 +12225,8 @@
           },
           "required_level": {
             "type": "integer",
-            "maximum": 5.0,
-            "minimum": 1.0,
+            "maximum": 5,
+            "minimum": 1,
             "title": "Required Level",
             "description": "Nível requerido de proficiência (1 a 5)",
             "examples": [
@@ -12187,13 +12294,13 @@
           },
           "order_index": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Order Index",
             "description": "Ordem didática do módulo na disciplina"
           },
           "practical_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Practical Hours",
             "description": "Carga horária prática prevista do módulo"
           },
@@ -12243,19 +12350,19 @@
           },
           "total_tasks_assigned": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Tasks Assigned",
             "description": "Total de submissões esperadas no módulo"
           },
           "completed_tasks_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Completed Tasks Count",
             "description": "Total de submissões concluídas/avaliadas no módulo"
           },
           "late_tasks_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Late Tasks Count",
             "description": "Total de submissões em atraso no módulo"
           },
@@ -12273,7 +12380,7 @@
           },
           "at_risk_students_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "At Risk Students Count",
             "description": "Quantidade de estudantes abaixo da nota de corte ou com frequência crítica (<78%) no módulo"
           }
@@ -12650,26 +12757,26 @@
           },
           "total": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total",
             "description": "Total de observações visíveis para o usuário autenticado"
           },
           "page": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Page",
             "description": "Página atual"
           },
           "limit": {
             "type": "integer",
-            "maximum": 100.0,
-            "minimum": 1.0,
+            "maximum": 100,
+            "minimum": 1,
             "title": "Limit",
             "description": "Limite máximo de itens por página"
           },
           "total_pages": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Pages",
             "description": "Quantidade total de páginas disponíveis"
           }
@@ -12968,20 +13075,20 @@
           },
           "total": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total",
             "description": "Total de atividades práticas encontradas"
           },
           "page": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Page",
             "description": "Página atual"
           },
           "limit": {
             "type": "integer",
-            "maximum": 100.0,
-            "minimum": 1.0,
+            "maximum": 100,
+            "minimum": 1,
             "title": "Limit",
             "description": "Limite de registros por página"
           }
@@ -13077,25 +13184,25 @@
           },
           "initialized_submissions_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Initialized Submissions Count",
             "description": "Total de entregas inicializadas automaticamente para os alunos ativos da turma"
           },
           "total_submissions_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Submissions Count",
             "description": "Total de registros em task_submissions vinculados à tarefa"
           },
           "pending_submissions_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Pending Submissions Count",
             "description": "Quantidade de alunos com entrega ainda pendente (PENDING ou LATE)"
           },
           "completed_submissions_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Completed Submissions Count",
             "description": "Quantidade de alunos com entrega concluída ou avaliada (SUBMITTED ou EVALUATED)"
           },
@@ -13275,8 +13382,8 @@
           },
           "required_level": {
             "type": "integer",
-            "maximum": 5.0,
-            "minimum": 1.0,
+            "maximum": 5,
+            "minimum": 1,
             "title": "Required Level",
             "description": "Nível esperado de proficiência no módulo (1 a 5)"
           },
@@ -13493,7 +13600,7 @@
           },
           "total_competencies": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Total Competencies",
             "description": "Total de competências do módulo que compõem o formulário"
           },
@@ -13725,8 +13832,8 @@
         "properties": {
           "level": {
             "type": "integer",
-            "maximum": 5.0,
-            "minimum": 1.0,
+            "maximum": 5,
+            "minimum": 1,
             "title": "Level",
             "description": "Valor numérico inteiro da escala (1 a 5)"
           },
@@ -14305,7 +14412,7 @@
           },
           "xp_reward": {
             "type": "integer",
-            "exclusiveMinimum": 0.0,
+            "exclusiveMinimum": 0,
             "title": "Xp Reward",
             "description": "Recompensa de XP concedida ao desbloquear a conquista"
           },
@@ -14462,7 +14569,7 @@
           },
           "below_passing_modules_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Below Passing Modules Count",
             "description": "Quantidade de módulos em que o estudante está abaixo da nota de corte"
           },
@@ -14522,8 +14629,8 @@
           },
           "required_level": {
             "type": "integer",
-            "maximum": 5.0,
-            "minimum": 1.0,
+            "maximum": 5,
+            "minimum": 1,
             "title": "Required Level",
             "description": "Nível meta exigido no plano de ensino modular (1 a 5)"
           },
@@ -14541,7 +14648,7 @@
           },
           "evidences_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Evidences Count",
             "description": "Quantidade de evidências práticas registradas para esta competência"
           },
@@ -14615,31 +14722,31 @@
           },
           "planned_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Planned Hours",
             "description": "Carga horária total prevista nas disciplinas/módulos consultados"
           },
           "total_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Hours",
             "description": "Total consolidado de horas-aula ministradas para o estudante"
           },
           "attended_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Attended Hours",
             "description": "Total consolidado de horas com presença do estudante"
           },
           "absent_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Absent Hours",
             "description": "Total consolidado de horas de faltas não justificadas"
           },
           "justified_absent_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Justified Absent Hours",
             "description": "Total consolidado de horas de faltas justificadas (JUSTIFIED)"
           },
@@ -14700,7 +14807,7 @@
           },
           "critical_modules_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Critical Modules Count",
             "description": "Quantidade de módulos práticos com frequência crítica (< 78.00%)"
           },
@@ -14763,14 +14870,14 @@
           },
           "total_xp": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Xp",
             "description": "XP total acumulado pelo estudante com as conquistas desbloqueadas"
           },
           "current_level_number": {
             "type": "integer",
-            "maximum": 4.0,
-            "minimum": 1.0,
+            "maximum": 4,
+            "minimum": 1,
             "title": "Current Level Number",
             "description": "Número do nível atual de habilidade do estudante (1 a 4)"
           },
@@ -14820,7 +14927,7 @@
           },
           "xp_to_next_level": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Xp To Next Level",
             "description": "Quantidade de XP restante para subir ao próximo nível de habilidade"
           },
@@ -14831,19 +14938,19 @@
           },
           "unlocked_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Unlocked Count",
             "description": "Total de insígnias desbloqueadas pelo estudante"
           },
           "locked_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Locked Count",
             "description": "Total de próximas insígnias disponíveis para conquistar"
           },
           "total_badges": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Badges",
             "description": "Total de insígnias ativas no catálogo pedagógico"
           },
@@ -15133,8 +15240,8 @@
           },
           "workload_hours": {
             "type": "integer",
-            "maximum": 8.0,
-            "minimum": 1.0,
+            "maximum": 8,
+            "minimum": 1,
             "title": "Workload Hours",
             "description": "Carga horária total da aula"
           },
@@ -15144,8 +15251,8 @@
           },
           "absent_hours": {
             "type": "integer",
-            "maximum": 8.0,
-            "minimum": 0.0,
+            "maximum": 8,
+            "minimum": 0,
             "title": "Absent Hours",
             "description": "Horas de ausência registradas na aula"
           },
@@ -15341,7 +15448,7 @@
           },
           "order_index": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Order Index",
             "description": "Ordem didática do módulo na disciplina"
           },
@@ -15357,13 +15464,13 @@
           },
           "assessments_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Assessments Count",
             "description": "Quantidade de avaliações formativas com nota lançada neste módulo"
           },
           "practical_tasks_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Practical Tasks Count",
             "description": "Quantidade de atividades práticas avaliadas neste módulo"
           },
@@ -15460,13 +15567,13 @@
           },
           "order_index": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Order Index",
             "description": "Ordem didática do módulo na disciplina"
           },
           "practical_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Practical Hours",
             "description": "Carga horária prática prevista para o módulo"
           },
@@ -15482,37 +15589,37 @@
           },
           "total_tasks_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Tasks Count",
             "description": "Total de atividades práticas atribuídas ao estudante no módulo"
           },
           "completed_tasks_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Completed Tasks Count",
             "description": "Total de atividades práticas concluídas/avaliadas no módulo"
           },
           "pending_tasks_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Pending Tasks Count",
             "description": "Total de atividades práticas pendentes dentro do prazo no módulo"
           },
           "late_tasks_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Late Tasks Count",
             "description": "Total de atividades práticas em atraso no módulo"
           },
           "submitted_tasks_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Submitted Tasks Count",
             "description": "Total de atividades práticas entregues aguardando avaliação no módulo"
           },
           "evaluated_tasks_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Evaluated Tasks Count",
             "description": "Total de atividades práticas já avaliadas pelo docente no módulo"
           },
@@ -15533,7 +15640,7 @@
           },
           "assessments_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Assessments Count",
             "description": "Quantidade de avaliações formativas com nota lançada no módulo"
           },
@@ -15864,39 +15971,39 @@
           },
           "pending_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Pending Count",
             "description": "Total de tarefas práticas pendentes no prazo (PENDING)"
           },
           "late_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Late Count",
             "description": "Total de tarefas práticas em atraso (LATE, incluindo PENDING com due_date expirado)"
           },
           "completed_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Completed Count",
             "description": "Total de tarefas práticas concluídas ou avaliadas (SUBMITTED + EVALUATED)"
           },
           "submitted_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Submitted Count",
             "description": "Total de tarefas práticas entregues aguardando avaliação (SUBMITTED)",
             "default": 0
           },
           "evaluated_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Evaluated Count",
             "description": "Total de tarefas práticas avaliadas pelo docente (EVALUATED)",
             "default": 0
           },
           "total_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Count",
             "description": "Soma total de tarefas práticas do estudante (pending_count + late_count + completed_count)"
           },
@@ -15938,31 +16045,31 @@
         "properties": {
           "planned_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Planned Hours",
             "description": "Carga horária total prevista nas disciplinas/módulos da turma"
           },
           "total_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Hours",
             "description": "Total de horas-aula ministradas até o momento"
           },
           "attended_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Attended Hours",
             "description": "Total de horas com presença registrada para o estudante"
           },
           "absent_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Absent Hours",
             "description": "Total de horas de faltas não justificadas"
           },
           "justified_absent_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Justified Absent Hours",
             "description": "Total de horas de ausências justificadas (JUSTIFIED)"
           },
@@ -16017,7 +16124,7 @@
           },
           "critical_modules_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Critical Modules Count",
             "description": "Quantidade de módulos práticos com frequência abaixo de 78%"
           },
@@ -16340,25 +16447,25 @@
           },
           "late_tasks_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Late Tasks Count",
             "description": "Quantidade de tarefas práticas em atraso (LATE) consideradas"
           },
           "created_alerts_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Created Alerts Count",
             "description": "Quantidade de novos alertas abertos nesta execução"
           },
           "updated_alerts_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Updated Alerts Count",
             "description": "Quantidade de alertas existentes atualizados sem duplicação"
           },
           "auto_resolved_alerts_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Auto Resolved Alerts Count",
             "description": "Quantidade de alertas encerrados automaticamente por recuperação das métricas"
           },
@@ -16463,15 +16570,15 @@
           },
           "perceived_level": {
             "type": "integer",
-            "maximum": 5.0,
-            "minimum": 1.0,
+            "maximum": 5,
+            "minimum": 1,
             "title": "Perceived Level",
             "description": "Nível percebido de domínio prático (1 a 5)"
           },
           "confidence_score": {
             "type": "integer",
-            "maximum": 5.0,
-            "minimum": 1.0,
+            "maximum": 5,
+            "minimum": 1,
             "title": "Confidence Score",
             "description": "Grau de confiança declarado pelo estudante (1 a 5)"
           },
@@ -16591,19 +16698,19 @@
           },
           "total_submitted": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Total Submitted",
             "description": "Total de respostas de competências processadas na submissão"
           },
           "created_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Created Count",
             "description": "Quantidade de novas respostas criadas em student_self_assessments"
           },
           "updated_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Updated Count",
             "description": "Quantidade de respostas atualizadas dentro da janela aberta do formulário"
           },
@@ -16737,39 +16844,39 @@
         "properties": {
           "pending_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Pending Count",
             "description": "Quantidade de tarefas práticas pendentes dentro do prazo (PENDING)"
           },
           "late_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Late Count",
             "description": "Quantidade de tarefas práticas pendentes em atraso com due_date expirado (LATE)"
           },
           "completed_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Completed Count",
             "description": "Quantidade de tarefas práticas concluídas ou avaliadas (SUBMITTED + EVALUATED)"
           },
           "submitted_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Submitted Count",
             "description": "Quantidade de tarefas práticas entregues aguardando avaliação (SUBMITTED)",
             "default": 0
           },
           "evaluated_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Evaluated Count",
             "description": "Quantidade de tarefas práticas já avaliadas pelo docente (EVALUATED)",
             "default": 0
           },
           "total_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Count",
             "description": "Total geral de tarefas práticas atribuídas ao estudante"
           }
@@ -16833,31 +16940,31 @@
           },
           "planned_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Planned Hours",
             "description": "Carga horária prevista da disciplina"
           },
           "total_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Hours",
             "description": "Total de horas ministradas na disciplina"
           },
           "attended_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Attended Hours",
             "description": "Total de horas com presença na disciplina"
           },
           "absent_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Absent Hours",
             "description": "Total de horas de falta não justificada na disciplina"
           },
           "justified_absent_hours": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Justified Absent Hours",
             "description": "Total de horas de falta justificada na disciplina"
           },
@@ -17022,7 +17129,7 @@
           },
           "total": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total",
             "description": "Total geral de disciplinas encontradas",
             "examples": [
@@ -17031,7 +17138,7 @@
           },
           "page": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Page",
             "description": "Página atual",
             "examples": [
@@ -17040,8 +17147,8 @@
           },
           "limit": {
             "type": "integer",
-            "maximum": 100.0,
-            "minimum": 1.0,
+            "maximum": 100,
+            "minimum": 1,
             "title": "Limit",
             "description": "Quantidade máxima de registros por página",
             "examples": [
@@ -17105,7 +17212,7 @@
           },
           "workload_hours": {
             "type": "integer",
-            "minimum": 1.0,
+            "minimum": 1,
             "title": "Workload Hours",
             "description": "Carga horária total da disciplina em horas",
             "examples": [
@@ -17355,15 +17462,15 @@
           },
           "min_acceptable_level": {
             "type": "integer",
-            "maximum": 5.0,
-            "minimum": 1.0,
+            "maximum": 5,
+            "minimum": 1,
             "title": "Min Acceptable Level",
             "description": "Nível mínimo aceitável configurado na rubrica (1 a 5)"
           },
           "achieved_level": {
             "type": "integer",
-            "maximum": 5.0,
-            "minimum": 1.0,
+            "maximum": 5,
+            "minimum": 1,
             "title": "Achieved Level",
             "description": "Nível de domínio alcançado pelo estudante (1 a 5)"
           },
@@ -17529,8 +17636,8 @@
           },
           "min_acceptable_level": {
             "type": "integer",
-            "maximum": 5.0,
-            "minimum": 1.0,
+            "maximum": 5,
+            "minimum": 1,
             "title": "Min Acceptable Level",
             "description": "Nível mínimo aceitável de domínio (1 a 5)"
           },
@@ -18113,7 +18220,7 @@
         "properties": {
           "total_students": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Total Students",
             "description": "Total de estudantes considerados na turma (excluindo trancados)"
           },
@@ -18146,19 +18253,19 @@
           },
           "at_risk_students_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "At Risk Students Count",
             "description": "Quantidade de estudantes em atenção pedagógica/risco (MODERATE, HIGH ou CRITICAL)"
           },
           "critical_students_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Critical Students Count",
             "description": "Quantidade de estudantes em risco crítico (CRITICAL)"
           },
           "active_alerts_count": {
             "type": "integer",
-            "minimum": 0.0,
+            "minimum": 0,
             "title": "Active Alerts Count",
             "description": "Total de alertas acadêmicos ativos na turma"
           }
@@ -18230,8 +18337,8 @@
           },
           "absent_hours": {
             "type": "integer",
-            "maximum": 8.0,
-            "minimum": 0.0,
+            "maximum": 8,
+            "minimum": 0,
             "title": "Absent Hours",
             "description": "Horas ausentes computadas na aula"
           },

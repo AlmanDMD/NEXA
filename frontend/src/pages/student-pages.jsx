@@ -31,20 +31,28 @@ import {
 
 export function StudentDashboardPage() {
   const {
+    authenticatedUser,
     activeStudent,
-    activeStudentId,
-    setActiveStudentId,
-    students: studentsQuery,
     getStudentProfileById,
     practicalActivities,
     wallPosts,
     badges,
   } = useAcademicQueries();
 
-  const allStudents = studentsQuery.data ?? [];
   const profile = getStudentProfileById(activeStudent.id);
   const subjects = profile?.subjects ?? [];
   const history = profile?.history ?? [];
+
+  const studentFullName =
+    authenticatedUser?.role === 'student' && authenticatedUser?.fullName?.trim()
+      ? authenticatedUser.fullName.trim()
+      : '';
+  const studentFirstName = studentFullName ? studentFullName.split(/\s+/)[0] : '';
+  const greetingTitle = studentFirstName ? `Olá, ${studentFirstName}.` : 'Olá, aluno.';
+  const studentClassLabel =
+    authenticatedUser?.role === 'student' && authenticatedUser?.className?.trim()
+      ? authenticatedUser.className.trim()
+      : 'Turma não informada';
 
   const completedPracticals = practicalActivities.filter((act) =>
     act.completedStudentIds.includes(activeStudent.id),
@@ -54,31 +62,17 @@ export function StudentDashboardPage() {
   return (
     <main className="animate-rise">
       <PageHeader
-        eyebrow={`Portal do Estudante · ${activeStudent.className}`}
-        title={`Olá, ${activeStudent.name.split(' ')[0]}.`}
+        eyebrow={`Portal do Estudante · ${studentClassLabel}`}
+        title={greetingTitle}
         description="Acompanhe seu desempenho nas disciplinas, sua frequência regimental e as orientações dos seus professores."
         actions={
-          <>
-            <select
-              value={activeStudentId}
-              onChange={(e) => setActiveStudentId(e.target.value)}
-              className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none focus:border-sky-500"
-              data-testid="select-preview-student"
-            >
-              {allStudents.map((s) => (
-                <option key={s.id} value={s.id}>
-                  Visualizar aluno: {s.name} ({s.status})
-                </option>
-              ))}
-            </select>
-            <Link
-              href="/aluno/ajuda"
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-sky-700 px-3.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-800"
-            >
-              <CircleHelp size={15} />
-              Pedir ajuda ao professor
-            </Link>
-          </>
+          <Link
+            href="/aluno/ajuda"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#6d28d9] px-3.5 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(109,40,217,0.22)] transition-colors hover:bg-[#5b21b6]"
+          >
+            <CircleHelp size={15} />
+            Pedir ajuda ao professor
+          </Link>
         }
       />
 
@@ -87,7 +81,7 @@ export function StudentDashboardPage() {
           <AlertTriangle size={18} className="mt-0.5 shrink-0 text-red-600" />
           <div>
             <strong className="block text-sm font-bold text-red-800">
-              Atenção Regimental SENAI: Frequência abaixo de 75% ({activeStudent.attendance}%)
+              Atenção Regimental: Frequência abaixo de 75% ({activeStudent.attendance}%)
             </strong>
             <p className="mt-1 leading-5">
               Sua assiduidade está abaixo do limite mínimo regimental de 75% exigido para aprovação. Procure seu professor ou envie uma justificativa na aba de suporte.
@@ -130,7 +124,7 @@ export function StudentDashboardPage() {
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[1.2fr_.8fr]">
-        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_8px_rgba(34,64,99,.035)]">
+        <section className="rounded-2xl border border-violet-200/70 bg-white p-5 shadow-[0_2px_10px_rgba(109,40,217,.04)]">
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h2 className="font-[var(--app-font-serif)] text-lg font-bold text-slate-800">
@@ -147,7 +141,7 @@ export function StudentDashboardPage() {
               <path
                 d="M0,145 C90,138 100,126 160,130 S235,110 295,117 S380,84 440,96 S525,72 575,78 S650,46 700,50"
                 fill="none"
-                stroke="#1889a0"
+                stroke="#6d28d9"
                 strokeWidth="3"
                 strokeLinecap="round"
                 className="chart-line"
@@ -155,7 +149,7 @@ export function StudentDashboardPage() {
               <path
                 d="M0,165 C100,165 110,158 160,159 S240,150 295,153 S380,142 440,144 S530,134 575,136 S650,127 700,129"
                 fill="none"
-                stroke="#d7e2eb"
+                stroke="#c4b5fd"
                 strokeWidth="2"
                 strokeDasharray="5 5"
               />
@@ -170,7 +164,7 @@ export function StudentDashboardPage() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_8px_rgba(34,64,99,.035)]">
+        <section className="rounded-2xl border border-violet-200/70 bg-white p-5 shadow-[0_2px_10px_rgba(109,40,217,.04)]">
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h2 className="font-[var(--app-font-serif)] text-lg font-bold text-slate-800">
@@ -178,7 +172,7 @@ export function StudentDashboardPage() {
               </h2>
               <p className="mt-1 text-xs text-slate-500">Desempenho e presença por unidade curricular</p>
             </div>
-            <Link href="/aluno/notas" className="text-xs font-bold text-sky-700 hover:text-sky-900">
+            <Link href="/aluno/notas" className="text-xs font-bold text-violet-700 hover:text-violet-900">
               Ver boletim
             </Link>
           </div>
@@ -191,12 +185,12 @@ export function StudentDashboardPage() {
                     Média {fmt(sub.average)} · {sub.attendance}% pres.
                   </span>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                <div className="h-2 overflow-hidden rounded-full bg-violet-100/80">
                   <div
                     className={cx(
                       'h-full rounded-full',
                       sub.status === 'Regular'
-                        ? 'bg-sky-700'
+                        ? 'bg-[#6d28d9]'
                         : sub.status === 'Atenção'
                           ? 'bg-amber-400'
                           : 'bg-red-500',
@@ -211,17 +205,17 @@ export function StudentDashboardPage() {
       </div>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-[1fr_1fr]">
-        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_8px_rgba(34,64,99,.035)]">
+        <section className="rounded-2xl border border-violet-200/70 bg-white p-5 shadow-[0_2px_10px_rgba(109,40,217,.04)]">
           <h2 className="font-[var(--app-font-serif)] text-lg font-bold text-slate-800">
             Feedbacks e registros dos professores
           </h2>
           <p className="mt-1 text-xs text-slate-500">
             Orientações registradas pelos docentes no seu histórico
           </p>
-          <div className="mt-5 space-y-4 border-l border-slate-200 pl-4">
+          <div className="mt-5 space-y-4 border-l border-violet-200 pl-4">
             {history.map((item) => (
               <div key={`${item.date}-${item.title}`} className="relative">
-                <span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-sky-600" />
+                <span className="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-[#6d28d9]" />
                 <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                   {item.date} · {item.author}
                 </p>
@@ -232,7 +226,7 @@ export function StudentDashboardPage() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_8px_rgba(34,64,99,.035)]">
+        <section className="rounded-2xl border border-violet-200/70 bg-white p-5 shadow-[0_2px_10px_rgba(109,40,217,.04)]">
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h2 className="font-[var(--app-font-serif)] text-lg font-bold text-slate-800">
@@ -240,15 +234,15 @@ export function StudentDashboardPage() {
               </h2>
               <p className="mt-1 text-xs text-slate-500">Comunicados publicados pelos seus professores</p>
             </div>
-            <Link href="/aluno/ajuda" className="text-xs font-bold text-sky-700 hover:text-sky-900">
+            <Link href="/aluno/ajuda" className="text-xs font-bold text-violet-700 hover:text-violet-900">
               Abrir mural
             </Link>
           </div>
           <div className="space-y-3">
             {wallPosts.slice(0, 2).map((post) => (
-              <div key={post.id} className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
+              <div key={post.id} className="rounded-xl border border-violet-100 bg-violet-50/40 p-3.5">
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-bold text-sky-700">{post.tag}</span>
+                  <span className="font-bold text-violet-700">{post.tag}</span>
                   <span className="text-slate-400">{post.date}</span>
                 </div>
                 <strong className="mt-1 block text-xs font-bold text-slate-800">{post.title}</strong>

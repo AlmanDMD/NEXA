@@ -7,7 +7,7 @@ from uuid import UUID
 from fastapi import Depends
 
 from app.core.config import Settings, SettingsDep
-from app.core.exceptions import ConflictException, UnauthorizedException
+from app.core.exceptions import ConflictException, ForbiddenException, UnauthorizedException
 from app.core.logging import logger
 from app.core.security import (
     PasswordHasher,
@@ -19,6 +19,7 @@ from app.core.security import (
 )
 from app.repositories.auth_repository import AuthRepository, AuthRepositoryDep
 from app.schemas.auth import (
+    InstitutionalRegisterRequestSchema,
     LoginRequestSchema,
     LogoutResponseSchema,
     RefreshTokenResponseSchema,
@@ -28,6 +29,15 @@ from app.schemas.user import UserCreateSchema, UserResponseSchema
 
 LOGOUT_SUCCESS_MESSAGE: Final[str] = "Sessão encerrada com sucesso"
 INVALID_CREDENTIALS_MESSAGE: Final[str] = "Credenciais inválidas"
+PROFILE_MISMATCH_MESSAGE: Final[str] = (
+    "As credenciais informadas não correspondem ao perfil selecionado."
+)
+INSTITUTIONAL_NOT_FOUND_MESSAGE: Final[str] = (
+    "E-mail institucional não encontrado na base de dados da instituição."
+)
+INACTIVE_ACCOUNT_MESSAGE: Final[str] = (
+    "Conta institucional inativa. Procure a secretaria acadêmica."
+)
 REFRESH_TOKEN_MISSING_MESSAGE: Final[str] = "Refresh token não informado."
 REFRESH_TOKEN_INVALID_MESSAGE: Final[str] = "Refresh token inválido."
 REFRESH_TOKEN_EXPIRED_MESSAGE: Final[str] = "Refresh token expirado."
@@ -83,6 +93,55 @@ class AuthService:
 
         return UserResponseSchema.model_validate(created_user)
 
+    def activate_institutional_account(
+        self,
+        payload: InstitutionalRegisterRequestSchema,
+    ) -> UserResponseSchema:
+        """Valida vínculo institucional e perfil (ALUNO/PROFESSOR) na base oficial e ativa/define a senha."""
+        normalized_email = str(payload.email).strip().lower()
+        db_user = self._repository.get_user_by_email(normalized_email)
+
+        if db_user is None:
+            logger.warning(
+                "Tentativa de cadastro institucional recusada: e-mail não localizado na base institucional."
+            )
+            raise ForbiddenException(
+                message=INSTITUTIONAL_NOT_FOUND_MESSAGE,
+                error="INSTITUTIONAL_RECORD_NOT_FOUND",
+            )
+
+        if not db_user.is_active:
+            logger.bind(user_id=str(db_user.id)).warning(
+                "Tentativa de cadastro institucional recusada: conta inativa."
+            )
+            raise ForbiddenException(
+                message=INACTIVE_ACCOUNT_MESSAGE,
+                error="INACTIVE_ACCOUNT",
+            )
+
+        if db_user.role != payload.role:
+            logger.bind(
+                user_id=str(db_user.id),
+                actual_role=str(db_user.role),
+                requested_role=str(payload.role),
+            ).warning(
+                "Tentativa de cadastro institucional recusada por divergência de perfil."
+            )
+            raise ForbiddenException(
+                message=PROFILE_MISMATCH_MESSAGE,
+                error="PROFILE_MISMATCH",
+            )
+
+        hashed_password = self._password_hasher.hash_password(payload.password)
+        updated_user = self._repository.update_user_password(db_user, hashed_password)
+
+        logger.bind(
+            user_id=str(updated_user.id),
+            role=str(updated_user.role),
+        ).info("Credencial institucional ativada com sucesso.")
+
+        return UserResponseSchema.model_validate(updated_user)
+
     def authenticate_user(
         self,
         credentials: LoginRequestSchema,
@@ -113,6 +172,20 @@ class AuthService:
                 "Tentativa de autenticação recusada por credenciais inválidas ou conta inativa."
             )
             raise UnauthorizedException(message=INVALID_CREDENTIALS_MESSAGE)
+
+        if credentials.expected_role is not None and db_user.role != credentials.expected_role:
+            logger.bind(
+                user_id=str(db_user.id),
+                actual_role=str(db_user.role),
+                expected_role=str(credentials.expected_role),
+                ip_address=ip_address,
+            ).warning(
+                "Tentativa de autenticação recusada: perfil selecionado não corresponde ao perfil registrado."
+            )
+            raise ForbiddenException(
+                message=PROFILE_MISMATCH_MESSAGE,
+                error="PROFILE_MISMATCH",
+            )
 
         access_delta = timedelta(minutes=self._settings.ACCESS_TOKEN_EXPIRE_MINUTES)
         refresh_delta = timedelta(days=self._settings.REFRESH_TOKEN_EXPIRE_DAYS)
@@ -316,8 +389,11 @@ AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 __all__ = [
     "AuthService",
     "AuthServiceDep",
+    "INACTIVE_ACCOUNT_MESSAGE",
+    "INSTITUTIONAL_NOT_FOUND_MESSAGE",
     "INVALID_CREDENTIALS_MESSAGE",
     "LOGOUT_SUCCESS_MESSAGE",
+    "PROFILE_MISMATCH_MESSAGE",
     "REFRESH_TOKEN_EXPIRED_MESSAGE",
     "REFRESH_TOKEN_INVALID_MESSAGE",
     "REFRESH_TOKEN_MISSING_MESSAGE",

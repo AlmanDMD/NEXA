@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Activity,
   Award,
   BarChart3,
   Bell,
@@ -18,7 +17,6 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
-  UserRound,
   Users,
   Wrench,
   X,
@@ -90,36 +88,48 @@ const studentNavGroups = [
 
 function Sidebar({ open, onClose, collapsed, onCollapse }) {
   const [location, setLocation] = useLocation();
-  const { role, setRole, activeStudent, teacherProfile, alerts, helpRequests } = useAcademicQueries();
+  const { role, authenticatedUser, logout, teacherProfile, alerts, helpRequests } = useAcademicQueries();
 
   const navGroups = role === 'student' ? studentNavGroups : teacherNavGroups;
   const openAlertsCount = (alerts?.data || []).filter((a) => !a.followed).length;
   const pendingHelpCount = (helpRequests || []).filter((h) => h.status === 'Pendente').length;
 
-  const teacherName = teacherProfile?.name || 'Mariana Costa';
-  const userInitials = (role === 'student' ? activeStudent.name : teacherName)
+  const studentFullName =
+    authenticatedUser?.role === 'student' && authenticatedUser?.fullName?.trim()
+      ? authenticatedUser.fullName.trim()
+      : 'Aluno';
+  const studentClassLabel =
+    authenticatedUser?.role === 'student' && authenticatedUser?.className?.trim()
+      ? authenticatedUser.className.trim()
+      : 'Turma não informada';
+  const teacherName =
+    (authenticatedUser?.role === 'teacher' && authenticatedUser?.fullName?.trim()) ||
+    teacherProfile?.name ||
+    'Professor';
+
+  const userName = role === 'student' ? studentFullName : teacherName;
+  const userInitials = userName
     .split(' ')
     .filter(Boolean)
     .map((n) => n[0])
     .slice(0, 2)
     .join('')
     .toUpperCase();
-  const userName = role === 'student' ? activeStudent.name : teacherName;
   const userSubtitle =
-    role === 'student' ? `Aluno · ${activeStudent.className}` : 'Professor · SENAI';
+    role === 'student' ? studentClassLabel : 'Professor · NEXA';
 
   return (
     <>
       <div
         onClick={onClose}
         className={cx(
-          'fixed inset-0 z-30 bg-slate-900/30 backdrop-blur-sm transition-opacity lg:hidden',
+          'fixed inset-0 z-30 bg-[#150a29]/40 backdrop-blur-sm transition-opacity lg:hidden',
           open ? 'opacity-100' : 'pointer-events-none opacity-0',
         )}
       />
       <aside
         className={cx(
-          'fixed inset-y-0 left-0 z-40 flex w-[260px] flex-col bg-[#142e4a] text-white shadow-xl transition-transform duration-300 lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-40 flex w-[260px] flex-col bg-gradient-to-b from-[#1b0f36] via-[#2b1557] to-[#150a29] text-white shadow-xl transition-transform duration-300 lg:translate-x-0',
           open ? 'translate-x-0' : '-translate-x-full',
           collapsed && 'lg:w-[76px]',
         )}
@@ -131,15 +141,15 @@ function Sidebar({ open, onClose, collapsed, onCollapse }) {
           )}
         >
           <div className="flex items-center gap-3 overflow-hidden">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1a91a6] shadow-[0_5px_18px_rgba(26,145,166,.25)]">
-              <Activity size={21} />
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-300/20 bg-white/[0.08] shadow-[0_5px_18px_rgba(109,40,217,.35)]">
+              <img src="/favicon.svg" alt="Logo NEXA" className="h-6 w-6 object-contain" />
             </span>
             {!collapsed && (
               <div className="min-w-0">
                 <p className="font-[var(--app-font-serif)] text-[15px] font-bold tracking-tight">
                   Monitoramento
                 </p>
-                <p className="text-[10px] font-semibold uppercase tracking-[.14em] text-sky-200/70">
+                <p className="text-[10px] font-semibold uppercase tracking-[.14em] text-violet-200/75">
                   Acadêmico · NEXA
                 </p>
               </div>
@@ -147,7 +157,7 @@ function Sidebar({ open, onClose, collapsed, onCollapse }) {
           </div>
           <button
             onClick={onClose}
-            className="ml-auto rounded-lg p-2 text-slate-300 hover:bg-white/10 lg:hidden"
+            className="ml-auto rounded-lg p-2 text-violet-200 hover:bg-white/10 lg:hidden"
             data-testid="button-close-sidebar"
           >
             <X size={18} />
@@ -155,15 +165,22 @@ function Sidebar({ open, onClose, collapsed, onCollapse }) {
         </div>
 
         <div className="flex-1 overflow-y-auto px-3 py-6 scrollbar-thin">
-          <div className="mb-5 rounded-xl border border-white/10 bg-white/[.06] p-3">
+          <div
+            className="mb-5 rounded-xl border border-violet-300/15 bg-white/[.06] p-3"
+            data-testid="sidebar-user-identity"
+          >
             <div className={cx('flex items-center gap-3', collapsed && 'lg:justify-center')}>
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-100 text-xs font-bold text-sky-900">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-900">
                 {userInitials}
               </span>
               {!collapsed && (
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-bold">{userName}</p>
-                  <p className="truncate pt-0.5 text-[10px] text-slate-300">{userSubtitle}</p>
+                  <p className="truncate text-xs font-bold text-white" data-testid="sidebar-user-name">
+                    {userName}
+                  </p>
+                  <p className="truncate pt-0.5 text-[10px] text-violet-200/80" data-testid="sidebar-user-subtitle">
+                    {userSubtitle}
+                  </p>
                 </div>
               )}
             </div>
@@ -173,7 +190,7 @@ function Sidebar({ open, onClose, collapsed, onCollapse }) {
             <div key={group.label} className="mb-6">
               <p
                 className={cx(
-                  'mb-2 px-3 text-[10px] font-bold uppercase tracking-[.15em] text-slate-400/80',
+                  'mb-2 px-3 text-[10px] font-bold uppercase tracking-[.15em] text-violet-200/60',
                   collapsed && 'lg:hidden',
                 )}
               >
@@ -197,8 +214,8 @@ function Sidebar({ open, onClose, collapsed, onCollapse }) {
                     className={cx(
                       'mb-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-colors',
                       active
-                        ? 'bg-[#1a91a6] text-white shadow-sm'
-                        : 'text-slate-300 hover:bg-white/[.08] hover:text-white',
+                        ? 'bg-[#6d28d9] text-white shadow-[0_4px_14px_rgba(109,40,217,.4)]'
+                        : 'text-violet-100/80 hover:bg-white/[.08] hover:text-white',
                       collapsed && 'lg:justify-center lg:px-0',
                     )}
                     data-testid={`link-nav-${item.label.toLowerCase().replaceAll(' ', '-')}`}
@@ -225,8 +242,8 @@ function Sidebar({ open, onClose, collapsed, onCollapse }) {
               className={cx(
                 'flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-colors',
                 location === '/configuracoes'
-                  ? 'bg-[#1a91a6] text-white shadow-sm'
-                  : 'text-slate-300 hover:bg-white/[.08] hover:text-white',
+                  ? 'bg-[#6d28d9] text-white shadow-sm'
+                  : 'text-violet-100/80 hover:bg-white/[.08] hover:text-white',
                 collapsed && 'lg:justify-center lg:px-0',
               )}
               data-testid="link-nav-configuracoes"
@@ -239,10 +256,11 @@ function Sidebar({ open, onClose, collapsed, onCollapse }) {
             type="button"
             onClick={() => {
               onClose();
+              logout();
               setLocation('/');
             }}
             className={cx(
-              'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold text-slate-300 hover:bg-white/[.08] hover:text-white cursor-pointer',
+              'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold text-violet-100/80 hover:bg-white/[.08] hover:text-white cursor-pointer',
               collapsed && 'lg:justify-center lg:px-0',
             )}
             data-testid="button-logout-sidebar"
@@ -253,7 +271,7 @@ function Sidebar({ open, onClose, collapsed, onCollapse }) {
           <button
             type="button"
             onClick={onCollapse}
-            className="hidden w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold text-slate-400 hover:bg-white/[.08] hover:text-white lg:flex cursor-pointer"
+            className="hidden w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold text-violet-200/70 hover:bg-white/[.08] hover:text-white lg:flex cursor-pointer"
             data-testid="button-collapse-sidebar"
           >
             {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
@@ -269,7 +287,7 @@ function AppShell() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [location, setLocation] = useLocation();
-  const { role, setRole, activeStudent, teacherProfile } = useAcademicQueries();
+  const { role, authenticatedUser, teacherProfile } = useAcademicQueries();
 
   const allNavItems = [...teacherNavGroups, ...studentNavGroups].flatMap((group) => group.items);
   const current = allNavItems.find(
@@ -277,28 +295,31 @@ function AppShell() {
       item.href === location || (item.href === '/alunos' && location.startsWith('/alunos/')),
   );
 
-  const switchRole = (nextRole) => {
-    setRole(nextRole);
-    if (nextRole === 'student') {
-      setLocation('/aluno/painel');
-    } else {
-      setLocation('/dashboard');
-    }
-  };
+  const studentFullName =
+    authenticatedUser?.role === 'student' && authenticatedUser?.fullName?.trim()
+      ? authenticatedUser.fullName.trim()
+      : 'Aluno';
+  const studentClassLabel =
+    authenticatedUser?.role === 'student' && authenticatedUser?.className?.trim()
+      ? authenticatedUser.className.trim()
+      : 'Turma não informada';
+  const teacherName =
+    (authenticatedUser?.role === 'teacher' && authenticatedUser?.fullName?.trim()) ||
+    teacherProfile?.name ||
+    'Professor';
 
-  const teacherName = teacherProfile?.name || 'Mariana Costa';
-  const userInitials = (role === 'student' ? activeStudent.name : teacherName)
+  const userName = role === 'student' ? studentFullName : teacherName;
+  const userInitials = userName
     .split(' ')
     .filter(Boolean)
     .map((n) => n[0])
     .slice(0, 2)
     .join('')
     .toUpperCase();
-  const userName = role === 'student' ? activeStudent.name : teacherName;
-  const userRoleLabel = role === 'student' ? 'Aluno SENAI' : 'Professor SENAI';
+  const userRoleLabel = role === 'student' ? studentClassLabel : 'Professor · NEXA';
 
   return (
-    <div className="min-h-[100dvh] bg-[#f4f7fa]">
+    <div className="min-h-[100dvh] bg-[#f8f6fc]">
       <AccessibilityController role={role} />
       <Sidebar
         open={sidebarOpen}
@@ -312,7 +333,7 @@ function AppShell() {
           collapsed && 'lg:pl-[76px]',
         )}
       >
-        <header className="sticky top-0 z-20 flex h-[72px] items-center justify-between border-b border-slate-200/80 bg-[#f4f7fa]/90 px-4 backdrop-blur-md md:px-8">
+        <header className="sticky top-0 z-20 flex h-[72px] items-center justify-between border-b border-violet-200/70 bg-[#f8f6fc]/90 px-4 backdrop-blur-md md:px-8">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
@@ -321,10 +342,10 @@ function AppShell() {
             >
               <Menu size={20} />
             </button>
-            <div className="hidden items-center gap-2 text-xs text-slate-400 sm:flex">
+            <div className="hidden items-center gap-2 text-xs text-slate-500 sm:flex">
               <span>Monitoramento acadêmico</span>
               <span>/</span>
-              <strong className="font-semibold text-slate-600">
+              <strong className="font-semibold text-violet-900">
                 {current?.label ||
                   (location.startsWith('/alunos/')
                     ? 'Perfil do aluno'
@@ -336,49 +357,18 @@ function AppShell() {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <div className="flex items-center rounded-xl border border-slate-200 bg-white p-1">
-              <button
-                type="button"
-                onClick={() => switchRole('teacher')}
-                className={cx(
-                  'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer',
-                  role === 'teacher'
-                    ? 'bg-[#214d75] text-white'
-                    : 'text-slate-600 hover:bg-slate-50',
-                )}
-                data-testid="header-switch-teacher"
-              >
-                <UserRound size={13} />
-                Professor
-              </button>
-              <button
-                type="button"
-                onClick={() => switchRole('student')}
-                className={cx(
-                  'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer',
-                  role === 'student'
-                    ? 'bg-[#214d75] text-white'
-                    : 'text-slate-600 hover:bg-slate-50',
-                )}
-                data-testid="header-switch-student"
-              >
-                <GraduationCap size={13} />
-                Aluno
-              </button>
-            </div>
-
             <button
               onClick={() =>
                 setLocation(role === 'student' ? '/aluno/ajuda' : '/alertas')
               }
-              className="relative rounded-xl p-2.5 text-slate-500 hover:bg-white hover:text-sky-700 cursor-pointer"
+              className="relative rounded-xl p-2.5 text-slate-500 hover:bg-white hover:text-violet-700 cursor-pointer"
               data-testid="button-header-notifications"
             >
               <Bell size={18} />
-              <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-red-500 ring-2 ring-[#f4f7fa]" />
+              <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-red-500 ring-2 ring-[#f8f6fc]" />
             </button>
 
-            <div className="hidden h-7 w-px bg-slate-200 sm:block" />
+            <div className="hidden h-7 w-px bg-violet-200/80 sm:block" />
 
             <button
               onClick={() =>
@@ -387,12 +377,12 @@ function AppShell() {
               className="flex items-center gap-2 rounded-xl p-1.5 pr-2 hover:bg-white cursor-pointer"
               data-testid="button-header-profile"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-100 text-[11px] font-bold text-sky-800">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-100 text-[11px] font-bold text-violet-800">
                 {userInitials}
               </span>
               <span className="hidden text-left sm:block">
-                <strong className="block text-xs text-slate-700">{userName}</strong>
-                <small className="text-[10px] text-slate-400">{userRoleLabel}</small>
+                <strong className="block text-xs text-slate-800">{userName}</strong>
+                <small className="text-[10px] text-slate-500">{userRoleLabel}</small>
               </span>
               <ChevronDown size={14} className="hidden text-slate-400 sm:block" />
             </button>
