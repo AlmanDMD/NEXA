@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import {
-  Award,
   BarChart3,
   Bell,
   BookOpen,
   CalendarDays,
+  CheckCircle2,
   ChevronDown,
   CircleHelp,
+  ClipboardList,
   FileBarChart,
   FileText,
   GraduationCap,
@@ -43,7 +44,9 @@ import {
 } from './pages/teacher-extra-pages';
 import {
   StudentDashboardPage,
+  StudentDetailedAttendancePage,
   StudentGradesReportPage,
+  StudentOnlineActivitiesPage,
   StudentSelfAssessmentPage,
   StudentSupportPage,
 } from './pages/student-pages';
@@ -80,7 +83,8 @@ const studentNavGroups = [
     items: [
       { href: '/aluno/painel', label: 'Meu Desempenho', icon: LayoutDashboard },
       { href: '/aluno/notas', label: 'Notas & Boletim', icon: FileText },
-      { href: '/aluno/autoavaliacao', label: 'Autoavaliação & Conquistas', icon: Award },
+      { href: '/aluno/atividades', label: 'Atividades Online', icon: ClipboardList },
+      { href: '/aluno/autoavaliacao', label: 'Autoavaliação', icon: CheckCircle2 },
       { href: '/aluno/ajuda', label: 'Mural & Pedir Ajuda', icon: CircleHelp },
     ],
   },
@@ -199,7 +203,8 @@ function Sidebar({ open, onClose, collapsed, onCollapse }) {
               {group.items.map((item) => {
                 const active =
                   location === item.href ||
-                  (item.href === '/alunos' && location.startsWith('/alunos/'));
+                  (item.href === '/alunos' && location.startsWith('/alunos/')) ||
+                  (item.href === '/aluno/notas' && location === '/aluno/frequencia-detalhada');
                 const badgeCount =
                   item.badge === 'alerts'
                     ? openAlertsCount
@@ -347,11 +352,13 @@ function AppShell() {
               <span>/</span>
               <strong className="font-semibold text-violet-900">
                 {current?.label ||
-                  (location.startsWith('/alunos/')
-                    ? 'Perfil do aluno'
-                    : location === '/configuracoes'
-                      ? 'Configurações'
-                      : 'Página')}
+                  (location === '/aluno/frequencia-detalhada'
+                    ? 'Frequência Detalhada'
+                    : location.startsWith('/alunos/')
+                      ? 'Perfil do aluno'
+                      : location === '/configuracoes'
+                        ? 'Configurações'
+                        : 'Página')}
               </strong>
             </div>
           </div>
@@ -405,9 +412,11 @@ function AppShell() {
             <Route path="/relatorios" component={ReportsPage} />
             <Route path="/configuracoes" component={SettingsPage} />
 
-            {/* Visão do Aluno (+4 páginas no mesmo estilo visual do Replit) */}
+            {/* Visão do Aluno */}
             <Route path="/aluno/painel" component={StudentDashboardPage} />
             <Route path="/aluno/notas" component={StudentGradesReportPage} />
+            <Route path="/aluno/frequencia-detalhada" component={StudentDetailedAttendancePage} />
+            <Route path="/aluno/atividades" component={StudentOnlineActivitiesPage} />
             <Route path="/aluno/autoavaliacao" component={StudentSelfAssessmentPage} />
             <Route path="/aluno/ajuda" component={StudentSupportPage} />
 

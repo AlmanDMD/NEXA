@@ -71,6 +71,8 @@ const requiredRoutes = [
   '/configuracoes',
   '/aluno/painel',
   '/aluno/notas',
+  '/aluno/frequencia-detalhada',
+  '/aluno/atividades',
   '/aluno/autoavaliacao',
   '/aluno/ajuda',
 ];
