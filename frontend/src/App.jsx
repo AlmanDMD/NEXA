@@ -1,9 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  BarChart3,
   Bell,
-  BookOpen,
-  CalendarDays,
   CheckCircle2,
   ChevronDown,
   CircleHelp,
@@ -19,29 +16,30 @@ import {
   PanelLeftOpen,
   Settings,
   Users,
-  Wrench,
   X,
 } from './lib/icons';
 import { Link, Route, Router as WouterRouter, Switch, useLocation } from './lib/router';
 import { AcademicDataProvider, useAcademicQueries } from './context/AcademicContext';
 import { cx, NotFound } from './components/ui-primitives';
 import { AccessibilityController } from './components/layout/AccessibilitySkipLink';
+import { getTeacherSemesterById, teacherDemoSemesters } from './data/teacher-demo-data';
 import {
-  AlertsPage,
-  AnalysisPage,
-  ClassesPage,
-  Dashboard,
   Login,
   ReportsPage,
   SettingsPage,
   StudentDetail,
-  StudentsPage,
-  SubjectsPage,
 } from './pages/replit-pages';
+import { TeacherCommunicationPage } from './pages/teacher-extra-pages';
 import {
-  TeacherCommunicationPage,
-  WorkshopDiaryPage,
-} from './pages/teacher-extra-pages';
+  TeacherAlertsPage,
+  TeacherClassActivitiesPage,
+  TeacherClassDetailPage,
+  TeacherClassesPage,
+  TeacherDashboardPage,
+  TeacherGradesPage,
+  TeacherRollCallPage,
+  TeacherStudentsPage,
+} from './pages/teacher-portal-pages';
 import {
   StudentDashboardPage,
   StudentDetailedAttendancePage,
@@ -50,6 +48,14 @@ import {
   StudentSelfAssessmentPage,
   StudentSupportPage,
 } from './pages/student-pages';
+
+function RedirectRoute({ to }) {
+  const [, setLocation] = useLocation();
+  useEffect(() => {
+    setLocation(to);
+  }, [to, setLocation]);
+  return null;
+}
 
 const teacherNavGroups = [
   {
@@ -61,10 +67,9 @@ const teacherNavGroups = [
     items: [
       { href: '/alunos', label: 'Alunos', icon: Users },
       { href: '/turmas', label: 'Turmas', icon: GraduationCap },
-      { href: '/disciplinas', label: 'Disciplinas', icon: BookOpen },
-      { href: '/oficina', label: 'Diário & Oficina', icon: Wrench },
-      { href: '/desempenho', label: 'Desempenho', icon: BarChart3 },
-      { href: '/frequencia', label: 'Frequência', icon: CalendarDays },
+      { href: '/atividades-aula', label: 'Atividades em Aula', icon: ClipboardList },
+      { href: '/chamada', label: 'Chamada', icon: CheckCircle2 },
+      { href: '/notas', label: 'Notas', icon: FileText },
     ],
   },
   {
@@ -92,10 +97,12 @@ const studentNavGroups = [
 
 function Sidebar({ open, onClose, collapsed, onCollapse }) {
   const [location, setLocation] = useLocation();
-  const { role, authenticatedUser, logout, teacherProfile, alerts, helpRequests } = useAcademicQueries();
+  const { role, authenticatedUser, logout, teacherProfile, selectedSemesterId, helpRequests } =
+    useAcademicQueries();
 
   const navGroups = role === 'student' ? studentNavGroups : teacherNavGroups;
-  const openAlertsCount = (alerts?.data || []).filter((a) => !a.followed).length;
+  const currentSemester = getTeacherSemesterById(selectedSemesterId);
+  const openAlertsCount = (currentSemester?.alerts || []).length;
   const pendingHelpCount = (helpRequests || []).filter((h) => h.status === 'Pendente').length;
 
   const studentFullName =
@@ -204,6 +211,7 @@ function Sidebar({ open, onClose, collapsed, onCollapse }) {
                 const active =
                   location === item.href ||
                   (item.href === '/alunos' && location.startsWith('/alunos/')) ||
+                  (item.href === '/turmas' && location.startsWith('/turmas/')) ||
                   (item.href === '/aluno/notas' && location === '/aluno/frequencia-detalhada');
                 const badgeCount =
                   item.badge === 'alerts'
@@ -292,7 +300,8 @@ function AppShell() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [location, setLocation] = useLocation();
-  const { role, authenticatedUser, teacherProfile } = useAcademicQueries();
+  const { role, authenticatedUser, teacherProfile, selectedSemesterId, setSelectedSemesterId } =
+    useAcademicQueries();
 
   const allNavItems = [...teacherNavGroups, ...studentNavGroups].flatMap((group) => group.items);
   const current = allNavItems.find(
@@ -354,16 +363,38 @@ function AppShell() {
                 {current?.label ||
                   (location === '/aluno/frequencia-detalhada'
                     ? 'Frequência Detalhada'
-                    : location.startsWith('/alunos/')
-                      ? 'Perfil do aluno'
-                      : location === '/configuracoes'
-                        ? 'Configurações'
-                        : 'Página')}
+                    : location.startsWith('/turmas/')
+                      ? 'Detalhes da Turma'
+                      : location.startsWith('/alunos/')
+                        ? 'Perfil do aluno'
+                        : location === '/configuracoes'
+                          ? 'Configurações'
+                          : 'Página')}
               </strong>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5">
+            {role === 'teacher' && (
+              <div className="flex items-center gap-2 rounded-xl border border-violet-200 bg-white px-2.5 py-1.5">
+                <span className="hidden text-[10px] font-bold uppercase tracking-wider text-violet-700 sm:inline">
+                  Semestre
+                </span>
+                <select
+                  value={selectedSemesterId}
+                  onChange={(e) => setSelectedSemesterId(e.target.value)}
+                  className="bg-transparent text-xs font-bold text-slate-800 outline-none cursor-pointer"
+                  aria-label="Selecionar semestre letivo"
+                  data-testid="select-global-semester"
+                >
+                  {teacherDemoSemesters.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.label} · {s.status}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <button
               onClick={() =>
                 setLocation(role === 'student' ? '/aluno/ajuda' : '/alertas')
@@ -398,19 +429,25 @@ function AppShell() {
 
         <div id="conteudo-principal" tabIndex={-1} className="mx-auto max-w-[1500px] px-4 py-7 md:px-8 md:py-9 outline-none">
           <Switch>
-            {/* Visão do Professor (8 páginas originais do Replit + 2 páginas complementares) */}
-            <Route path="/dashboard" component={Dashboard} />
+            {/* Visão do Professor (Protótipo aprovado integrado) */}
+            <Route path="/dashboard" component={TeacherDashboardPage} />
             <Route path="/alunos/:id" component={StudentDetail} />
-            <Route path="/alunos" component={StudentsPage} />
-            <Route path="/turmas" component={ClassesPage} />
-            <Route path="/disciplinas" component={SubjectsPage} />
-            <Route path="/oficina" component={WorkshopDiaryPage} />
-            <Route path="/desempenho" component={() => <AnalysisPage kind="desempenho" />} />
-            <Route path="/frequencia" component={() => <AnalysisPage kind="frequencia" />} />
-            <Route path="/alertas" component={AlertsPage} />
+            <Route path="/alunos" component={TeacherStudentsPage} />
+            <Route path="/turmas/:id" component={TeacherClassDetailPage} />
+            <Route path="/turmas" component={TeacherClassesPage} />
+            <Route path="/atividades-aula" component={TeacherClassActivitiesPage} />
+            <Route path="/chamada" component={TeacherRollCallPage} />
+            <Route path="/notas" component={TeacherGradesPage} />
+            <Route path="/alertas" component={TeacherAlertsPage} />
             <Route path="/comunicacao" component={TeacherCommunicationPage} />
             <Route path="/relatorios" component={ReportsPage} />
             <Route path="/configuracoes" component={SettingsPage} />
+
+            {/* Redirecionamento seguro de rotas legadas removidas/renomeadas (sem 404 confuso) */}
+            <Route path="/disciplinas" component={() => <RedirectRoute to="/turmas" />} />
+            <Route path="/desempenho" component={() => <RedirectRoute to="/turmas" />} />
+            <Route path="/oficina" component={() => <RedirectRoute to="/atividades-aula" />} />
+            <Route path="/frequencia" component={() => <RedirectRoute to="/chamada" />} />
 
             {/* Visão do Aluno */}
             <Route path="/aluno/painel" component={StudentDashboardPage} />

@@ -15,6 +15,7 @@ import {
   initialWorkshopModules,
 } from '../data/academic-data';
 import { loginInstitutionalApi, registerInstitutionalApi } from '../services/api';
+import { initialTeacherSentNotices } from '../data/teacher-demo-data';
 
 const AcademicDataContext = createContext(null);
 
@@ -158,6 +159,21 @@ export function AcademicDataProvider({ children }) {
   const [wallPosts, setWallPosts] = useState(initialWallPosts);
   const [competencies, setCompetencies] = useState(initialSelfAssessmentCompetencies);
   const [badges] = useState(initialStudentBadges);
+  const [selectedSemesterId, setSelectedSemesterId] = useState('2026.2');
+  const [teacherSentNotices, setTeacherSentNotices] = useState(initialTeacherSentNotices);
+
+  const addTeacherSentNotice = ({ recipient, subject }) => {
+    setTeacherSentNotices((prev) => [
+      {
+        id: `n-${Date.now()}`,
+        date: 'Hoje · agora',
+        recipient,
+        subject,
+        status: 'Enviado',
+      },
+      ...prev,
+    ]);
+  };
 
   const toggleAlertFollow = (id) => {
     setAlertsList((prev) =>
@@ -531,6 +547,10 @@ export function AcademicDataProvider({ children }) {
       competencies,
       updateCompetencySelfLevel,
       badges,
+      selectedSemesterId,
+      setSelectedSemesterId,
+      teacherSentNotices,
+      addTeacherSentNotice,
     }),
     [
       role,
@@ -551,6 +571,8 @@ export function AcademicDataProvider({ children }) {
       wallPosts,
       competencies,
       badges,
+      selectedSemesterId,
+      teacherSentNotices,
     ],
   );
 
