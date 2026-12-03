@@ -428,37 +428,43 @@ function AppShell() {
         </header>
 
         <div id="conteudo-principal" tabIndex={-1} className="mx-auto max-w-[1500px] px-4 py-7 md:px-8 md:py-9 outline-none">
-          <Switch>
-            {/* Visão do Professor (Protótipo aprovado integrado) */}
-            <Route path="/dashboard" component={TeacherDashboardPage} />
-            <Route path="/alunos/:id" component={StudentDetail} />
-            <Route path="/alunos" component={TeacherStudentsPage} />
-            <Route path="/turmas/:id" component={TeacherClassDetailPage} />
-            <Route path="/turmas" component={TeacherClassesPage} />
-            <Route path="/atividades-aula" component={TeacherClassActivitiesPage} />
-            <Route path="/chamada" component={TeacherRollCallPage} />
-            <Route path="/notas" component={TeacherGradesPage} />
-            <Route path="/alertas" component={TeacherAlertsPage} />
-            <Route path="/comunicacao" component={TeacherCommunicationPage} />
-            <Route path="/relatorios" component={ReportsPage} />
-            <Route path="/configuracoes" component={SettingsPage} />
+          {role === 'student' && !location.startsWith('/aluno/') ? (
+            <RedirectRoute to="/aluno/painel" />
+          ) : role === 'teacher' && location.startsWith('/aluno/') ? (
+            <RedirectRoute to="/dashboard" />
+          ) : (
+            <Switch>
+              {/* Visão do Professor (Protótipo aprovado integrado) */}
+              <Route path="/dashboard" component={TeacherDashboardPage} />
+              <Route path="/alunos/:id" component={StudentDetail} />
+              <Route path="/alunos" component={TeacherStudentsPage} />
+              <Route path="/turmas/:id" component={TeacherClassDetailPage} />
+              <Route path="/turmas" component={TeacherClassesPage} />
+              <Route path="/atividades-aula" component={TeacherClassActivitiesPage} />
+              <Route path="/chamada" component={TeacherRollCallPage} />
+              <Route path="/notas" component={TeacherGradesPage} />
+              <Route path="/alertas" component={TeacherAlertsPage} />
+              <Route path="/comunicacao" component={TeacherCommunicationPage} />
+              <Route path="/relatorios" component={ReportsPage} />
+              <Route path="/configuracoes" component={SettingsPage} />
 
-            {/* Redirecionamento seguro de rotas legadas removidas/renomeadas (sem 404 confuso) */}
-            <Route path="/disciplinas" component={() => <RedirectRoute to="/turmas" />} />
-            <Route path="/desempenho" component={() => <RedirectRoute to="/turmas" />} />
-            <Route path="/oficina" component={() => <RedirectRoute to="/atividades-aula" />} />
-            <Route path="/frequencia" component={() => <RedirectRoute to="/chamada" />} />
+              {/* Redirecionamento seguro de rotas legadas removidas/renomeadas (sem 404 confuso) */}
+              <Route path="/disciplinas" component={() => <RedirectRoute to="/turmas" />} />
+              <Route path="/desempenho" component={() => <RedirectRoute to="/turmas" />} />
+              <Route path="/oficina" component={() => <RedirectRoute to="/atividades-aula" />} />
+              <Route path="/frequencia" component={() => <RedirectRoute to="/chamada" />} />
 
-            {/* Visão do Aluno */}
-            <Route path="/aluno/painel" component={StudentDashboardPage} />
-            <Route path="/aluno/notas" component={StudentGradesReportPage} />
-            <Route path="/aluno/frequencia-detalhada" component={StudentDetailedAttendancePage} />
-            <Route path="/aluno/atividades" component={StudentOnlineActivitiesPage} />
-            <Route path="/aluno/autoavaliacao" component={StudentSelfAssessmentPage} />
-            <Route path="/aluno/ajuda" component={StudentSupportPage} />
+              {/* Visão do Aluno */}
+              <Route path="/aluno/painel" component={StudentDashboardPage} />
+              <Route path="/aluno/notas" component={StudentGradesReportPage} />
+              <Route path="/aluno/frequencia-detalhada" component={StudentDetailedAttendancePage} />
+              <Route path="/aluno/atividades" component={StudentOnlineActivitiesPage} />
+              <Route path="/aluno/autoavaliacao" component={StudentSelfAssessmentPage} />
+              <Route path="/aluno/ajuda" component={StudentSupportPage} />
 
-            <Route component={NotFound} />
-          </Switch>
+              <Route component={NotFound} />
+            </Switch>
+          )}
         </div>
       </div>
     </div>
